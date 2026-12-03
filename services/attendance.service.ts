@@ -44,6 +44,7 @@ export interface TodayStatusResponse {
   checkedOut: boolean;
   attendance: TodayAttendanceRecord | null;
   isExempt?: boolean;
+  isRemoteWorker?: boolean;
   rosterDetails?: RosterEmployeeDetails | null;
   activeOutwork?: {
     id: string;

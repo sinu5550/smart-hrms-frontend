@@ -32,6 +32,7 @@ export interface Employee {
   nidOrPassport?: string | null;
   avatarUrl?: string | null;
   attendanceExempt?: boolean;
+  workMode?: "OFFICE" | "REMOTE" | string;
   isDeleted?: boolean;
   permissions?: string[];
   isOwner?: boolean;
@@ -91,6 +92,7 @@ export interface CreateEmployeePayload {
   phone: string;
   role?: Role;
   attendanceExempt?: boolean;
+  workMode?: "OFFICE" | "REMOTE" | string;
   password?: string;
   departmentId?: string;
   designationId?: string;

@@ -86,6 +86,7 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
   const [departmentIdValue, setDepartmentIdValue] = useState<string>("");
   const [designationIdValue, setDesignationIdValue] = useState<string>("");
   const [shiftIdValue, setShiftIdValue] = useState<string>("");
+  const [workModeValue, setWorkModeValue] = useState<"OFFICE" | "REMOTE">("OFFICE");
   const [bloodGroupValue, setBloodGroupValue] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -290,6 +291,7 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
         departmentId: departmentIdValue || undefined,
         designationId: designationIdValue || undefined,
         shiftId: shiftIdValue || undefined,
+        workMode: workModeValue,
       };
 
       // Ensure optional empty strings are removed so PostgreSQL unique constraints are never triggered
@@ -349,6 +351,7 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
       setDepartmentIdValue("");
       setDesignationIdValue("");
       setShiftIdValue("");
+      setWorkModeValue("OFFICE");
       setBloodGroupValue("");
       setPhoneValue("");
     } catch (err) {
@@ -703,6 +706,25 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
                     ]}
                   />
                 </div>
+              </div>
+
+              {/* Work Mode: From Office (default) or Work From Home */}
+              <div>
+                <label className="text-[11px] font-semibold text-slate-800">Work Mode</label>
+                <Select
+                  value={workModeValue}
+                  onValueChange={(value) => setWorkModeValue(value === "REMOTE" ? "REMOTE" : "OFFICE")}
+                  triggerClassName="mt-1 h-10 rounded-lg"
+                  options={[
+                    { value: "OFFICE", label: "From Office" },
+                    { value: "REMOTE", label: "Work From Home" },
+                  ]}
+                />
+                {workModeValue === "REMOTE" && (
+                  <p className="mt-1 text-[10px] text-navy-700">
+                    Can check in, take breaks and check out from the portal without office Wi-Fi or QR scan.
+                  </p>
+                )}
               </div>
 
               {/* Office Shift Schedule */}

@@ -202,7 +202,7 @@ export function FingerprintEnrollModal({ employee, isOpen, onClose, onSuccess }:
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl bg-white border border-slate-200 rounded-2xl p-0 overflow-hidden shadow-2xl">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 px-6 py-5 text-white flex items-center justify-between">
+        <div className="bg-emerald-700 px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-inner">
               <Fingerprint className="w-6 h-6 animate-pulse" />
@@ -308,7 +308,7 @@ export function FingerprintEnrollModal({ employee, isOpen, onClose, onSuccess }:
           )}
 
           {/* Live Enrollment Radar / Action Section */}
-          <div className="bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 border border-emerald-200 rounded-2xl p-5 relative overflow-hidden">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 relative overflow-hidden">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div

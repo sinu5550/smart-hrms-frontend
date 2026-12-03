@@ -53,7 +53,7 @@ export function EmployeeBirthdaysModal({
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-w-lg p-0 rounded-2xl overflow-hidden bg-white shadow-2xl border border-slate-200">
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 p-5 text-white relative">
+        <div className="bg-navy-900 p-5 text-white relative">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-1 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition"

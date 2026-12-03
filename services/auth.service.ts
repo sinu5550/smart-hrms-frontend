@@ -15,6 +15,7 @@ export interface AuthUser {
   isDeptHead?: boolean;
   headedDepartments?: Array<{ id: string; name: string; code: string }>;
   attendanceExempt?: boolean;
+  workMode?: "OFFICE" | "REMOTE" | string;
   permissions?: string[];
   mustChangePassword?: boolean;
   organization?: {

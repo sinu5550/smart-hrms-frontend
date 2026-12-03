@@ -618,6 +618,11 @@ export default function EmployeesDirectoryPage() {
                           <div>
                             <p className="font-semibold text-slate-800 group-hover:text-emerald-700 transition flex items-center gap-1">
                               {emp.fullName}
+                              {emp.workMode === "REMOTE" && (
+                                <span className="ml-1 px-1.5 py-px rounded bg-navy-50 border border-navy-200 text-navy-700 text-[9px] font-semibold uppercase tracking-wide">
+                                  WFH
+                                </span>
+                              )}
                             </p>
                             <p className="text-[10px] text-slate-500">{emp.phone}</p>
                           </div>

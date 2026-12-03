@@ -58,6 +58,7 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
   const [departmentIdValue, setDepartmentIdValue] = useState<string>("");
   const [designationIdValue, setDesignationIdValue] = useState<string>("");
   const [shiftIdValue, setShiftIdValue] = useState<string>("");
+  const [workModeValue, setWorkModeValue] = useState<"OFFICE" | "REMOTE">("OFFICE");
   const [customRoleIdValue, setCustomRoleIdValue] = useState<string>("");
   const [bloodGroupValue, setBloodGroupValue] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
@@ -102,6 +103,7 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
       setDepartmentIdValue(employee.departmentId || "");
       setDesignationIdValue(employee.designationId || "");
       setShiftIdValue(employee.shiftId || "");
+      setWorkModeValue((employee as any).workMode === "REMOTE" ? "REMOTE" : "OFFICE");
       setCustomRoleIdValue(employee.customRoleId || "");
       setBloodGroupValue(employee.bloodGroup || "");
       setPhoneValue(employee.phone || "");
@@ -162,6 +164,7 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
         departmentId: departmentIdValue || null,
         designationId: designationIdValue || null,
         shiftId: shiftIdValue || undefined,
+        workMode: workModeValue,
         customRoleId: customRoleIdValue || undefined,
         bloodGroup: bloodGroupValue || undefined,
         avatarUrl: avatarUrl || undefined,
@@ -373,6 +376,20 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
                     ]}
                   />
                 </div>
+              </div>
+
+              {/* Work Mode */}
+              <div>
+                <label className="text-[11px] font-semibold text-slate-800">Work Mode</label>
+                <Select
+                  value={workModeValue}
+                  onValueChange={(value) => setWorkModeValue(value === "REMOTE" ? "REMOTE" : "OFFICE")}
+                  triggerClassName="mt-1 h-10 rounded-lg"
+                  options={[
+                    { value: "OFFICE", label: "From Office" },
+                    { value: "REMOTE", label: "Work From Home" },
+                  ]}
+                />
               </div>
 
               {/* Office Shift Schedule */}

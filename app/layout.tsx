@@ -5,7 +5,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { PwaRegister } from "@/components/shared/PwaRegister";
 
 export const metadata: Metadata = {
-  title: "Enterprise HRMS Platform",
+  title: "HRMS Pro",
   description: "Next.js Mobile Attendance & HR Administration Suite",
   manifest: "/manifest.json",
   icons: {
@@ -43,9 +43,9 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="HRMS Pro" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="antialiased min-h-screen bg-[#f4f7fb] text-slate-800 font-sans">
+      <body className="antialiased min-h-screen bg-[#f3f5f8] text-slate-800 font-sans">
         <QueryProvider>
           <AuthProvider>
             {children}

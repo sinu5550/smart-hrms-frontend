@@ -22,8 +22,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { formatDate } from "@/lib/utils";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { generateLeaveApplicationPdf } from "@/lib/leaveFormPdf";
 
 interface LeaveRequestItem {
   id: string;
@@ -37,6 +36,10 @@ interface LeaveRequestItem {
   deptHeadNote?: string | null;
   rejectionNote?: string | null;
   createdAt: string;
+  leaveDates?: string[] | null;
+  handoverNote?: string | null;
+  contactDuringLeave?: string | null;
+  handoverTo?: { id: string; fullName: string; employeeId: string; designation?: { name: string } | null } | null;
   leaveType: {
     id: string;
     name: string;
@@ -116,232 +119,33 @@ export default function AdminLeaveManagementPage() {
     deptHeadStatusMutation.mutate({ id, deptHeadStatus });
   };
 
-  // Generate Official Leave Application Form PDF
-  const handleDownloadLeavePDF = (item: LeaveRequestItem) => {
+  // Generate the official printable Leave Application Form (company format) with live balance
+  const handleDownloadLeavePDF = async (item: LeaveRequestItem) => {
+    let balance: { allowed: number; used: number; remaining: number } | null = null;
     try {
-      const doc = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
+      const { data } = await apiClient.get<{ balances: any[] }>(`/leave/balance?userId=${item.user?.id}`);
+      balance = data?.balances?.find((b) => b.name === item.leaveType?.name) || null;
+    } catch {
+      balance = null;
+    }
+    try {
+      generateLeaveApplicationPdf(item as any, {
+        organizationName: organization?.name,
+        organizationAddress: (organization as any)?.address,
+        balance,
       });
-
-      const primaryDark: [number, number, number] = [15, 23, 42]; // slate-900
-      const slateGray: [number, number, number] = [71, 85, 105]; // slate-600
-      const borderGray: [number, number, number] = [203, 213, 225]; // slate-300
-
-      // Outer formal border
-      doc.setDrawColor(...borderGray);
-      doc.setLineWidth(0.4);
-      doc.rect(10, 10, 190, 277);
-
-      // Header: Company Name & Formal Title
-      const companyName = organization?.name || "SMART HRM PLATFORM";
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.setTextColor(...primaryDark);
-      doc.text(companyName.toUpperCase(), 105, 20, { align: "center" });
-
-      if (organization?.address) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.setTextColor(...slateGray);
-        doc.text(organization.address, 105, 25, { align: "center" });
-      }
-
-      // Title Banner
-      doc.setFillColor(241, 245, 249);
-      doc.roundedRect(14, 29, 182, 10, 1, 1, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(...primaryDark);
-      doc.text("EMPLOYEE LEAVE APPLICATION FORM", 105, 35.5, { align: "center" });
-
-      // Application Ref and Date
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...slateGray);
-      const appRef = `REF: LEV-${item.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
-      doc.text(appRef, 16, 45);
-      doc.text(`Application Date: ${formatDate(item.createdAt)}`, 194, 45, { align: "right" });
-
-      // Thin separator
-      doc.setDrawColor(...borderGray);
-      doc.line(14, 48, 196, 48);
-
-      // Formal Addressing
-      let currentY = 55;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9);
-      doc.setTextColor(...primaryDark);
-      doc.text("To:", 16, currentY);
-      doc.setFont("helvetica", "normal");
-      doc.text("The Management / HR & Admin Department", 24, currentY);
-      currentY += 5;
-      doc.text(companyName, 24, currentY);
-      currentY += 8;
-
-      // Subject Line
-      doc.setFont("helvetica", "bold");
-      doc.text(`Subject: Application for ${item.leaveType?.name || "Leave"} (${item.totalDays} Day${item.totalDays > 1 ? "s" : ""})`, 16, currentY);
-      currentY += 7;
-
-      doc.setFont("helvetica", "normal");
-      doc.text("Dear Sir/Madam,", 16, currentY);
-      currentY += 5;
-      doc.text(
-        "I am submitting this formal application to request leave of absence from office duties as per the details mentioned below:",
-        16,
-        currentY
-      );
-      currentY += 5;
-
-      // Applicant Particulars & Leave Schedule Table
-      autoTable(doc, {
-        startY: currentY,
-        head: [["1. APPLICANT DETAILS", "2. LEAVE SCHEDULE & DETAILS"]],
-        body: [
-          [
-            `Full Name: ${item.user?.fullName || "—"}\nEmployee ID: ${item.user?.employeeId || "—"}\nDepartment: ${item.user?.department?.name || "General"}\nDesignation: ${item.user?.designation?.name || "Staff"}\nBranch: ${item.user?.branch?.name || "Head Office"}\nContact No: ${item.user?.phone || "—"}`,
-            `Leave Type: ${item.leaveType?.name || "Leave"} (${item.leaveType?.isPaid ? "Paid Leave" : "Unpaid Leave"})\nFrom Date: ${formatDate(item.startDate)}\nTo Date: ${formatDate(item.endDate)}\nTotal Duration: ${item.totalDays} Calendar Day(s)\nApplication Status: ${item.status}\nDept. Head Status: ${item.deptHeadStatus || "Pending"}`,
-          ],
-        ],
-        theme: "plain",
-        styles: {
-          fontSize: 8.5,
-          cellPadding: 3.5,
-          textColor: [15, 23, 42],
-          lineColor: [203, 213, 225],
-          lineWidth: 0.3,
-        },
-        headStyles: {
-          fillColor: [248, 250, 252],
-          textColor: [15, 23, 42],
-          fontStyle: "bold",
-          fontSize: 8.5,
-        },
-      });
-
-      // @ts-ignore
-      currentY = (doc as any).lastAutoTable.finalY + 6;
-
-      // Statement of Purpose / Reason Box
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9);
-      doc.setTextColor(...primaryDark);
-      doc.text("Statement of Reason / Purpose of Leave:", 16, currentY);
-      currentY += 4;
-
-      doc.setFillColor(248, 250, 252);
-      doc.setDrawColor(...borderGray);
-      doc.roundedRect(14, currentY, 182, 22, 1, 1, "FD");
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.setTextColor(51, 65, 85);
-      const splitReason = doc.splitTextToSize(item.reason || "No specific reason provided.", 174);
-      doc.text(splitReason, 18, currentY + 6);
-
-      currentY += 28;
-
-      // Applicant Undertaking Statement
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(8);
-      doc.setTextColor(...slateGray);
-      doc.text(
-        "\"I undertake that I will resume my official duties promptly on completion of the sanctioned leave period. I also confirm that urgent operational handover has been communicated to my respective team/supervisor.\"",
-        16,
-        currentY,
-        { maxWidth: 178 }
-      );
-
-      currentY += 15;
-
-      // Department Head Recommendation & HR Verification Box
-      autoTable(doc, {
-        startY: currentY,
-        head: [["DEPARTMENTAL RECOMMENDATION", "HR & ADMINISTRATION VERIFICATION"]],
-        body: [
-          [
-            `Status: ${item.deptHeadStatus || "Pending Review"}\nActioned: ${item.deptHeadActionedAt ? formatDate(item.deptHeadActionedAt) : "—"}\nNote: ${item.deptHeadNote || "None"}`,
-            `Leave Record: Verified with Employee Balance\nCompany Policy: Compliant with rules\nSanction Status: ${item.status}`,
-          ],
-        ],
-        theme: "plain",
-        styles: {
-          fontSize: 8,
-          cellPadding: 3,
-          textColor: [51, 65, 85],
-          lineColor: [203, 213, 225],
-          lineWidth: 0.3,
-        },
-        headStyles: {
-          fillColor: [248, 250, 252],
-          textColor: [15, 23, 42],
-          fontStyle: "bold",
-          fontSize: 8,
-        },
-      });
-
-      // Signature Section at Bottom (Applicant, HR & Admin, Management)
-      const sigY = 246;
-
-      // 1. Applicant Signature (Left)
-      doc.setDrawColor(...primaryDark);
-      doc.setLineWidth(0.4);
-      doc.line(18, sigY, 68, sigY);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...primaryDark);
-      doc.text("Applicant Signature", 43, sigY + 5, { align: "center" });
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...slateGray);
-      doc.text(item.user?.fullName || "Employee", 43, sigY + 9, { align: "center" });
-      doc.text(`Date: ${formatDate(item.createdAt)}`, 43, sigY + 13, { align: "center" });
-
-      // 2. HR & Admin Signature (Middle)
-      doc.setDrawColor(...primaryDark);
-      doc.line(78, sigY, 132, sigY);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...primaryDark);
-      doc.text("HR & Admin Department", 105, sigY + 5, { align: "center" });
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...slateGray);
-      doc.text("Verified & Recommended", 105, sigY + 9, { align: "center" });
-      doc.text("Date: _________________", 105, sigY + 13, { align: "center" });
-
-      // 3. Management Signature (Right)
-      doc.setDrawColor(...primaryDark);
-      doc.line(142, sigY, 192, sigY);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...primaryDark);
-      doc.text("Management / Authority", 167, sigY + 5, { align: "center" });
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...slateGray);
-      doc.text("Approved & Sanctioned", 167, sigY + 9, { align: "center" });
-      doc.text("Date: _________________", 167, sigY + 13, { align: "center" });
-
-      // Footer
-      doc.setFontSize(7);
-      doc.setTextColor(148, 163, 184);
-      doc.text(
-        `SmartHRM Official Enterprise Leave Application Form • Generated on ${new Date().toLocaleString()}`,
-        105,
-        282,
-        { align: "center" }
-      );
-
-      const safeEmpCode = (item.user?.employeeId || "emp").replace(/[^a-zA-Z0-9_-]/g, "_");
-      doc.save(`Leave_Application_${safeEmpCode}_${item.startDate}.pdf`);
     } catch (err) {
       console.error("Failed to generate leave application PDF:", err);
       alert("Failed to generate leave application PDF.");
     }
   };
+
+  const describeDates = (item: LeaveRequestItem) =>
+    Array.isArray(item.leaveDates) && item.leaveDates.length > 0
+      ? `${item.leaveDates.length} selected dates (${formatDate(item.startDate)} – ${formatDate(item.endDate)})`
+      : item.startDate === item.endDate
+      ? formatDate(item.startDate)
+      : `${formatDate(item.startDate)} – ${formatDate(item.endDate)}`;
 
   const filtered = leaves.filter((item) => {
     const matchesStatus = filterStatus === "ALL" || item.status === filterStatus;
@@ -501,9 +305,7 @@ export default function AdminLeaveManagementPage() {
                     <span className="font-semibold text-slate-800">{item.leaveType?.name || "LEAVE"}</span>
                     <span className="font-semibold text-emerald-700">{item.totalDays} Day{item.totalDays > 1 ? "s" : ""}</span>
                   </div>
-                  <p className="text-[11px] text-slate-500">
-                    {formatDate(item.startDate)} to {formatDate(item.endDate)}
-                  </p>
+                  <p className="text-[11px] text-slate-500">{describeDates(item)}</p>
                   <p className="text-slate-700 text-[11px] pt-1 border-t border-slate-200/50 line-clamp-2">
                     <span className="font-medium text-slate-500">Reason: </span>
                     {item.reason}
@@ -600,9 +402,10 @@ export default function AdminLeaveManagementPage() {
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-medium text-slate-700">
-                        {formatDate(item.startDate)} - {formatDate(item.endDate)}
-                      </span>
+                      <span className="font-medium text-slate-700">{describeDates(item)}</span>
+                      {item.handoverTo && (
+                        <p className="text-[10px] text-slate-400 mt-0.5">Handover: {item.handoverTo.fullName}</p>
+                      )}
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap font-bold text-slate-900">
@@ -774,7 +577,34 @@ export default function AdminLeaveManagementPage() {
                   <p className="font-semibold text-slate-800 mt-0.5">
                     {formatDate(viewModalItem.startDate)} &mdash; {formatDate(viewModalItem.endDate)}
                   </p>
+                  {Array.isArray(viewModalItem.leaveDates) && viewModalItem.leaveDates.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {viewModalItem.leaveDates.map((d) => (
+                        <span key={d} className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-medium text-slate-700">
+                          {formatDate(d)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
+                {(viewModalItem.handoverTo || viewModalItem.handoverNote) && (
+                  <div className="col-span-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200/60">
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Work Handover</span>
+                    {viewModalItem.handoverTo && (
+                      <p className="font-semibold text-slate-800 mt-0.5">
+                        {viewModalItem.handoverTo.fullName}{" "}
+                        <span className="font-mono text-[10px] text-slate-500">({viewModalItem.handoverTo.employeeId})</span>
+                      </p>
+                    )}
+                    {viewModalItem.handoverNote && <p className="text-[11px] text-slate-600 mt-0.5">{viewModalItem.handoverNote}</p>}
+                  </div>
+                )}
+                {viewModalItem.contactDuringLeave && (
+                  <div className="col-span-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200/60">
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Contact During Leave</span>
+                    <p className="font-semibold text-slate-800 mt-0.5">{viewModalItem.contactDuringLeave}</p>
+                  </div>
+                )}
               </div>
 
               {/* Full Reason Statement */}

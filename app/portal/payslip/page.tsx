@@ -94,7 +94,7 @@ export default function MobilePayslipPortalPage() {
       </div>
 
       {/* Main Net Pay Card */}
-      <div className="bg-gradient-to-br from-emerald-800 to-teal-950 text-white rounded-lg p-5 shadow-md space-y-4">
+      <div className="bg-emerald-900 text-white rounded-lg p-5 shadow-md space-y-4">
         <div className="flex items-center justify-between text-xs text-emerald-200">
           <span className="font-semibold uppercase tracking-wider">{payslipData.monthName}</span>
           <span className="bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1 text-[10px]">

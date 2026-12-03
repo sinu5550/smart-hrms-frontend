@@ -125,7 +125,7 @@ export default function EmployeeRegistrationAdminPage() {
       </div>
 
       {/* Shareable Link Banner Card */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-lg p-5 shadow-sm border border-slate-700 space-y-4">
+      <div className="bg-navy-900 text-white rounded-lg p-5 shadow-sm border border-slate-700 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-semibold border border-emerald-500/30">

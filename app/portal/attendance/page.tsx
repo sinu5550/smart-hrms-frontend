@@ -87,6 +87,8 @@ export default function MobileAttendancePortal() {
   const [lateReasonError, setLateReasonError] = useState<string | null>(null);
 
   const activeRecord = statusData?.attendance;
+  // Work-From-Home employees punch without office QR / Wi-Fi (set by HR in employee profile)
+  const isRemoteWorker = Boolean(statusData?.isRemoteWorker);
   const currentState = activeRecord?.currentState;
 
   const currentOpenBreak = useMemo(() => {
@@ -161,7 +163,11 @@ export default function MobileAttendancePortal() {
         qrSecret: stagedQrSecret,
         latitude: gpsCoords?.latitude,
         longitude: gpsCoords?.longitude,
-        address: gpsCoords ? "GPS Verified Mobile Punch" : "Office Terminal",
+        address: isRemoteWorker
+          ? "Work From Home"
+          : gpsCoords
+          ? "GPS Verified Mobile Punch"
+          : "Office Terminal",
       })
     );
   };
@@ -175,6 +181,12 @@ export default function MobileAttendancePortal() {
   };
 
   const promptCheckOutQr = () => {
+    // Work-From-Home employees clock out directly (no QR scan)
+    if (isRemoteWorker) {
+      setStagedQrSecret("");
+      setActiveModal("CONFIRM_CHECKOUT");
+      return;
+    }
     // If employee is on outwork or checked in via OUTWORK, allow direct checkout without QR code!
     if (statusData?.activeOutwork || activeRecord?.punchInDeviceType === "OUTWORK") {
       setActiveModal("CONFIRM_OUTWORK_CHECKOUT");
@@ -200,6 +212,8 @@ export default function MobileAttendancePortal() {
 
     const defaultAddress = isOutwork
       ? `Outwork Checkout (${statusData?.activeOutwork?.destination || "Client Field"})`
+      : isRemoteWorker
+      ? "Work From Home"
       : "Office Terminal";
 
     handleApiAction(() =>
@@ -304,7 +318,7 @@ export default function MobileAttendancePortal() {
 
       {/* Roster Employee Shift & Off-Day Banner */}
       {statusData?.rosterDetails?.isRosterEmployee && (
-        <section className="w-full mb-4 bg-gradient-to-r from-purple-50 to-indigo-50/60 border border-purple-200/90 rounded-lg p-4 shadow-xs">
+        <section className="w-full mb-4 bg-navy-50 border border-purple-200/90 rounded-lg p-4 shadow-xs">
           <div className="flex items-center justify-between mb-2.5">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-purple-600 animate-pulse" />
@@ -566,7 +580,7 @@ export default function MobileAttendancePortal() {
               ) : (
                 <div className="text-center space-y-4">
                   <div className="flex items-center justify-center space-x-1.5 text-xs text-amber-600 mb-1">
-                    <Coffee className="w-3.5 h-3.5 animate-bounce" />
+                    <Coffee className="w-3.5 h-3.5" />
                     <span className="font-semibold">Active Break ({currentOpenBreak?.breakType?.replace("_", " ")})</span>
                   </div>
                   <h3 className="text-3xl font-black tracking-wider text-amber-600 font-mono animate-pulse">
@@ -588,8 +602,32 @@ export default function MobileAttendancePortal() {
             </section>
           )}
 
-          {/* QR Camera Scanner: Only shown initially when NOT checked in */}
-          {!statusData?.checkedIn && (
+          {/* Work From Home: direct check-in, no QR camera */}
+          {!statusData?.checkedIn && isRemoteWorker && (
+            <div className="border border-navy-200 bg-navy-50 rounded-lg p-5 text-center space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-navy-700 text-white text-[10px] font-semibold uppercase tracking-wide">
+                Work From Home
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Start your remote work day</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  You are approved for remote work. No office QR or Wi-Fi needed.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setStagedQrSecret("");
+                  setActiveModal("CONFIRM_CHECKIN");
+                }}
+                className="w-full py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+              >
+                Check In Now
+              </button>
+            </div>
+          )}
+
+          {/* QR Camera Scanner: Only shown initially when NOT checked in (office employees only) */}
+          {!statusData?.checkedIn && !isRemoteWorker && (
             <div className="space-y-2">
               <div className="text-center pb-1">
                 <p className="text-xs font-bold text-slate-700">Scan Office QR to Clock In</p>
@@ -655,7 +693,7 @@ export default function MobileAttendancePortal() {
             <div>
               <h3 className="text-base font-bold text-slate-800">Ready to Check In?</h3>
               <p className="text-xs text-slate-800 mt-1">
-                Authorized office QR signature verified.
+                {isRemoteWorker ? "Work From Home check-in. Your start time will be recorded now." : "Authorized office QR signature verified."}
               </p>
             </div>
             <div className="flex gap-2 pt-2">
@@ -804,7 +842,7 @@ export default function MobileAttendancePortal() {
             <div>
               <h3 className="text-base font-bold text-slate-800">Clock Out for Today?</h3>
               <p className="text-xs text-slate-500 mt-1">
-                Office QR verified. Your daily shift and work hours will be recorded.
+                {isRemoteWorker ? "Work From Home check-out." : "Office QR verified."} Your daily shift and work hours will be recorded.
               </p>
             </div>
             <div className="flex gap-2 pt-2">

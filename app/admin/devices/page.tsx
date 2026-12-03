@@ -723,7 +723,7 @@ export default function BiometricDevicesAdminPage() {
                   className="bg-white border-2 border-emerald-600/60 rounded-2xl p-8 max-w-md w-full shadow-lg text-center space-y-6 relative overflow-hidden"
                 >
                   {/* Decorative Header Accent */}
-                  <div className="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700" />
+                  <div className="absolute top-0 left-0 right-0 h-3 bg-emerald-700" />
 
                   {/* Organization Logo & Brand */}
                   <div className="space-y-2 pt-2">

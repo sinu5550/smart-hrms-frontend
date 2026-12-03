@@ -2,13 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #f4f7fb;
-  color: #1f2937;
-  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+/* Brand tokens: Emerald (primary) + Navy (secondary) */
+:root {
+  --brand-primary: #047857;
+  --brand-primary-hover: #065f46;
+  --brand-navy: #1c2f45;
+  --brand-navy-deep: #111e2e;
+  --surface-bg: #f3f5f8;
+  --text-main: #1e293b;
 }
 
-body:has(.dark) { background-color: #f4f7fb; color: #1f2937; }
+body {
+  background-color: var(--surface-bg);
+  color: var(--text-main);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-tap-highlight-color: transparent;
+}
+
+body:has(.dark) { background-color: var(--surface-bg); color: var(--text-main); }
+
+/* Comfortable touch targets & no iOS zoom on inputs for mobile */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Mobile safe-area padding for bottom navigation bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Dark sidebar scrollbar */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
 
 /* Universal Sleek Deep-Green Semi-Transparent Custom Scrollbar matching HRMS Branding */
 * {

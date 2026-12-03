@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { parseApiError } from "@/services/api";
-import { Shield, Lock, User, ArrowRight, AlertCircle, Download } from "lucide-react";
+import { Lock, User, ArrowRight, AlertCircle, Download } from "lucide-react";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Input } from "@/components/ui/input";
 
@@ -82,23 +82,51 @@ export default function LoginPage() {
 
   if (isCheckingAuth) {
     return (
-      <main className="min-h-screen grid place-items-center bg-[#f4f7fb] text-slate-600 px-4">
+      <main className="min-h-screen grid place-items-center bg-[#f3f5f8] text-slate-600 px-4">
         <div className="w-8 h-8 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4 bg-[#f4f7fb] text-slate-800">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-8 shadow-sm space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center justify-center mx-auto text-emerald-700">
-            <Shield className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">HRMS Portal Sign In</h1>
-          <p className="text-xs text-slate-500">
-            Enter your employee credentials to access portal & attendance.
+    <main className="min-h-screen grid md:grid-cols-[1.05fr_1fr] bg-[#f3f5f8] text-slate-800">
+      {/* Brand panel (desktop) */}
+      <section className="hidden md:flex flex-col justify-between bg-navy-950 text-white p-10 lg:p-14">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-md bg-emerald-600 flex items-center justify-center font-extrabold">H</div>
+          <span className="font-semibold tracking-tight">HRMS Pro</span>
+        </div>
+        <div className="max-w-md">
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight">
+            People, attendance and approvals — in one place.
+          </h2>
+          <p className="mt-4 text-sm text-slate-400 leading-relaxed">
+            Live biometric attendance, leave and outwork approvals, payroll and employee self-service for your whole organization.
           </p>
+          <div className="mt-8 grid grid-cols-3 gap-4 text-xs">
+            {[
+              ["Attendance", "Device & portal punches"],
+              ["Approvals", "Leave, outwork, loans"],
+              ["Self-service", "Mobile employee portal"],
+            ].map(([t, d]) => (
+              <div key={t} className="border-l-2 border-emerald-500 pl-3">
+                <p className="font-semibold text-white">{t}</p>
+                <p className="text-slate-400 mt-0.5">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-500">© {new Date().getFullYear()} HRMS Pro</p>
+      </section>
+
+      <section className="flex items-center justify-center p-4 sm:p-8">
+      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 sm:p-8 space-y-6">
+        <div className="space-y-1.5">
+          <div className="md:hidden w-10 h-10 bg-emerald-600 rounded-md flex items-center justify-center text-white font-extrabold mb-4">
+            H
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Sign in</h1>
+          <p className="text-xs text-slate-500">Use your employee ID or email and password.</p>
         </div>
 
         {error && (
@@ -179,6 +207,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+      </section>
     </main>
   );
 }
