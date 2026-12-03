@@ -58,7 +58,7 @@ const NAV_SECTIONS: { title: string; items: PortalNavItem[] }[] = [
 ];
 
 // Mobile bottom bar: the 4 most-used destinations + "More"
-const MOBILE_PRIMARY = ["/portal/attendance", "/portal/leave", "/portal/dwr", "/portal/outwork"];
+const MOBILE_PRIMARY = ["/portal/attendance", "/portal/dwr", "/portal/outwork", "/portal/leave"];
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

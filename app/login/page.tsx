@@ -125,8 +125,8 @@ export default function LoginPage() {
           <div className="md:hidden w-10 h-10 bg-emerald-600 rounded-md flex items-center justify-center text-white font-extrabold mb-4">
             H
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Sign in</h1>
-          <p className="text-xs text-slate-500">Use your employee ID or email and password.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">HRMS Portal Sign In</h1>
+          <p className="text-xs text-slate-500">Enter your employee credentials to access portal & attendance.</p>
         </div>
 
         {error && (

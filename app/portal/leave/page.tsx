@@ -290,9 +290,9 @@ export default function MobileLeavePortalPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
           <CalendarDays className="w-5 h-5 text-emerald-700" />
-          Leave
+          Leave & Gate Pass
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">Apply for leave and track Department Head & HR approval.</p>
+        <p className="text-xs text-slate-500 mt-0.5">Submit formal leaves or gate-passes. Track Department Head and HR approvals in real time.</p>
       </div>
 
       {/* Live balance */}

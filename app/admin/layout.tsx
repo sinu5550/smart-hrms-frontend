@@ -145,7 +145,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     {
       id: "workspace",
       title: "Workspace",
-      items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true }],
+      items: [{ label: "Overview", href: "/admin", icon: LayoutDashboard, exact: true }],
     },
     {
       id: "attendance",
@@ -164,7 +164,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Leave Requests", href: "/admin/leave", icon: CalendarDays },
         { label: "Outwork & Visits", href: "/admin/outwork", icon: MapPin },
         { label: "Company Loans", href: "/admin/loans", icon: HandCoins },
-        { label: "Shift Requests", href: "/admin/departments", icon: Building2, perm: "departments.manage" },
+        { label: "Departments / Shift Requests", href: "/admin/departments", icon: Building2, perm: "departments.manage" },
       ],
     },
     {
@@ -181,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       id: "operations",
       title: "Operations",
       items: [
-        { label: "Biometric Devices", href: "/admin/devices", icon: Cpu, perm: "devices.view" },
+        { label: "Biometric & Hardware", href: "/admin/devices", icon: Cpu, perm: "devices.view" },
         { label: "MIS & Compliance", href: "/admin/reports", icon: Sliders, perm: "reports.export" },
       ],
     },
@@ -191,7 +191,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       items: [
         { label: "Core HR & Branches", href: "/admin/settings/core-hr", icon: Layers, perm: "organization.settings" },
         { label: "Permission & Access", href: "/admin/settings/permissions", icon: ShieldCheck, perm: "employees.permissions" },
-        { label: "Organization", href: "/admin/settings/organization", icon: Building2, perm: "organization.settings" },
+        { label: "Organization & Branding", href: "/admin/settings/organization", icon: Building2, perm: "organization.settings" },
       ],
     },
   ];
@@ -555,7 +555,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5"
             >
               <CalendarCheck className="w-3.5 h-3.5" />
-              <span>My Portal</span>
+              <span>Punch Portal</span>
             </Link>
           </div>
         </header>
