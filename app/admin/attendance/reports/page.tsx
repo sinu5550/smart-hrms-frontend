@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { useAttendanceSummaryReport, useDepartments, useOrganization, useEmploymentStatuses } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/components/auth/AuthProvider";
 import {
   FileText,
   Calendar,
@@ -106,7 +107,13 @@ export default function AttendanceReportsPage() {
 
   const { data: orgData, isLoading: isLoadingOrg } = useOrganization();
   const { data: departmentsData = [] } = useDepartments();
-  const departments = Array.isArray(departmentsData) ? departmentsData : [];
+  const { user: currentUser } = useAuth();
+  // Department heads (role EMPLOYEE) only see their own department(s)
+  const headedDeptIds =
+    currentUser?.role === "EMPLOYEE" ? (currentUser.headedDepartments || []).map((d) => d.id) : null;
+  const departments = (Array.isArray(departmentsData) ? departmentsData : []).filter(
+    (d: any) => !headedDeptIds || headedDeptIds.includes(d.id)
+  );
 
   const organization = reportData?.organization || {
     name: orgData?.name || orgData?.name || "",

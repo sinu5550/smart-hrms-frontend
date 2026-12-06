@@ -122,11 +122,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const userPerms = Array.isArray(user?.permissions) ? user.permissions : [];
   const hasFullAccess = user?.role === "PLATFORM_ADMIN" || user?.role === "OWNER" || user?.role === "ADMIN" || isOwner;
 
-  // If user is a Department Head only (role === EMPLOYEE), force redirect them away from any admin route except /admin/departments
+  // Department Heads (role EMPLOYEE) may only open their department's attendance views and shift requests
+  const DEPT_HEAD_ROUTES = ["/admin/attendance", "/admin/attendance/reports", "/admin/attendance/individual", "/admin/departments"];
   useEffect(() => {
-    if (isDeptHeadOnly && pathname !== "/admin/departments") {
-      router.replace("/admin/departments");
+    if (isDeptHeadOnly && !DEPT_HEAD_ROUTES.includes(pathname)) {
+      router.replace("/admin/attendance");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDeptHeadOnly, pathname, router]);
 
   const hasPerm = (requiredPerm?: string) => {
@@ -200,8 +202,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const sections: NavSection[] = isDeptHeadOnly
     ? [
         {
+          id: "dept-attendance",
+          title: "My Department",
+          items: [
+            { label: "Attendance Monitor", href: "/admin/attendance", icon: CalendarCheck, exact: true },
+            { label: "Attendance Reports", href: "/admin/attendance/reports", icon: FileText },
+            { label: "Individual Report", href: "/admin/attendance/individual", icon: UserCheck },
+          ],
+        },
+        {
           id: "dept",
-          title: "Department",
+          title: "Requests",
           items: [{ label: "Departments & Shift Requests", href: "/admin/departments", icon: Building2 }],
         },
       ]
@@ -246,7 +257,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   });
 
   const { data: rosterShiftRequests = [] } = useRosterShiftRequests();
-  const { data: lateRequests = [] } = useAdminLateRequests("PENDING");
+  const { data: lateRequests = [] } = useAdminLateRequests("PENDING", !isDeptHeadOnly);
 
   const pendingOutworkCount = Array.isArray(outworkRecords) ? outworkRecords.filter((r) => r.status === "PENDING").length : 0;
   const pendingLeaveCount = Array.isArray(leaveRecords) ? leaveRecords.filter((l) => l.status === "PENDING").length : 0;
@@ -254,7 +265,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pendingRosterShiftCount = Array.isArray(rosterShiftRequests) ? rosterShiftRequests.filter((r) => r.status === "PENDING").length : 0;
   const pendingLateReasonCount = Array.isArray(lateRequests) ? lateRequests.length : 0;
 
-  const badgeCounts: Record<string, number> = {
+  const badgeCounts: Record<string, number> = isDeptHeadOnly ? { "/admin/departments": pendingRosterShiftCount } : {
     "/admin/outwork": pendingOutworkCount,
     "/admin/leave": pendingLeaveCount,
     "/admin/employee-registration": pendingRegistrationCount,
@@ -263,8 +274,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     "/admin/attendance": pendingLateReasonCount,
   };
 
-  const totalPendingBadges =
-    pendingOutworkCount + pendingLeaveCount + pendingRegistrationCount + pendingLoanCount + pendingRosterShiftCount + pendingLateReasonCount;
+  const totalPendingBadges = isDeptHeadOnly
+    ? pendingRosterShiftCount
+    : pendingOutworkCount + pendingLeaveCount + pendingRegistrationCount + pendingLoanCount + pendingRosterShiftCount + pendingLateReasonCount;
 
   const orgName = user?.organization?.name || "Ekhone IT";
   const orgLogo = user?.organization?.logoUrl;
@@ -541,7 +553,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {totalPendingBadges > 0 && (
               <Link
-                href="/admin/leave"
+                href={isDeptHeadOnly ? "/admin/departments" : "/admin/leave"}
                 className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 font-semibold"
                 title="Pending approvals"
               >
@@ -572,12 +584,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Mobile Bottom Navigation */}
         <nav className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 pb-safe">
           <div className="h-14 grid grid-cols-5">
-            {[
-              { href: "/admin", label: "Home", icon: LayoutDashboard, active: pathname === "/admin" },
-              { href: "/admin/attendance", label: "Attendance", icon: CalendarCheck, active: pathname.startsWith("/admin/attendance") },
-              { href: "/admin/leave", label: "Leave", icon: CalendarDays, active: pathname.startsWith("/admin/leave"), badge: pendingLeaveCount },
-              { href: "/admin/employees", label: "People", icon: Users, active: pathname.startsWith("/admin/employees") },
-            ].map((tab) => {
+            {(isDeptHeadOnly
+              ? [
+                  { href: "/admin/attendance", label: "Monitor", icon: CalendarCheck, active: pathname === "/admin/attendance" },
+                  { href: "/admin/attendance/reports", label: "Reports", icon: CalendarDays, active: pathname === "/admin/attendance/reports" },
+                  { href: "/admin/attendance/individual", label: "Individual", icon: Users, active: pathname === "/admin/attendance/individual" },
+                  { href: "/admin/departments", label: "Requests", icon: Building2, active: pathname === "/admin/departments", badge: pendingRosterShiftCount },
+                ]
+              : [
+                  { href: "/admin", label: "Home", icon: LayoutDashboard, active: pathname === "/admin" },
+                  { href: "/admin/attendance", label: "Attendance", icon: CalendarCheck, active: pathname.startsWith("/admin/attendance") },
+                  { href: "/admin/leave", label: "Leave", icon: CalendarDays, active: pathname.startsWith("/admin/leave"), badge: pendingLeaveCount },
+                  { href: "/admin/employees", label: "People", icon: Users, active: pathname.startsWith("/admin/employees") },
+                ]
+            ).map((tab) => {
               const Icon = tab.icon;
               return (
                 <Link

@@ -89,7 +89,13 @@ export default function AdminAttendancePage() {
       : { startDate: dateRange.startDate, endDate: dateRange.endDate };
 
   const { data, error, isLoading } = useAttendanceByDate(queryArg);
-  const { data: lateRequests = [], refetch: refetchLateRequests } = useAdminLateRequests();
+  // Department heads (role EMPLOYEE) get a read-only view of their own department
+  const isReadOnlyViewer = Boolean(
+    user &&
+      !["PLATFORM_ADMIN", "OWNER", "ADMIN", "HR"].includes(String(user.role)) &&
+      !(user as any).isOwner
+  );
+  const { data: lateRequests = [], refetch: refetchLateRequests } = useAdminLateRequests(undefined, Boolean(user) && !isReadOnlyViewer);
   const [activeTab, setActiveTab] = useState<"LOGS" | "LATE_REQUESTS">("LOGS");
   const [actioningId, setActioningId] = useState<string | null>(null);
 
@@ -331,6 +337,7 @@ export default function AdminAttendancePage() {
           <span>Attendance Logs</span>
         </button>
 
+        {!isReadOnlyViewer && (
         <button
           onClick={() => setActiveTab("LATE_REQUESTS")}
           className={`px-3 py-1.5 text-xs font-semibold rounded-t-lg transition flex items-center gap-1.5 relative ${
@@ -347,9 +354,13 @@ export default function AdminAttendancePage() {
             </span>
           )}
         </button>
+        )}
+        {isReadOnlyViewer && (
+          <span className="ml-auto text-[11px] font-medium text-slate-500">Department view · read only</span>
+        )}
       </div>
 
-      {activeTab === "LATE_REQUESTS" ? (
+      {activeTab === "LATE_REQUESTS" && !isReadOnlyViewer ? (
         <div className="flex-1 md:min-h-0 bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm flex flex-col p-4 space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div>

@@ -31,11 +31,12 @@ export function useIndividualAttendanceReport(query: { userId?: string; month?: 
   });
 }
 
-export function useAdminLateRequests(status?: string) {
+export function useAdminLateRequests(status?: string, enabled: boolean = true) {
   return useQuery({
     queryKey: ["attendance", "admin-late-requests", status || "ALL"],
     queryFn: () => AttendanceService.getAdminLateRequests(status),
     refetchInterval: 10000,
+    enabled,
   });
 }
 

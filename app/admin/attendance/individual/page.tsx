@@ -76,6 +76,7 @@ function IndividualReportContent() {
   // Check if current user has attendance.manage permission or is Admin/Owner
   const canManageAttendance = useMemo(() => {
     if (!currentUser) return false;
+    if (currentUser.role === "EMPLOYEE") return false; // department heads: view only
     if (
       currentUser.role === "OWNER" ||
       currentUser.role === "ADMIN" ||

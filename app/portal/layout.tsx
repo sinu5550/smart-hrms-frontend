@@ -86,6 +86,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     user?.isDeptHead ||
     (user?.headedDepartments && user.headedDepartments.length > 0);
 
+  // Admin / HR open the admin dashboard; department heads open their department's attendance monitor
+  const adminHref = user?.role === "EMPLOYEE" ? "/admin/attendance" : "/admin";
+
   const isRemote = (user as any)?.workMode === "REMOTE";
   const currentItem = allItems.find((i) => isActive(i.href));
 
@@ -146,7 +149,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             <div>
               <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Management</p>
               <Link
-                href="/admin/departments"
+                href={adminHref}
                 className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-white"
               >
                 <Building2 className="w-4 h-4 text-slate-400" />
@@ -196,7 +199,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             )}
             {canOpenAdmin && (
               <Link
-                href="/admin/departments"
+                href={adminHref}
                 className="md:hidden text-xs font-semibold text-white bg-navy-800 hover:bg-navy-900 px-2.5 py-1.5 rounded-md flex items-center gap-1.5"
               >
                 <Building2 className="w-3.5 h-3.5" />
