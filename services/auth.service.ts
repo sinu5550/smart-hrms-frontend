@@ -11,6 +11,8 @@ export interface AuthUser {
   email: string;
   fullName: string;
   role: "PLATFORM_ADMIN" | "OWNER" | "ADMIN" | "HR" | "EMPLOYEE";
+  /** Stored role; "role" is the effective role (EMPLOYEE with every permission acts as ADMIN) */
+  baseRole?: "PLATFORM_ADMIN" | "OWNER" | "ADMIN" | "HR" | "EMPLOYEE";
   isOwner?: boolean;
   isDeptHead?: boolean;
   headedDepartments?: Array<{ id: string; name: string; code: string }>;
