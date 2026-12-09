@@ -81,6 +81,36 @@ export interface CreateRosterShiftRequestPayload {
   reason?: string;
 }
 
+export interface DayOffRequestItem {
+  id: string;
+  organizationId: string;
+  userId: string;
+  offDate: string; // YYYY-MM-DD
+  workDate?: string | null; // optional weekly off-day the employee will work instead
+  reason?: string | null;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  actionedById?: string | null;
+  actionedAt?: string | null;
+  actionNote?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    fullName: string;
+    employeeId: string;
+    avatarUrl?: string | null;
+    departmentId?: string | null;
+    rosterOffDays?: string[] | null;
+    department?: { id: string; name: string; headUserId?: string | null } | null;
+  };
+}
+
+export interface CreateDayOffRequestPayload {
+  offDate: string;
+  workDate?: string;
+  reason: string;
+}
+
 export const DepartmentService = {
   getAll: async (): Promise<Department[]> => {
     const { data } = await apiClient.get<Department[]>("/departments");
@@ -134,6 +164,30 @@ export const DepartmentService = {
 
   createRosterShiftRequest: async (payload: CreateRosterShiftRequestPayload): Promise<RosterShiftRequestItem> => {
     const { data } = await apiClient.post<RosterShiftRequestItem>("/departments/roster-shift-requests", payload);
+    return data;
+  },
+
+  getDayOffRequests: async (status?: string, mine?: boolean): Promise<DayOffRequestItem[]> => {
+    const params: Record<string, string> = {};
+    if (status) params.status = status;
+    if (mine) params.mine = "true";
+    const { data } = await apiClient.get<DayOffRequestItem[]>("/departments/dayoff-requests", {
+      params: Object.keys(params).length > 0 ? params : undefined,
+    });
+    return data;
+  },
+
+  createDayOffRequest: async (payload: CreateDayOffRequestPayload): Promise<DayOffRequestItem> => {
+    const { data } = await apiClient.post<DayOffRequestItem>("/departments/dayoff-requests", payload);
+    return data;
+  },
+
+  actionDayOffRequest: async (
+    id: string,
+    action: "APPROVED" | "REJECTED" | "CANCELLED",
+    actionNote?: string
+  ): Promise<{ success: boolean; message: string; request: DayOffRequestItem }> => {
+    const { data } = await apiClient.patch(`/departments/dayoff-requests/${id}/action`, { action, actionNote });
     return data;
   },
 

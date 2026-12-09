@@ -169,3 +169,36 @@ export function useActionRosterShiftRequest() {
     },
   });
 }
+
+export function useDayOffRequests(status?: string, mine?: boolean, enabled: boolean = true) {
+  return useQuery({
+    queryKey: ["dayoff-requests", status || "ALL", mine ? "mine" : "all"],
+    queryFn: () => DepartmentService.getDayOffRequests(status, mine),
+    refetchInterval: 15000,
+    staleTime: 5000,
+    enabled,
+  });
+}
+
+function invalidateDayOffQueries(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["dayoff-requests"] });
+  queryClient.invalidateQueries({ queryKey: ["attendance"] });
+  queryClient.invalidateQueries({ queryKey: ["employees"] });
+}
+
+export function useCreateDayOffRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { offDate: string; workDate?: string; reason: string }) => DepartmentService.createDayOffRequest(payload),
+    onSuccess: () => invalidateDayOffQueries(queryClient),
+  });
+}
+
+export function useActionDayOffRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, actionNote }: { id: string; action: "APPROVED" | "REJECTED" | "CANCELLED"; actionNote?: string }) =>
+      DepartmentService.actionDayOffRequest(id, action, actionNote),
+    onSuccess: () => invalidateDayOffQueries(queryClient),
+  });
+}

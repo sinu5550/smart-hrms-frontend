@@ -16,6 +16,7 @@ import {
 import {
   useRosterShiftRequests,
   useActionRosterShiftRequest,
+  useDayOffRequests,
 } from "@/hooks/useDepartments";
 import { useOrganization } from "@/hooks/useOrganization";
 import { parseApiError } from "@/services/api";
@@ -34,6 +35,7 @@ import {
   ChevronRight,
   Info,
   Clock,
+  CalendarOff,
   XCircle,
   Search,
   Filter,
@@ -45,6 +47,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select } from "@/components/ui/select";
 import { useAuth } from "@/components/auth/AuthProvider";
 import Image from "next/image";
+import { DayOffRequestsReview } from "@/components/admin/DayOffRequestsReview";
 
 const WEEK_DAYS = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
@@ -63,7 +66,9 @@ export default function DepartmentsPage() {
   const actionShiftRequestMutation = useActionRosterShiftRequest();
 
   // Main page tab: "DEPARTMENTS" vs "SHIFT_REQUESTS"
-  const [activeMainTab, setActiveMainTab] = useState<"DEPARTMENTS" | "SHIFT_REQUESTS">("DEPARTMENTS");
+  const [activeMainTab, setActiveMainTab] = useState<"DEPARTMENTS" | "SHIFT_REQUESTS" | "DAYOFF_REQUESTS">("DEPARTMENTS");
+  const { data: dayOffRequests = [] } = useDayOffRequests();
+  const pendingDayOffCount = Array.isArray(dayOffRequests) ? dayOffRequests.filter((r) => r.status === "PENDING").length : 0;
   const [shiftRequestStatusFilter, setShiftRequestStatusFilter] = useState<string>("ALL");
   const [shiftRequestSearch, setShiftRequestSearch] = useState<string>("");
   const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
@@ -367,7 +372,7 @@ export default function DepartmentsPage() {
       </div>
 
       {/* Main Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto [&>button]:shrink-0">
         <button
           type="button"
           onClick={() => setActiveMainTab("DEPARTMENTS")}
@@ -399,6 +404,28 @@ export default function DepartmentsPage() {
               }`}
             >
               {pendingShiftCount} Pending
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveMainTab("DAYOFF_REQUESTS")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition relative ${
+            activeMainTab === "DAYOFF_REQUESTS"
+              ? "bg-emerald-700 text-white shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <CalendarOff className="w-4 h-4" />
+          <span>Day-Off Requests</span>
+          {pendingDayOffCount > 0 && (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                activeMainTab === "DAYOFF_REQUESTS" ? "bg-white text-emerald-900" : "bg-rose-500 text-white animate-pulse"
+              }`}
+            >
+              {pendingDayOffCount} Pending
             </span>
           )}
         </button>
@@ -709,6 +736,9 @@ export default function DepartmentsPage() {
         </div>
       )}
 
+      {/* VIEW 3: Day-Off Requests */}
+      {activeMainTab === "DAYOFF_REQUESTS" && <DayOffRequestsReview onMessage={(m) => setSuccessMsg(m)} />}
+
       {/* Create / Edit Department Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-md p-6 rounded-lg bg-white">
@@ -969,6 +999,7 @@ export default function DepartmentsPage() {
                     <Users className="w-4 h-4 text-slate-500" />
                     Department Personnel ({activeDepartmentUsers.length})
                   </h3>
+                  <span className="text-[10px] text-slate-500">Off-day changes apply from today; earlier dates keep their old off-days.</span>
                 </div>
 
                 {activeDepartmentUsers.length === 0 ? (

@@ -9,6 +9,7 @@ import { useMyTodayAttendance, useAttendanceActions } from "@/hooks";
 import { useShifts } from "@/hooks/useShifts";
 import { useRosterShiftRequests, useCreateRosterShiftRequest } from "@/hooks/useDepartments";
 import { QRCameraScanner } from "@/components/attendance/QRCameraScanner";
+import { DayOffRequestPanel } from "@/components/attendance/DayOffRequestPanel";
 import { Select } from "@/components/ui/select";
 import { getCurrentGpsPosition } from "@/lib/geofence";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -360,6 +361,12 @@ export default function MobileAttendancePortal() {
               ) : (
                 <p className="text-[11px] text-slate-500 italic mt-0.5">None assigned yet</p>
               )}
+              {statusData.rosterDetails.approvedDayOffToday && (
+                <p className="mt-1 text-[10px] font-bold text-emerald-700">Today: approved day-off</p>
+              )}
+              {statusData.rosterDetails.swapWorkToday && (
+                <p className="mt-1 text-[10px] font-bold text-amber-700">Today: working (swapped off-day)</p>
+              )}
             </div>
           </div>
 
@@ -409,6 +416,9 @@ export default function MobileAttendancePortal() {
               ))}
             </div>
           )}
+
+          {/* Day-off request for a specific date (approved by Dept Head) */}
+          <DayOffRequestPanel weeklyOffDays={statusData.rosterDetails.offDays || []} />
         </section>
       )}
 

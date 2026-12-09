@@ -37,6 +37,8 @@ export interface RosterEmployeeDetails {
   startTime: string;
   endTime: string;
   offDays: string[];
+  approvedDayOffToday?: boolean;
+  swapWorkToday?: boolean;
 }
 
 export interface TodayStatusResponse {

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { apiClient } from "@/services/api";
-import { usePendingRegistrationsCount, useRosterShiftRequests, useAdminLateRequests } from "@/hooks";
+import { usePendingRegistrationsCount, useRosterShiftRequests, useAdminLateRequests, useDayOffRequests } from "@/hooks";
 import {
   Users,
   Sliders,
@@ -262,7 +262,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pendingOutworkCount = Array.isArray(outworkRecords) ? outworkRecords.filter((r) => r.status === "PENDING").length : 0;
   const pendingLeaveCount = Array.isArray(leaveRecords) ? leaveRecords.filter((l) => l.status === "PENDING").length : 0;
   const pendingLoanCount = Array.isArray(loanRecords) ? loanRecords.filter((l) => l.status === "PENDING").length : 0;
-  const pendingRosterShiftCount = Array.isArray(rosterShiftRequests) ? rosterShiftRequests.filter((r) => r.status === "PENDING").length : 0;
+  const { data: dayOffRequests = [] } = useDayOffRequests("PENDING");
+  const pendingRosterShiftCount =
+    (Array.isArray(rosterShiftRequests) ? rosterShiftRequests.filter((r) => r.status === "PENDING").length : 0) +
+    (Array.isArray(dayOffRequests) ? dayOffRequests.filter((r) => r.status === "PENDING").length : 0);
   const pendingLateReasonCount = Array.isArray(lateRequests) ? lateRequests.length : 0;
 
   const badgeCounts: Record<string, number> = isDeptHeadOnly ? { "/admin/departments": pendingRosterShiftCount } : {
