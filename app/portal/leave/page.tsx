@@ -66,6 +66,9 @@ interface Colleague {
   fullName: string;
   employeeId: string;
   designation?: { name: string } | null;
+  department?: { name: string } | null;
+  group?: "DEPARTMENT" | "DEPT_HEAD";
+  headOf?: string | null;
 }
 
 type LeaveCategory = "CASUAL" | "SICK" | "ANNUAL" | "MATERNITY" | "PATERNITY" | "UNPAID" | "SHORT_LEAVE";
@@ -626,14 +629,43 @@ export default function MobileLeavePortalPage() {
             </div>
             <select value={handoverToId} onChange={(e) => setHandoverToId(e.target.value)} className={inputCls}>
               <option value="">— No handover —</option>
-              {colleagues.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.fullName} ({c.employeeId}){c.designation?.name ? ` · ${c.designation.name}` : ""}
-                </option>
-              ))}
+              {(() => {
+                const label = (c: Colleague) =>
+                  `${c.fullName} (${c.employeeId})${c.designation?.name ? ` · ${c.designation.name}` : ""}`;
+                const own = colleagues.filter((c) => c.group !== "DEPT_HEAD");
+                const heads = colleagues.filter((c) => c.group === "DEPT_HEAD");
+                // Heads of other departments are only returned for department heads
+                if (heads.length === 0) {
+                  return own.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {label(c)}
+                    </option>
+                  ));
+                }
+                return (
+                  <>
+                    {own.length > 0 && (
+                      <optgroup label="My Department">
+                        {own.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {label(c)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Department Heads">
+                      {heads.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.fullName} ({c.employeeId}) · Head of {c.headOf || c.department?.name || "Department"}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </>
+                );
+              })()}
             </select>
             {colleagues.length === 0 && (
-              <p className="text-[11px] text-slate-400">No other colleagues found in your department.</p>
+              <p className="text-[11px] text-slate-400">No other colleagues found.</p>
             )}
             {handoverToId && (
               <textarea
