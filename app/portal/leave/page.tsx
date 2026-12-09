@@ -109,6 +109,19 @@ const statusBadge = (status?: string | null) =>
 
 import { CancelLeaveModal } from "@/components/leave/CancelLeaveModal";
 
+// Character limits keep the printed application on a single A4 page
+const LIMITS = { reason: 600, handoverNote: 300, contact: 100 } as const;
+
+function CharCount({ value, max }: { value: string; max: number }) {
+  const over = value.length > max;
+  return (
+    <span className={`text-[10px] tabular-nums ${over ? "text-rose-600 font-semibold" : "text-slate-400"}`}>
+      {value.length}/{max}
+      {over ? ` · ${value.length - max} too many` : ""}
+    </span>
+  );
+}
+
 export default function MobileLeavePortalPage() {
   const { user } = useAuth();
   const [cancelTarget, setCancelTarget] = useState<{ item: LeaveRequestItem; self: boolean } | null>(null);
@@ -227,6 +240,10 @@ export default function MobileLeavePortalPage() {
     setMessage(null);
     if (!reason.trim()) {
       setMessage({ type: "error", text: "Please write the reason for your leave." });
+      return;
+    }
+    if (reason.trim().length > LIMITS.reason || handoverNote.trim().length > LIMITS.handoverNote || contactDuringLeave.trim().length > LIMITS.contact) {
+      setMessage({ type: "error", text: "Some text is too long. Please shorten the fields marked in red." });
       return;
     }
 
@@ -610,14 +627,17 @@ export default function MobileLeavePortalPage() {
 
           {/* 3. Reason */}
           <div className="p-4">
-            <label className={labelCls}>Reason for Leave *</label>
+            <div className="flex items-center justify-between">
+              <label className={labelCls}>Reason for Leave *</label>
+              <CharCount value={reason} max={LIMITS.reason} />
+            </div>
             <textarea
               required
               rows={3}
               placeholder="Briefly explain the purpose of your leave…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className={inputCls}
+              className={`${inputCls} ${reason.length > LIMITS.reason ? "!border-rose-500 !ring-rose-500 bg-rose-50/40" : ""}`}
             />
           </div>
 
@@ -668,13 +688,18 @@ export default function MobileLeavePortalPage() {
               <p className="text-[11px] text-slate-400">No other colleagues found.</p>
             )}
             {handoverToId && (
-              <textarea
-                rows={2}
-                placeholder="What should they take care of? (optional)"
-                value={handoverNote}
-                onChange={(e) => setHandoverNote(e.target.value)}
-                className={inputCls}
-              />
+              <>
+                <textarea
+                  rows={2}
+                  placeholder="What should they take care of? (optional)"
+                  value={handoverNote}
+                  onChange={(e) => setHandoverNote(e.target.value)}
+                  className={`${inputCls} ${handoverNote.length > LIMITS.handoverNote ? "!border-rose-500 !ring-rose-500 bg-rose-50/40" : ""}`}
+                />
+                <div className="flex justify-end">
+                  <CharCount value={handoverNote} max={LIMITS.handoverNote} />
+                </div>
+              </>
             )}
           </div>
 
@@ -691,15 +716,25 @@ export default function MobileLeavePortalPage() {
                 placeholder="Phone number or other contact"
                 value={contactDuringLeave}
                 onChange={(e) => setContactDuringLeave(e.target.value)}
-                className={inputCls + " pl-8"}
+                className={`${inputCls} pl-8 ${contactDuringLeave.length > LIMITS.contact ? "!border-rose-500 !ring-rose-500 bg-rose-50/40" : ""}`}
               />
             </div>
+            {contactDuringLeave.length > LIMITS.contact * 0.8 && (
+              <div className="flex justify-end mt-1">
+                <CharCount value={contactDuringLeave} max={LIMITS.contact} />
+              </div>
+            )}
           </div>
 
           <div className="p-4">
             <button
               type="submit"
-              disabled={leaveMutation.isPending}
+              disabled={
+                leaveMutation.isPending ||
+                reason.length > LIMITS.reason ||
+                handoverNote.length > LIMITS.handoverNote ||
+                contactDuringLeave.length > LIMITS.contact
+              }
               className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-md transition disabled:opacity-50"
             >
               {leaveMutation.isPending ? "Submitting…" : "Submit Leave Application"}

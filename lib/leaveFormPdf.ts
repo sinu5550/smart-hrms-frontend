@@ -61,14 +61,34 @@ const shortDate = (d: string) => {
   return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
 };
 
+// The form must always be ONE A4 page. It is rendered at full size first; when long text
+// (reason / handover) does not fit, it is re-rendered with progressively smaller text and
+// tighter rows until everything fits. Text is never cut unless it is extremely long.
 export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveFormOptions = {}) {
+  const scales = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.65, 0.6];
+  let result = renderLeaveForm(item, opts, scales[0], false);
+  for (const k of scales.slice(1)) {
+    if (result.fits) break;
+    result = renderLeaveForm(item, opts, k, false);
+  }
+  if (!result.fits) result = renderLeaveForm(item, opts, scales[scales.length - 1], true);
+
+  const safe = (item.user?.employeeId || "employee").replace(/[^a-zA-Z0-9_-]/g, "_");
+  result.doc.save(`Leave_Application_${safe}_${String(item.startDate).slice(0, 10)}.pdf`);
+}
+
+function renderLeaveForm(item: LeaveFormData, opts: LeaveFormOptions, k: number, clampText: boolean) {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const L = 14;
   const R = 196;
   const W = R - L;
   const MID = L + W / 2;
-  const ROW = 6.8;
-  let y = 14;
+  const ROW = 6.8 * Math.max(k, 0.82); // fixed rows shrink a little
+  const GAP = 3 * k;
+  const VF = Math.max(5.5, 8.5 * k); // value / free-text font size
+  const LINE_H = VF * 1.2 * 0.3528; // mm per line at lineHeightFactor 1.2
+  const PAGE_BOTTOM = 288;
+  let y = 14 * Math.max(k, 0.8);
 
   const setText = (size: number, style: "normal" | "bold" | "italic" = "normal", color = INK) => {
     doc.setFont("helvetica", style);
@@ -76,7 +96,11 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     doc.setTextColor(...color);
   };
 
+  // Single page: nothing is moved to a new page (overflow is detected and re-rendered smaller)
+  const ensureSpace = (_h: number) => {};
+
   const sectionBar = (title: string, right?: string) => {
+    ensureSpace(6.2 + ROW);
     doc.setFillColor(...NAVY);
     doc.rect(L, y, W, 6.2, "F");
     setText(8.5, "bold", [255, 255, 255]);
@@ -86,6 +110,7 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
   };
 
   const subBar = (title: string, right?: string) => {
+    ensureSpace(5.8 + ROW);
     doc.setFillColor(226, 232, 240);
     doc.rect(L, y, W, 5.8, "F");
     doc.setDrawColor(...LINE);
@@ -99,58 +124,81 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     y += 5.8;
   };
 
+  // Wrapped value lines for a "Label: value" cell (full text, never clipped)
+  const fieldLines = (width: number, label: string, value?: string | number | null): string[] => {
+    const v = value === undefined || value === null || value === "" ? "" : String(value).trim();
+    if (!v) return [];
+    setText(8, "bold");
+    const lw = doc.getTextWidth(label) + 1.5;
+    setText(VF, "normal");
+    return doc.splitTextToSize(v, Math.max(20, width - lw - 5));
+  };
+
   // Label: value with dotted placeholder when blank
   const field = (x: number, width: number, label: string, value?: string | number | null) => {
+    const base = y + ROW * 0.68;
     setText(8, "bold");
-    doc.text(label, x + 2.5, y + 4.6);
+    doc.text(label, x + 2.5, base);
     const lw = doc.getTextWidth(label) + 1.5;
     const vx = x + 2.5 + lw;
-    const v = value === undefined || value === null || value === "" ? "" : String(value);
-    if (v) {
-      setText(8.5, "normal");
-      const clipped = doc.splitTextToSize(v, width - lw - 5)[0] || "";
-      doc.text(clipped, vx, y + 4.6);
+    const lines = fieldLines(width, label, value);
+    if (lines.length) {
+      setText(VF, "normal");
+      doc.text(lines, vx, base, { lineHeightFactor: 1.2 });
     } else {
       doc.setDrawColor(...LINE);
       doc.setLineWidth(0.15);
-      doc.line(vx, y + 5.2, x + width - 3, y + 5.2);
+      doc.line(vx, base + 0.6, x + width - 3, base + 0.6);
     }
   };
 
-  const row = (cells: Array<[string, string | number | null | undefined]>, h = ROW) => {
+  // Row grows with its longest wrapped value so nothing is cut off
+  const row = (cells: Array<[string, string | number | null | undefined]>, minH = ROW) => {
+    const cw = cells.length === 2 ? W / 2 : W;
+    const maxLines = Math.max(1, ...cells.map(([label, val]) => fieldLines(cw, label, val).length));
+    const h = Math.max(minH, 2.6 + maxLines * LINE_H);
+    ensureSpace(h);
     doc.setDrawColor(...LINE);
     doc.setLineWidth(0.2);
     doc.rect(L, y, W, h);
     if (cells.length === 2) doc.line(MID, y, MID, y + h);
-    const cw = cells.length === 2 ? W / 2 : W;
     cells.forEach(([label, val], i) => field(L + i * cw, cw, label, val));
     y += h;
   };
 
-  // Multi-line text box (reason / handover)
-  const textBox = (label: string, value: string | null | undefined, lines: number) => {
-    const h = 5.5 + lines * 4.6;
+  // Multi-line text box (reason / handover): prints the FULL text, continuing on the next page if needed
+  const textBox = (label: string, value: string | null | undefined, minLines: number) => {
+    const text = (value || "").replace(/\r\n/g, "\n").trim();
+    setText(VF, "normal");
+    let lines: string[] = text ? doc.splitTextToSize(text, W - 6) : [];
+    // Last-resort only (extremely long text even at the smallest size): keep the page to one sheet
+    if (clampText && lines.length > 14) {
+      lines = lines.slice(0, 14);
+      lines[13] = `${lines[13]} ...`;
+    }
+    const head = 5 * Math.max(k, 0.8);
+    const blankLines = Math.max(minLines, 1);
+    const h = head + Math.max(blankLines, lines.length) * LINE_H + 1.8;
+
     doc.setDrawColor(...LINE);
     doc.setLineWidth(0.2);
     doc.rect(L, y, W, h);
     setText(8, "bold");
-    doc.text(label, L + 2.5, y + 4.4);
-    if (value && value.trim()) {
-      setText(8.5, "normal");
-      const split = doc.splitTextToSize(value.trim(), W - 6).slice(0, lines);
-      doc.text(split, L + 2.5, y + 9.2);
+    doc.text(label, L + 2.5, y + head - 0.8);
+    if (lines.length) {
+      setText(VF, "normal");
+      doc.text(lines, L + 2.5, y + head + LINE_H * 0.85, { lineHeightFactor: 1.2 });
     } else {
       doc.setDrawColor(...LINE);
       doc.setLineWidth(0.15);
-      for (let i = 0; i < lines; i++) {
-        const ly = y + 10 + i * 4.6;
+      for (let i = 0; i < blankLines; i++) {
+        const ly = y + head + (i + 1) * LINE_H;
         doc.line(L + 2.5, ly, R - 2.5, ly);
       }
     }
     y += h;
   };
 
-  // Checkbox list: "☐ Label" drawn as real boxes, ticked when label starts with "*"
   function drawChecks(items: string[], x: number, baseY: number) {
     let cx = x;
     items.forEach((raw) => {
@@ -206,7 +254,7 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     ["Date of Application:", fmt(item.createdAt)],
     ["Contact No:", item.user?.phone || ""],
   ]);
-  y += 3;
+  y += GAP;
 
   // ---------- Leave Details ----------
   sectionBar("LEAVE DETAILS");
@@ -218,7 +266,7 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     doc.setLineWidth(0.2);
     doc.rect(L, y, W, h);
     setText(8, "bold");
-    doc.text("Leave Type:", L + 2.5, y + 4.6);
+    doc.text("Leave Type:", L + 2.5, y + h * 0.66);
     drawChecks(
       [
         mark(t === "CASUAL", "Casual"),
@@ -257,10 +305,10 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     item.handoverNote || "",
   ]
     .filter(Boolean)
-    .join(" — ");
+    .join("\n");
   textBox("Work Handover / Backup Arrangements:", handoverText, 2);
   row([["Contact During Leave:", item.contactDuringLeave || ""]]);
-  y += 3;
+  y += GAP;
 
   // ---------- Declaration ----------
   sectionBar("EMPLOYEE DECLARATION");
@@ -269,13 +317,14 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
     "I confirm that the information provided above is accurate. I will ensure that my assigned responsibilities are properly handed over before my leave, where applicable.",
     W - 5
   );
-  doc.text(decl, L + 2.5, y + 4.2);
-  y += 4.2 * decl.length + 2;
+  const declH = 3.6 * Math.max(k, 0.85);
+  doc.text(decl, L + 2.5, y + declH);
+  y += declH * decl.length + 1.5;
   row([
     ["Employee Signature:", ""],
     ["Date:", ""],
   ]);
-  y += 3;
+  y += GAP;
 
   // ---------- Office Use ----------
   sectionBar("FOR OFFICE USE");
@@ -319,17 +368,17 @@ export function generateLeaveApplicationPdf(item: LeaveFormData, opts: LeaveForm
   ]);
 
   // ---------- Note ----------
-  y += 3;
+  y += GAP;
   setText(7.2, "italic", MUTED);
   const note = doc.splitTextToSize(
     "Note: Leave approval is subject to company policy and applicable labour laws. Submission of this form does not mean the leave has been approved.",
     W
   );
-  doc.text(note, L, y + 2);
+  doc.text(note, L, y + 2.5);
+  y += 2.5 + 3 * note.length;
 
   setText(6.5, "normal", [148, 163, 184]);
-  doc.text(`Generated ${new Date().toLocaleString("en-GB")}`, R, 291, { align: "right" });
+  doc.text(`Generated ${new Date().toLocaleString("en-GB")}`, R, 292, { align: "right" });
 
-  const safe = (item.user?.employeeId || "employee").replace(/[^a-zA-Z0-9_-]/g, "_");
-  doc.save(`Leave_Application_${safe}_${String(item.startDate).slice(0, 10)}.pdf`);
+  return { doc, fits: y <= PAGE_BOTTOM };
 }
