@@ -29,7 +29,9 @@ interface LeaveRequestItem {
   totalDays: number;
   reason: string;
   createdAt: string;
-  status: "APPROVED" | "PENDING" | "REJECTED";
+  status: "APPROVED" | "PENDING" | "REJECTED" | "CANCELLED";
+  cancelledDates?: string[] | null;
+  cancelNote?: string | null;
   deptHeadStatus?: "APPROVED" | "PENDING" | "REJECTED" | null;
   deptHeadNote?: string | null;
   deptHeadActionedAt?: string | null;
@@ -98,10 +100,16 @@ const statusBadge = (status?: string | null) =>
     ? "bg-emerald-50 text-emerald-800 border-emerald-200"
     : status === "REJECTED"
     ? "bg-rose-50 text-rose-800 border-rose-200"
+    : status === "CANCELLED"
+    ? "bg-slate-100 text-slate-600 border-slate-300"
     : "bg-amber-50 text-amber-800 border-amber-200";
+
+import { CancelLeaveModal } from "@/components/leave/CancelLeaveModal";
 
 export default function MobileLeavePortalPage() {
   const { user } = useAuth();
+  const [cancelTarget, setCancelTarget] = useState<{ item: LeaveRequestItem; self: boolean } | null>(null);
+  const [cancelMsg, setCancelMsg] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"HISTORY" | "APPLY" | "DEPT_REQUESTS">("HISTORY");
 
@@ -393,6 +401,12 @@ export default function MobileLeavePortalPage() {
 
                 <p className="text-xs text-slate-600">{item.reason}</p>
 
+                {Array.isArray(item.cancelledDates) && item.cancelledDates.length > 0 && (
+                  <p className="text-[11px] text-slate-500">
+                    Cancelled: <span className="font-semibold text-slate-700">{item.cancelledDates.map((d) => formatDate(d)).join(", ")}</span>
+                  </p>
+                )}
+
                 {item.handoverTo && (
                   <p className="text-[11px] text-slate-500 flex items-center gap-1">
                     <UserRound className="w-3 h-3" /> Handover to <span className="font-semibold text-slate-700">{item.handoverTo.fullName}</span>
@@ -418,12 +432,22 @@ export default function MobileLeavePortalPage() {
                       </>
                     )}
                   </span>
-                  <button
-                    onClick={() => downloadPdf(item)}
-                    className="text-[11px] font-semibold text-slate-600 hover:text-emerald-700 flex items-center gap-1 px-2 py-1 rounded border border-slate-200 hover:border-emerald-300"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Form PDF
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {item.status === "PENDING" && (
+                      <button
+                        onClick={() => setCancelTarget({ item, self: true })}
+                        className="text-[11px] font-semibold text-rose-700 flex items-center gap-1 px-2 py-1 rounded border border-rose-200 hover:bg-rose-50"
+                      >
+                        <XCircle className="w-3.5 h-3.5" /> Withdraw
+                      </button>
+                    )}
+                    <button
+                      onClick={() => downloadPdf(item)}
+                      className="text-[11px] font-semibold text-slate-600 hover:text-emerald-700 flex items-center gap-1 px-2 py-1 rounded border border-slate-200 hover:border-emerald-300"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Form PDF
+                    </button>
+                  </div>
                 </div>
               </div>
             ))
@@ -692,7 +716,20 @@ export default function MobileLeavePortalPage() {
                   {item.handoverTo && <p className="text-[11px] text-slate-500">Handover: {item.handoverTo.fullName}</p>}
                 </div>
 
-                {item.deptHeadStatus === "PENDING" && (
+                {item.status === "APPROVED" && (
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] font-semibold text-emerald-700">Final: Approved</span>
+                    <button
+                      onClick={() => setCancelTarget({ item, self: false })}
+                      className="text-[11px] font-semibold text-rose-700 flex items-center gap-1 px-2 py-1 rounded border border-rose-200 hover:bg-rose-50"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Cancel Leave
+                    </button>
+                  </div>
+                )}
+                {item.status === "CANCELLED" && <p className="text-[11px] font-semibold text-slate-500">Final: Cancelled</p>}
+
+                {item.deptHeadStatus === "PENDING" && item.status === "PENDING" && (
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => {
@@ -719,6 +756,27 @@ export default function MobileLeavePortalPage() {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {cancelTarget && (
+        <CancelLeaveModal
+          leave={cancelTarget.item}
+          selfWithdraw={cancelTarget.self}
+          onClose={() => setCancelTarget(null)}
+          onDone={(msg) => {
+            setCancelTarget(null);
+            setCancelMsg(msg);
+            queryClient.invalidateQueries({ queryKey: ["portal", "leave"] });
+            queryClient.invalidateQueries({ queryKey: ["admin", "leaves"] });
+            setTimeout(() => setCancelMsg(null), 4000);
+          }}
+        />
+      )}
+
+      {cancelMsg && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-[70] px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xl">
+          {cancelMsg}
         </div>
       )}
     </div>

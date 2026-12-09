@@ -23,6 +23,7 @@ import {
 import Image from "next/image";
 import { formatDate } from "@/lib/utils";
 import { generateLeaveApplicationPdf } from "@/lib/leaveFormPdf";
+import { CancelLeaveModal } from "@/components/leave/CancelLeaveModal";
 
 interface LeaveRequestItem {
   id: string;
@@ -39,6 +40,9 @@ interface LeaveRequestItem {
   leaveDates?: string[] | null;
   handoverNote?: string | null;
   contactDuringLeave?: string | null;
+  cancelledDates?: string[] | null;
+  cancelNote?: string | null;
+  cancelledAt?: string | null;
   handoverTo?: { id: string; fullName: string; employeeId: string; designation?: { name: string } | null } | null;
   leaveType: {
     id: string;
@@ -66,6 +70,8 @@ export default function AdminLeaveManagementPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [viewModalItem, setViewModalItem] = useState<LeaveRequestItem | null>(null);
+  const [cancelItem, setCancelItem] = useState<LeaveRequestItem | null>(null);
+  const [cancelMessage, setCancelMessage] = useState<string | null>(null);
 
   const { data: leaves = [], isLoading, refetch } = useQuery<LeaveRequestItem[]>({
     queryKey: ["admin", "leaves"],
@@ -220,7 +226,7 @@ export default function AdminLeaveManagementPage() {
       {/* Filters and Search Bar */}
       <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-          {(["ALL", "PENDING", "APPROVED", "REJECTED"] as const).map((tab) => (
+          {(["ALL", "PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilterStatus(tab)}
@@ -288,6 +294,8 @@ export default function AdminLeaveManagementPage() {
                           ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                           : item.status === "REJECTED"
                           ? "bg-rose-50 text-rose-800 border-rose-200"
+                          : item.status === "CANCELLED"
+                          ? "bg-slate-100 text-slate-600 border-slate-300"
                           : "bg-amber-50 text-amber-800 border-amber-200"
                       }`}
                     >
@@ -340,6 +348,15 @@ export default function AdminLeaveManagementPage() {
                         <XCircle className="w-3.5 h-3.5" /> Reject
                       </button>
                     </>
+                  )}
+                  {item.status === "APPROVED" && (
+                    <button
+                      type="button"
+                      onClick={() => setCancelItem(item)}
+                      className="flex-1 py-1.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Cancel Leave
+                    </button>
                   )}
                   <button
                     onClick={() => handleDownloadLeavePDF(item)}
@@ -428,6 +445,8 @@ export default function AdminLeaveManagementPage() {
                             ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                             : item.status === "REJECTED"
                             ? "bg-rose-50 text-rose-800 border-rose-200"
+                            : item.status === "CANCELLED"
+                            ? "bg-slate-100 text-slate-600 border-slate-300"
                             : "bg-amber-50 text-amber-800 border-amber-200"
                         }`}
                       >
@@ -465,6 +484,17 @@ export default function AdminLeaveManagementPage() {
                               Reject
                             </button>
                           </>
+                        )}
+
+                        {item.status === "APPROVED" && (
+                          <button
+                            type="button"
+                            onClick={() => setCancelItem(item)}
+                            className="px-2.5 py-1 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold rounded-lg transition"
+                            title="Cancel this approved leave (whole or specific days)"
+                          >
+                            Cancel
+                          </button>
                         )}
 
                         {/* Download Official Leave Application PDF */}
@@ -617,6 +647,20 @@ export default function AdminLeaveManagementPage() {
                 </div>
               </div>
 
+              {/* Cancellation record */}
+              {(viewModalItem.cancelNote || (viewModalItem.cancelledDates && viewModalItem.cancelledDates.length > 0)) && (
+                <div className="p-2.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 space-y-1">
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Cancellation Record</span>
+                  {viewModalItem.cancelledDates && viewModalItem.cancelledDates.length > 0 && (
+                    <p className="text-[11px]">
+                      Cancelled date(s):{" "}
+                      <span className="font-semibold">{viewModalItem.cancelledDates.map((d) => formatDate(d)).join(", ")}</span>
+                    </p>
+                  )}
+                  {viewModalItem.cancelNote && <p className="text-[11px] whitespace-pre-wrap text-slate-600">{viewModalItem.cancelNote}</p>}
+                </div>
+              )}
+
               {/* Department Head Recommendation (if present) */}
               {viewModalItem.deptHeadStatus && (
                 <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-600">
@@ -671,6 +715,18 @@ export default function AdminLeaveManagementPage() {
                     </button>
                   </>
                 )}
+                {viewModalItem.status === "APPROVED" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelItem(viewModalItem);
+                      setViewModalItem(null);
+                    }}
+                    className="px-3 py-1.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg text-xs transition"
+                  >
+                    Cancel Leave
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setViewModalItem(null)}
@@ -681,6 +737,26 @@ export default function AdminLeaveManagementPage() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {cancelItem && (
+        <CancelLeaveModal
+          leave={cancelItem}
+          onClose={() => setCancelItem(null)}
+          onDone={(msg) => {
+            setCancelItem(null);
+            setCancelMessage(msg);
+            queryClient.invalidateQueries({ queryKey: ["admin", "leaves"] });
+            refetch();
+            setTimeout(() => setCancelMessage(null), 4000);
+          }}
+        />
+      )}
+
+      {cancelMessage && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-[70] px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xl">
+          {cancelMessage}
         </div>
       )}
     </div>
