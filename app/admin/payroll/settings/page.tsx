@@ -97,7 +97,7 @@ export default function PayrollSettingsPage() {
   ];
 
   return (
-    <div className="space-y-4 max-w-4xl">
+    <div className="space-y-4 w-full max-w-4xl min-w-0">
       <div className="flex items-end justify-between gap-3">
         <div>
           <Link href="/admin/payroll" className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1">
@@ -220,8 +220,15 @@ export default function PayrollSettingsPage() {
       </Section>
 
       <Section title="What employees can see in their portal" hint="By default employees see only their net salary. Switch on the parts you want to show.">
+        <Toggle
+          disabled={ro}
+          checked={s.employeeView.showPayslips !== false}
+          onChange={(v) => set("employeeView", { ...s.employeeView, showPayslips: v })}
+          label="Show payslips to employees"
+          hint="Off = employees cannot see any payslip or salary in their portal."
+        />
         {viewKeys.map(([k, l, h]) => (
-          <Toggle key={k} disabled={ro} checked={s.employeeView[k]} onChange={(v) => set("employeeView", { ...s.employeeView, [k]: v })} label={l} hint={h} />
+          <Toggle key={k} disabled={ro || s.employeeView.showPayslips === false} checked={Boolean(s.employeeView[k])} onChange={(v) => set("employeeView", { ...s.employeeView, [k]: v })} label={l} hint={h} />
         ))}
       </Section>
     </div>

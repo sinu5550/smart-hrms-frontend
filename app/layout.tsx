@@ -3,6 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
+import { RealtimeProvider } from "@/components/providers/RealtimeProvider";
 import { PwaRegister } from "@/components/shared/PwaRegister";
 
 export const metadata: Metadata = {
@@ -51,10 +52,12 @@ export default function RootLayout({
       <body className="antialiased min-h-screen bg-[#f3f5f8] text-slate-800 font-sans">
         <QueryProvider>
           <AuthProvider>
-            <ConfirmProvider>
-            {children}
-            <PwaRegister />
-            </ConfirmProvider>
+            <RealtimeProvider>
+              <ConfirmProvider>
+                {children}
+                <PwaRegister />
+              </ConfirmProvider>
+            </RealtimeProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

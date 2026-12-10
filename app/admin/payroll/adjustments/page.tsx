@@ -122,7 +122,7 @@ export default function PayrollAdjustmentsPage() {
   const years = [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 w-full min-w-0">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
           <Link href="/admin/payroll" className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1">

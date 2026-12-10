@@ -52,11 +52,14 @@ function buildRows(s: MySlip) {
 
 export default function PortalPayslipPage() {
   const { user } = useAuth();
-  const { data: slips = [], isLoading } = useQuery({ queryKey: ["payroll", "my-slips"], queryFn: PayrollService.mySlips });
+  const { data, isLoading } = useQuery({ queryKey: ["payroll", "my-slips"], queryFn: PayrollService.mySlips });
+  const slips = useMemo(() => data?.slips || [], [data]);
+  const hidden = Boolean(data?.hidden);
   const [selectedId, setSelectedId] = useState<string>("");
 
   useEffect(() => {
-    if (!selectedId && slips.length) setSelectedId(slips[0].id);
+    // Keep the selection valid when payslips change live (e.g. a month is reverted)
+    if (slips.length && !slips.some((s) => s.id === selectedId)) setSelectedId(slips[0].id);
   }, [slips, selectedId]);
 
   const slip = slips.find((s) => s.id === selectedId) || slips[0];
@@ -110,8 +113,10 @@ export default function PortalPayslipPage() {
       ) : !slip ? (
         <div className="bg-white border border-slate-200 rounded-lg p-10 text-center">
           <HandCoins className="w-8 h-8 text-slate-300 mx-auto" />
-          <p className="text-sm font-semibold text-slate-700 mt-2">No payslip yet</p>
-          <p className="text-xs text-slate-500 mt-1">Your payslip appears here after payroll is approved for the month.</p>
+          <p className="text-sm font-semibold text-slate-700 mt-2">{hidden ? "Payslips are not available" : "No payslip yet"}</p>
+          <p className="text-xs text-slate-500 mt-1">
+            {hidden ? "Your company does not show payslips in the portal. Please contact HR." : "Your payslip appears here after payroll is approved for the month."}
+          </p>
         </div>
       ) : (
         <>

@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:7000";
-const apiBaseUrl = rawBaseUrl.endsWith("/api") ? rawBaseUrl : `${rawBaseUrl.replace(/\/+$/, "")}/api`;
+export const apiBaseUrl = rawBaseUrl.endsWith("/api") ? rawBaseUrl : `${rawBaseUrl.replace(/\/+$/, "")}/api`;
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
@@ -11,8 +11,13 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
+// Random id per browser tab: the server echoes it in live-change events so this tab can skip its own echo
+export const tabClientId =
+  typeof window !== "undefined" ? Math.random().toString(36).slice(2) + Date.now().toString(36) : "server";
+
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
+    config.headers["X-Client-Id"] = tabClientId;
     const token = localStorage.getItem("access_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

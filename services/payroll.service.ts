@@ -19,6 +19,7 @@ export interface PayrollSettings {
   salarySplit: { basic: number; houseRent: number; medical: number; conveyance: number };
   roundNetPay: boolean;
   employeeView: {
+    showPayslips?: boolean;
     showBreakdown: boolean;
     showAttendance: boolean;
     showDeductions: boolean;
@@ -234,5 +235,9 @@ export const PayrollService = {
   revert: async (runId: string) => (await apiClient.post<{ message: string }>(`/payroll/runs/${runId}/revert`)).data,
   disburse: async (runId: string) => (await apiClient.post<{ message: string }>(`/payroll/runs/${runId}/disburse`)).data,
 
-  mySlips: async () => (await apiClient.get<MySlip[]>("/payroll/my-slips")).data,
+  /** hidden = company turned payslips off for employees */
+  mySlips: async (): Promise<{ hidden: boolean; slips: MySlip[] }> => {
+    const d = (await apiClient.get<MySlip[] | { hidden: boolean; slips: MySlip[] }>("/payroll/my-slips")).data;
+    return Array.isArray(d) ? { hidden: false, slips: d } : { hidden: Boolean(d?.hidden), slips: d?.slips || [] };
+  },
 };

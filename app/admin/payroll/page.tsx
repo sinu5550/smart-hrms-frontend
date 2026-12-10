@@ -25,7 +25,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useOrganization } from "@/hooks";
 import { parseApiError } from "@/services/api";
-import { MONTHS, PayrollService, money, type PayrollSlip, type SlipOverrides } from "@/services/payroll.service";
+import { MONTHS, PayrollService, money, type PayrollRun, type PayrollSlip, type SlipOverrides } from "@/services/payroll.service";
 import { payrollAccess } from "@/lib/payrollAccess";
 import { downloadAllPayslipsPdf, downloadPayslipPdf, rowsFromBreakdown } from "@/lib/payslipPdf";
 
@@ -73,18 +73,33 @@ export default function PayrollRunPage() {
     setToast({ type, text });
     setTimeout(() => setToast(null), 5000);
   };
-  const act = async (fn: () => Promise<unknown>, okText?: string) => {
+  type RunData = { run: PayrollRun | null; slips: PayrollSlip[] };
+  // Optimistic action: the screen changes at once, the request runs once, then payroll data is refetched once.
+  // If the server refuses, the previous state is put back.
+  const act = async (fn: () => Promise<unknown>, okText?: string, optimistic?: (d: RunData) => RunData) => {
+    const previous = queryClient.getQueryData<RunData>(key);
     try {
       setBusy(true);
+      if (optimistic && previous) {
+        await queryClient.cancelQueries({ queryKey: key });
+        queryClient.setQueryData<RunData>(key, optimistic(previous));
+      }
       const r = (await fn()) as { message?: string } | undefined;
-      await queryClient.invalidateQueries({ queryKey: ["payroll"] });
       notify("ok", r?.message || okText || "Done.");
     } catch (err) {
+      if (previous) queryClient.setQueryData(key, previous);
       notify("err", parseApiError(err));
     } finally {
       setBusy(false);
+      queryClient.invalidateQueries({ queryKey: ["payroll"] });
     }
   };
+  const withStatus =
+    (status: PayrollRun["status"]) =>
+    (d: RunData): RunData => ({
+      run: d.run ? { ...d.run, status } : d.run,
+      slips: d.slips.map((x) => ({ ...x, status })),
+    });
 
   const periodLabel = `${MONTHS[month - 1]} ${year}`;
 
@@ -120,7 +135,10 @@ export default function PayrollRunPage() {
       confirmText: next ? "Approve OT" : "Remove",
     });
     if (!ok) return;
-    await act(() => PayrollService.updateSlip(slip.id, { otApproved: next }), next ? "Overtime approved." : "Overtime removed.");
+    await act(() => PayrollService.updateSlip(slip.id, { otApproved: next }), next ? "Overtime approved." : "Overtime removed.", (d) => ({
+      ...d,
+      slips: d.slips.map((x) => (x.id === slip.id ? { ...x, otApproved: next } : x)),
+    }));
   };
 
   const exportSalarySheet = async (bankOnly: boolean) => {
@@ -178,7 +196,7 @@ export default function PayrollRunPage() {
   const otPending = slips.filter((s) => s.breakdown.overtime.requiresApproval && s.breakdown.overtime.eligible && !s.otApproved && s.breakdown.numbers.otAmountCalculated > 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 w-full min-w-0">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -260,7 +278,10 @@ export default function PayrollRunPage() {
               disabled={busy}
               onClick={async () => {
                 if (await confirm({ title: `Approve overtime for ${otPending.length} employee(s)?`, tone: "success", confirmText: "Approve all OT" }))
-                  act(() => PayrollService.approveOvertime(run!.id, true), "All overtime approved.");
+                  act(() => PayrollService.approveOvertime(run!.id, true), "All overtime approved.", (d) => ({
+                    ...d,
+                    slips: d.slips.map((x) => (otPending.some((p) => p.id === x.id) ? { ...x, otApproved: true } : x)),
+                  }));
               }}
               className="h-9 px-3 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold disabled:opacity-50"
             >
@@ -279,7 +300,7 @@ export default function PayrollRunPage() {
                     confirmText: "Approve",
                   })
                 )
-                  act(() => PayrollService.approve(run!.id));
+                  act(() => PayrollService.approve(run!.id), undefined, withStatus("APPROVED"));
               }}
               className="h-9 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
             >
@@ -292,7 +313,7 @@ export default function PayrollRunPage() {
                 disabled={busy}
                 onClick={async () => {
                   if (await confirm({ title: "Move payroll back to draft?", message: "Employees will no longer see these payslips until approved again.", tone: "warning", confirmText: "Revert to draft" }))
-                    act(() => PayrollService.revert(run!.id));
+                    act(() => PayrollService.revert(run!.id), undefined, withStatus("DRAFT"));
                 }}
                 className="h-9 px-3 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center gap-1.5 disabled:opacity-50"
               >
@@ -309,7 +330,7 @@ export default function PayrollRunPage() {
                       confirmText: "Yes, disbursed",
                     })
                   )
-                    act(() => PayrollService.disburse(run!.id));
+                    act(() => PayrollService.disburse(run!.id), undefined, withStatus("DISBURSED"));
                 }}
                 className="h-9 px-3 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
               >
