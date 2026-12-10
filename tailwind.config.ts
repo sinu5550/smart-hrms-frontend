@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import defaultTheme from "tailwindcss/defaultTheme";
 
 // Brand system: Emerald (primary actions) + Navy (secondary / structure).
 // Purple & indigo are remapped to navy so the whole app uses one calm, professional two-colour palette.
@@ -20,6 +21,10 @@ const config: Config = {
   content: ["./pages/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}", "./app/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
+      // "Noto Sans Bengali" is loaded only for the ৳ glyph (unicode-range U+09F3); everything else falls through to the default stack
+      fontFamily: {
+        sans: ['"Noto Sans Bengali"', ...defaultTheme.fontFamily.sans],
+      },
       colors: {
         navy,
         purple: navy,
