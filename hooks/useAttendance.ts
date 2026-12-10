@@ -1,16 +1,18 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLivePoll } from "@/lib/liveStatus";
 import { AttendanceService, BreakType } from "@/services/attendance.service";
 import { QUERY_KEYS } from "./queryKeys";
 
 export function useAttendanceByDate(query: string | { date?: string; startDate?: string; endDate?: string; userId?: string }) {
+  const livePoll = useLivePoll(10000);
   const queryParam = typeof query === "string" ? { date: query } : query;
   return useQuery({
     queryKey: QUERY_KEYS.attendance.list(queryParam),
     queryFn: () => AttendanceService.getByDate(query),
     enabled: typeof query === "string" ? Boolean(query) : Boolean(query?.date || query?.startDate),
-    refetchInterval: 10000, // Live attendance monitor: gentle 10s poll without UI slowdown
+    refetchInterval: livePoll, // live push; 10s poll only if the live connection is down
     refetchIntervalInBackground: false, // Never poll when admin minimizes or switches tab
   });
 }
@@ -32,10 +34,11 @@ export function useIndividualAttendanceReport(query: { userId?: string; month?: 
 }
 
 export function useAdminLateRequests(status?: string, enabled: boolean = true) {
+  const livePoll = useLivePoll(10000);
   return useQuery({
     queryKey: ["attendance", "admin-late-requests", status || "ALL"],
     queryFn: () => AttendanceService.getAdminLateRequests(status),
-    refetchInterval: 10000,
+    refetchInterval: livePoll,
     enabled,
   });
 }
@@ -44,6 +47,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 
 export function useMyTodayAttendance() {
   const { user } = useAuth();
+  const livePoll = useLivePoll(10000);
   return useQuery({
     queryKey: QUERY_KEYS.attendance.myToday(user?.id),
     queryFn: () => AttendanceService.getTodayStatus(),
@@ -55,7 +59,7 @@ export function useMyTodayAttendance() {
       if (query.state.data?.checkedOut || query.state.data?.attendance?.currentState === "CHECKED_OUT") {
         return false;
       }
-      return 10000; // Lightweight 10-second poll while active on duty
+      return livePoll; // live push; 10s poll only if the live connection is down
     },
     refetchIntervalInBackground: false, // Freeze polling when app/tab is in the background
   });

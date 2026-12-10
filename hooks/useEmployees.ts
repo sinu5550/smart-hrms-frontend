@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLivePoll } from "@/lib/liveStatus";
 import { Employee, EmployeeService, CreateEmployeePayload, EmploymentStatus } from "@/services/employee.service";
 import { QUERY_KEYS } from "./queryKeys";
 
@@ -25,10 +26,11 @@ export function useEmployee(id: string) {
 }
 
 export function useDashboardStats() {
+  const livePoll = useLivePoll(30000);
   return useQuery({
     queryKey: ["employees", "dashboard-stats"],
     queryFn: () => EmployeeService.getDashboardStats(),
-    refetchInterval: 30000,
+    refetchInterval: livePoll,
   });
 }
 

@@ -6,6 +6,7 @@ import {
   RegisterDevicePayload,
 } from "@/services/device.service";
 import { QUERY_KEYS } from "./queryKeys";
+import { useLivePoll } from "@/lib/liveStatus";
 
 export function useBiometricDevices() {
   return useQuery<BiometricDevice[]>({
@@ -15,10 +16,11 @@ export function useBiometricDevices() {
 }
 
 export function useBiometricRawLogs() {
+  const livePoll = useLivePoll(10000);
   return useQuery<BiometricRawLog[]>({
     queryKey: QUERY_KEYS.devices.logs(),
     queryFn: () => deviceService.getRecentLogs(),
-    refetchInterval: 10000, // Live poll every 10s for real-time punch stream
+    refetchInterval: livePoll, // live push; 10s poll only if the live connection is down
   });
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLivePoll } from "@/lib/liveStatus";
 import { Department, DepartmentService, CreateDepartmentPayload, UpdateDepartmentPayload } from "@/services/department.service";
 import { QUERY_KEYS } from "./queryKeys";
 
@@ -133,10 +134,11 @@ export function useUpdateEmployeeShift() {
 }
 
 export function useRosterShiftRequests(status?: string, mine?: boolean) {
+  const livePoll = useLivePoll(10000);
   return useQuery({
     queryKey: ["roster-shift-requests", status || "ALL", mine ? "mine" : "all"],
     queryFn: () => DepartmentService.getRosterShiftRequests(status, mine),
-    refetchInterval: 10000,
+    refetchInterval: livePoll,
     staleTime: 5000,
   });
 }
@@ -171,10 +173,11 @@ export function useActionRosterShiftRequest() {
 }
 
 export function useDayOffRequests(status?: string, mine?: boolean, enabled: boolean = true) {
+  const livePoll = useLivePoll(15000);
   return useQuery({
     queryKey: ["dayoff-requests", status || "ALL", mine ? "mine" : "all"],
     queryFn: () => DepartmentService.getDayOffRequests(status, mine),
-    refetchInterval: 15000,
+    refetchInterval: livePoll,
     staleTime: 5000,
     enabled,
   });

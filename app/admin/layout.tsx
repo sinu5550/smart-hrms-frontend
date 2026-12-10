@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from "react";
+import { useLivePoll } from "@/lib/liveStatus";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -236,14 +237,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isItemActive = (item: NavItem) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
-  // Real-time Pending Activity Badges (Live polls every 10 seconds)
+  // Pending activity badges: updated by live push; 10s poll only if the live connection is down
+  const livePoll = useLivePoll(10000);
   const { data: outworkRecords = [] } = useQuery<any[]>({
     queryKey: ["admin", "outwork"],
     queryFn: async () => {
       const { data } = await apiClient.get<any[]>("/outwork");
       return data;
     },
-    refetchInterval: 10000,
+    refetchInterval: livePoll,
     staleTime: 5000,
   });
 
@@ -253,7 +255,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       const { data } = await apiClient.get<any[]>("/leave");
       return data;
     },
-    refetchInterval: 10000,
+    refetchInterval: livePoll,
     staleTime: 5000,
   });
 
@@ -265,7 +267,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       const { data } = await apiClient.get<any[]>("/loans");
       return data;
     },
-    refetchInterval: 10000,
+    refetchInterval: livePoll,
     staleTime: 5000,
   });
 
