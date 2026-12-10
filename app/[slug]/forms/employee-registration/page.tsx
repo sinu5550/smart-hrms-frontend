@@ -42,6 +42,7 @@ export default function PublicEmployeeRegistrationPage() {
   const [nidOrPassport, setNidOrPassport] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState("MALE");
+  const [joiningDate, setJoiningDate] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [presentAddress, setPresentAddress] = useState("");
@@ -145,6 +146,7 @@ export default function PublicEmployeeRegistrationPage() {
         phone: phone.trim(),
         nidOrPassport: nidOrPassport.trim() || undefined,
         dateOfBirth: dateOfBirth,
+        joiningDate: joiningDate || undefined,
         gender,
         bloodGroup,
         departmentId,
@@ -410,6 +412,17 @@ export default function PublicEmployeeRegistrationPage() {
                   triggerClassName="h-9 text-xs"
                   options={bloodGroupOptions}
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-700">Joining Date</label>
+                <Input
+                  type="date"
+                  value={joiningDate}
+                  onChange={(e) => setJoiningDate(e.target.value)}
+                  className="h-9 text-xs rounded-lg"
+                />
+                <p className="text-[10px] text-slate-500">The date you joined / will join the office (can be before today)</p>
               </div>
             </div>
           </div>

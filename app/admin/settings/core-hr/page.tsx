@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
   useBranches,
   useHolidays,
@@ -41,6 +42,7 @@ import {
 } from "lucide-react";
 
 export default function CoreHrSettingsHubPage() {
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<"BRANCHES" | "HOLIDAYS" | "GRADES" | "GAZETTE" | "ID_STUDIO" | "STATUSES">("STATUSES");
 
   // Employment Statuses
@@ -333,7 +335,7 @@ export default function CoreHrSettingsHubPage() {
                         {!st.isDefault && st.code !== "ACTIVE" ? (
                           <button
                             onClick={async () => {
-                              if (!confirm(`Are you sure you want to delete "${st.name}"?`)) return;
+                              if (!(await confirm({ title: `Delete "${st.name}"?`, tone: "danger", confirmText: "Delete" }))) return;
                               try {
                                 await deleteStatusMutation.mutateAsync(st.id);
                                 setNotification({ type: "success", text: `Deleted status ${st.name}` });

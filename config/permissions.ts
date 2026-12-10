@@ -136,6 +136,18 @@ export const ALL_PERMISSIONS: PermissionDefinition[] = [
     description: "Can view payroll runs, salary slips, and attendance hour tallies.",
   },
   {
+    id: "payroll.manage",
+    name: "Manage Payroll & Salary Setup",
+    category: "Reports & Payroll",
+    description: "Can set employee salaries, increments, bonuses, adjustments, payroll settings and generate / edit monthly payroll.",
+  },
+  {
+    id: "payroll.approve",
+    name: "Approve & Disburse Payroll",
+    category: "Reports & Payroll",
+    description: "Can approve overtime, approve monthly payroll (publishes payslips) and mark salary as disbursed.",
+  },
+  {
     id: "reports.export",
     name: "Export Logs & Audit Reports",
     category: "Reports & Payroll",

@@ -24,6 +24,7 @@ import Image from "next/image";
 import { formatDate } from "@/lib/utils";
 import { generateLeaveApplicationPdf } from "@/lib/leaveFormPdf";
 import { CancelLeaveModal } from "@/components/leave/CancelLeaveModal";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 
 interface LeaveRequestItem {
   id: string;
@@ -66,6 +67,7 @@ export default function AdminLeaveManagementPage() {
   const { user: currentUser } = useAuth();
   const { data: organization } = useOrganization();
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -115,12 +117,33 @@ export default function AdminLeaveManagementPage() {
     },
   });
 
-  const handleUpdateStatus = (id: string, status: "APPROVED" | "REJECTED") => {
+  const leaveLabel = (id: string) => {
+    const item = leaves.find((l) => l.id === id);
+    if (!item) return "this leave request";
+    const range = item.startDate === item.endDate ? formatDate(item.startDate) : `${formatDate(item.startDate)} – ${formatDate(item.endDate)}`;
+    return `${item.user?.fullName || "Employee"} · ${item.leaveType?.name || "Leave"} · ${range} (${item.totalDays} day${item.totalDays > 1 ? "s" : ""})`;
+  };
+
+  const handleUpdateStatus = async (id: string, status: "APPROVED" | "REJECTED") => {
+    const ok = await confirm({
+      title: status === "APPROVED" ? "Approve this leave?" : "Reject this leave?",
+      message: leaveLabel(id),
+      tone: status === "APPROVED" ? "success" : "danger",
+      confirmText: status === "APPROVED" ? "Yes, approve" : "Yes, reject",
+    });
+    if (!ok) return;
     setProcessingId(id);
     statusMutation.mutate({ id, status });
   };
 
-  const handleUpdateDeptHeadStatus = (id: string, deptHeadStatus: "APPROVED" | "REJECTED") => {
+  const handleUpdateDeptHeadStatus = async (id: string, deptHeadStatus: "APPROVED" | "REJECTED") => {
+    const ok = await confirm({
+      title: deptHeadStatus === "APPROVED" ? "Recommend this leave?" : "Decline this leave?",
+      message: leaveLabel(id),
+      tone: deptHeadStatus === "APPROVED" ? "success" : "danger",
+      confirmText: deptHeadStatus === "APPROVED" ? "Yes, recommend" : "Yes, decline",
+    });
+    if (!ok) return;
     setProcessingId(id);
     deptHeadStatusMutation.mutate({ id, deptHeadStatus });
   };

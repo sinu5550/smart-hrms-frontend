@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
 import {
@@ -37,6 +38,7 @@ interface HrLoanRecord {
 }
 
 export default function AdminLoansManagementPage() {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,7 +67,16 @@ export default function AdminLoansManagementPage() {
     },
   });
 
-  const handleUpdateStatus = (id: string, status: "APPROVED" | "REJECTED" | "DISBURSED") => {
+  const handleUpdateStatus = async (id: string, status: "APPROVED" | "REJECTED" | "DISBURSED") => {
+    const item = loans.find((l) => l.id === id);
+    const who = item ? `${(item as { user?: { fullName?: string } }).user?.fullName || "Employee"} · ৳${Number((item as { amount?: unknown }).amount || 0).toLocaleString()}` : "";
+    const ok = await confirm({
+      title: status === "APPROVED" ? "Approve this loan?" : status === "REJECTED" ? "Reject this loan?" : "Mark loan as disbursed?",
+      message: who,
+      tone: status === "REJECTED" ? "danger" : "success",
+      confirmText: status === "APPROVED" ? "Yes, approve" : status === "REJECTED" ? "Yes, reject" : "Yes, disbursed",
+    });
+    if (!ok) return;
     setProcessingId(id);
     statusMutation.mutate({ id, status });
   };

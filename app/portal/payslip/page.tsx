@@ -1,207 +1,199 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
-import {
-  HandCoins,
-  Download,
-  Calendar,
-  Building,
-  CheckCircle2,
-  FileText,
-  DollarSign,
-  TrendingDown,
-  TrendingUp,
-  ShieldCheck,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Download, HandCoins, TrendingDown, TrendingUp } from "lucide-react";
+import { MONTHS, PayrollService, categoryLabel, money, type MySlip } from "@/services/payroll.service";
+import { downloadPayslipPdf } from "@/lib/payslipPdf";
 
-export default function MobilePayslipPortalPage() {
+function Row({ label, value, tone }: { label: string; value: React.ReactNode; tone?: "plus" | "minus" }) {
+  return (
+    <div className="flex justify-between py-1.5 border-b border-slate-50 last:border-0">
+      <span className="text-slate-600">{label}</span>
+      <span className={`font-semibold ${tone === "plus" ? "text-emerald-700" : tone === "minus" ? "text-rose-700" : "text-slate-800"}`}>{value}</span>
+    </div>
+  );
+}
+
+function buildRows(s: MySlip) {
+  const earnings: Array<[string, number]> = [];
+  const deductions: Array<[string, number]> = [];
+  if (s.earnings) earnings.push(["Gross salary (earned)", Number(s.earnings.earnedGross || 0)]);
+  if (s.overtime) {
+    if (s.overtime.amount) earnings.push([`Overtime (${(s.overtime.minutes / 60).toFixed(2)} h)`, Number(s.overtime.amount)]);
+    if (s.overtime.offDayAllowance) earnings.push(["Off-day / holiday duty", Number(s.overtime.offDayAllowance)]);
+  }
+  if (s.adjustments) {
+    s.adjustments.forEach((a) => (a.kind === "EARNING" ? earnings : deductions).push([a.title || categoryLabel(a.category), Number(a.amount)]));
+  }
+  if (s.deductions) {
+    const d = s.deductions;
+    (
+      [
+        ["Absent", d.absent],
+        ["Unpaid leave", d.unpaidLeave],
+        ["Late", d.late],
+        ["Loan installment", d.loan],
+        ["Provident fund", d.pf],
+        ["Income tax", d.tax],
+      ] as Array<[string, number]>
+    ).forEach(([l, v]) => Number(v) > 0 && deductions.push([l, Number(v)]));
+    // other deductions are listed individually only when adjustments are visible
+    if (!s.adjustments && Number(d.other) > 0) deductions.push(["Other deductions", Number(d.other)]);
+  }
+  const attendance: Array<[string, string | number]> = [];
+  if (s.attendance) {
+    const a = s.attendance;
+    attendance.push(["Working days", a.workingDaysInMonth], ["Present", a.presentDays], ["Absent", a.used.absentDays], ["Leave (paid / unpaid)", `${a.paidLeaveDays} / ${a.used.unpaidLeaveDays}`], ["Late (salary rule)", a.used.payrollLateDays]);
+  }
+  return { earnings, deductions, attendance };
+}
+
+export default function PortalPayslipPage() {
   const { user } = useAuth();
-  const [selectedMonth, setSelectedMonth] = useState("2026-09");
+  const { data: slips = [], isLoading } = useQuery({ queryKey: ["payroll", "my-slips"], queryFn: PayrollService.mySlips });
+  const [selectedId, setSelectedId] = useState<string>("");
 
-  // Sample structured salary data based on gazette
-  const payslipData = {
-    monthName: "September 2026",
-    paymentDate: "October 05, 2026",
-    status: "DISBURSED",
-    employeeName: user?.fullName || "Employee",
-    employeeId: user?.employeeId || "EKH-26-0001",
-    designation: "Senior Software Engineer",
-    department: "Engineering & IT",
-    bankName: "Dutch-Bangla Bank PLC",
-    accountNumber: "115.105.******89",
+  useEffect(() => {
+    if (!selectedId && slips.length) setSelectedId(slips[0].id);
+  }, [slips, selectedId]);
 
-    // Earnings
-    basic: 45000,
-    houseRent: 22500,
-    medicalAllowance: 4500,
-    conveyance: 3500,
-    foodAllowance: 2500,
-    overtimePay: 4800, // 16 hrs OT
-    attendanceBonus: 2000,
+  const slip = slips.find((s) => s.id === selectedId) || slips[0];
+  const rows = useMemo(() => (slip ? buildRows(slip) : null), [slip]);
 
-    // Deductions
-    providentFund: 4500, // 10%
-    incomeTaxTds: 2200,
-    loanInstallment: 3000,
-    lateDeduction: 0,
+  const download = () => {
+    if (!slip || !rows) return;
+    downloadPayslipPdf({
+      organizationName: slip.organization?.name || "Organization",
+      organizationAddress: slip.organization?.address,
+      year: slip.year,
+      month: slip.month,
+      status: slip.status,
+      employee: slip.employee || { fullName: user?.fullName || "Employee", employeeId: user?.employeeId || "" },
+      netPayable: slip.netPayable,
+      earnings: rows.earnings,
+      deductions: rows.deductions,
+      attendance: rows.attendance,
+    });
   };
 
-  const grossEarnings =
-    payslipData.basic +
-    payslipData.houseRent +
-    payslipData.medicalAllowance +
-    payslipData.conveyance +
-    payslipData.foodAllowance +
-    payslipData.overtimePay +
-    payslipData.attendanceBonus;
-
-  const totalDeductions =
-    payslipData.providentFund +
-    payslipData.incomeTaxTds +
-    payslipData.loanInstallment +
-    payslipData.lateDeduction;
-
-  const netPayable = grossEarnings - totalDeductions;
-
-  const handleDownloadPdf = () => {
-    alert("Official encrypted PDF Payslip downloaded successfully!");
-  };
+  const showDetails = slip && (slip.view.showBreakdown || slip.view.showDeductions || slip.view.showOvertime || slip.view.showAdjustments);
 
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm flex items-center justify-between">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm flex items-center justify-between gap-3">
         <div>
           <h1 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <HandCoins className="w-5 h-5 text-emerald-700" />
-            Digital Payslip
+            My Payslip
           </h1>
-          <p className="text-[11px] text-slate-500 mt-0.5">
-            Salary compensation statement & statutory deductions ledger.
-          </p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Monthly salary statement.</p>
         </div>
-
-        <select
-          value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-emerald-600 shadow-xs"
-        >
-          <option value="2026-09">Sep 2026</option>
-          <option value="2026-08">Aug 2026</option>
-          <option value="2026-07">Jul 2026</option>
-        </select>
+        {slips.length > 0 && (
+          <select
+            value={slip?.id || ""}
+            onChange={(e) => setSelectedId(e.target.value)}
+            className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-emerald-600"
+          >
+            {slips.map((s) => (
+              <option key={s.id} value={s.id}>
+                {MONTHS[s.month - 1].slice(0, 3)} {s.year}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
-      {/* Main Net Pay Card */}
-      <div className="bg-emerald-900 text-white rounded-lg p-5 shadow-md space-y-4">
-        <div className="flex items-center justify-between text-xs text-emerald-200">
-          <span className="font-semibold uppercase tracking-wider">{payslipData.monthName}</span>
-          <span className="bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1 text-[10px]">
-            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-            DISBURSED
-          </span>
+      {isLoading ? (
+        <div className="bg-white border border-slate-200 rounded-lg p-10 text-center text-xs text-slate-400">Loading...</div>
+      ) : !slip ? (
+        <div className="bg-white border border-slate-200 rounded-lg p-10 text-center">
+          <HandCoins className="w-8 h-8 text-slate-300 mx-auto" />
+          <p className="text-sm font-semibold text-slate-700 mt-2">No payslip yet</p>
+          <p className="text-xs text-slate-500 mt-1">Your payslip appears here after payroll is approved for the month.</p>
         </div>
-
-        <div>
-          <p className="text-xs text-emerald-100">Net Take-Home Salary</p>
-          <p className="text-3xl font-black tracking-tight mt-1 text-white">
-            ৳ {netPayable.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-emerald-200/80 mt-1">
-            Paid to {payslipData.bankName} ({payslipData.accountNumber})
-          </p>
-        </div>
-
-        <div className="pt-3 border-t border-emerald-700/60 flex items-center justify-between">
-          <div className="text-[11px]">
-            <span className="text-emerald-300">Gross: </span>
-            <span className="font-bold text-white">৳ {grossEarnings.toLocaleString()}</span>
-          </div>
-          <div className="text-[11px]">
-            <span className="text-rose-300">Deductions: </span>
-            <span className="font-bold text-white">৳ {totalDeductions.toLocaleString()}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Earnings & Deductions Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {/* Earnings Card */}
-        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm space-y-2.5">
-          <div className="flex items-center gap-1.5 pb-2 border-b border-slate-100 text-xs font-bold text-slate-800">
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
-            <span>Earnings (Gross)</span>
+      ) : (
+        <>
+          <div className="bg-emerald-900 text-white rounded-lg p-5 shadow-md space-y-3">
+            <div className="flex items-center justify-between text-xs text-emerald-200">
+              <span className="font-semibold uppercase tracking-wider">
+                {MONTHS[slip.month - 1]} {slip.year}
+              </span>
+              <span className="bg-emerald-500/20 text-emerald-200 font-bold px-2 py-0.5 rounded-full border border-emerald-400/30 flex items-center gap-1 text-[10px]">
+                {slip.status === "DISBURSED" ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                {slip.status === "DISBURSED" ? "PAID" : "APPROVED"}
+              </span>
+            </div>
+            <div>
+              <p className="text-xs text-emerald-100">Net Salary</p>
+              <p className="text-3xl font-black tracking-tight mt-1">{money(slip.netPayable)}</p>
+              {slip.status === "DISBURSED" && slip.disbursedAt && (
+                <p className="text-[11px] text-emerald-200/80 mt-1">Paid on {new Date(slip.disbursedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
+              )}
+            </div>
+            {slip.structure && (
+              <div className="pt-3 border-t border-emerald-700/60 text-[11px]">
+                <span className="text-emerald-300">Monthly gross: </span>
+                <span className="font-bold">{money(slip.structure.gross)}</span>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Basic Salary</span>
-              <span className="font-semibold text-slate-800">৳ {payslipData.basic.toLocaleString()}</span>
+          {slip.structure && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-xs">
+              <p className="font-bold text-slate-800 pb-2 mb-1 border-b border-slate-100">Salary structure</p>
+              <Row label="Basic" value={money(slip.structure.basic)} />
+              <Row label="House rent" value={money(slip.structure.houseRent)} />
+              <Row label="Medical" value={money(slip.structure.medical)} />
+              <Row label="Conveyance" value={money(slip.structure.conveyance)} />
+              {Number(slip.structure.other) > 0 && <Row label="Other allowance" value={money(slip.structure.other)} />}
             </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">House Rent (HRA)</span>
-              <span className="font-semibold text-slate-800">৳ {payslipData.houseRent.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Medical Allowance</span>
-              <span className="font-semibold text-slate-800">৳ {payslipData.medicalAllowance.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Conveyance Allowance</span>
-              <span className="font-semibold text-slate-800">৳ {payslipData.conveyance.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Food Allowance</span>
-              <span className="font-semibold text-slate-800">৳ {payslipData.foodAllowance.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Overtime (16 hrs)</span>
-              <span className="font-semibold text-emerald-700">+৳ {payslipData.overtimePay.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-600">Attendance Bonus</span>
-              <span className="font-semibold text-emerald-700">+৳ {payslipData.attendanceBonus.toLocaleString()}</span>
-            </div>
-          </div>
-        </div>
+          )}
 
-        {/* Deductions Card */}
-        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm space-y-2.5">
-          <div className="flex items-center gap-1.5 pb-2 border-b border-slate-100 text-xs font-bold text-slate-800">
-            <TrendingDown className="w-4 h-4 text-rose-600" />
-            <span>Deductions & Recoveries</span>
-          </div>
+          {showDetails && rows && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-xs">
+                <div className="flex items-center gap-1.5 pb-2 mb-1 border-b border-slate-100 font-bold text-slate-800">
+                  <TrendingUp className="w-4 h-4 text-emerald-600" /> Earnings
+                </div>
+                {rows.earnings.length ? rows.earnings.map(([l, v], i) => <Row key={i} label={l} value={money(v)} tone={i === 0 && slip.earnings ? undefined : "plus"} />) : <p className="text-slate-400 py-2">-</p>}
+              </div>
+              <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-xs">
+                <div className="flex items-center gap-1.5 pb-2 mb-1 border-b border-slate-100 font-bold text-slate-800">
+                  <TrendingDown className="w-4 h-4 text-rose-600" /> Deductions
+                </div>
+                {rows.deductions.length ? rows.deductions.map(([l, v], i) => <Row key={i} label={l} value={`−${money(v)}`} tone="minus" />) : <p className="text-slate-400 py-2">No deductions</p>}
+                {slip.deductions && <Row label="Total deductions" value={money(slip.deductions.total)} />}
+              </div>
+            </div>
+          )}
 
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Provident Fund (10%)</span>
-              <span className="font-semibold text-rose-700">-৳ {payslipData.providentFund.toLocaleString()}</span>
+          {slip.attendance && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm text-xs">
+              <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-slate-100 font-bold text-slate-800">
+                <CalendarDays className="w-4 h-4 text-navy-600" /> Attendance used for salary
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {rows?.attendance.map(([l, v]) => (
+                  <div key={l} className="rounded-md bg-slate-50 border border-slate-100 p-2 text-center">
+                    <p className="text-[10px] text-slate-500">{l}</p>
+                    <p className="font-bold text-slate-900">{v}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">Income Tax (TDS)</span>
-              <span className="font-semibold text-rose-700">-৳ {payslipData.incomeTaxTds.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-50">
-              <span className="text-slate-600">HR Loan EMI Recovery</span>
-              <span className="font-semibold text-rose-700">-৳ {payslipData.loanInstallment.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-600">Late / Absence Penalty</span>
-              <span className="font-semibold text-slate-400">৳ 0</span>
-            </div>
-          </div>
-        </div>
-      </div>
+          )}
 
-      {/* Download Action */}
-      <button
-        onClick={handleDownloadPdf}
-        className="w-full py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2 transition"
-      >
-        <Download className="w-4 h-4 text-emerald-700" />
-        <span>Download Official PDF Payslip</span>
-      </button>
+          <button
+            onClick={download}
+            className="w-full py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2"
+          >
+            <Download className="w-4 h-4 text-emerald-700" />
+            Download PDF Payslip
+          </button>
+        </>
+      )}
     </div>
   );
 }

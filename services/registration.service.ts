@@ -8,6 +8,7 @@ export interface EmployeeRegistration {
   phone?: string | null;
   nidOrPassport?: string | null;
   dateOfBirth?: string | null;
+  joiningDate?: string | null;
   gender?: string | null;
   bloodGroup?: string | null;
   presentAddress?: string | null;

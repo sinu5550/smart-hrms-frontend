@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -123,6 +124,7 @@ function CharCount({ value, max }: { value: string; max: number }) {
 }
 
 export default function MobileLeavePortalPage() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const [cancelTarget, setCancelTarget] = useState<{ item: LeaveRequestItem; self: boolean } | null>(null);
   const [cancelMsg, setCancelMsg] = useState<string | null>(null);
@@ -799,7 +801,8 @@ export default function MobileLeavePortalPage() {
                 {item.deptHeadStatus === "PENDING" && item.status === "PENDING" && (
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => {
+                      onClick={async () => {
+                        if (!(await confirm({ title: "Recommend this leave?", message: `${item.user?.fullName || "Employee"} · ${item.totalDays} day(s)`, tone: "success", confirmText: "Yes, recommend" }))) return;
                         setProcessingId(item.id);
                         deptHeadMutation.mutate({ id: item.id, deptHeadStatus: "APPROVED" });
                       }}
@@ -809,7 +812,8 @@ export default function MobileLeavePortalPage() {
                       <ShieldCheck className="w-3.5 h-3.5" /> Recommend
                     </button>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
+                        if (!(await confirm({ title: "Decline this leave?", message: `${item.user?.fullName || "Employee"} · ${item.totalDays} day(s)`, tone: "danger", confirmText: "Yes, decline" }))) return;
                         setProcessingId(item.id);
                         deptHeadMutation.mutate({ id: item.id, deptHeadStatus: "REJECTED" });
                       }}

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Ban, X } from "lucide-react";
 import { apiClient, parseApiError } from "@/services/api";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 
 export interface CancellableLeave {
   id: string;
@@ -51,6 +52,7 @@ export function CancelLeaveModal({
   /** Employee withdrawing their own pending application */
   selfWithdraw?: boolean;
 }) {
+  const confirm = useConfirm();
   const dates = useMemo(() => leaveDatesOf(leave), [leave]);
   const [mode, setMode] = useState<"FULL" | "PARTIAL">("FULL");
   const [selected, setSelected] = useState<string[]>([]);
@@ -69,6 +71,13 @@ export function CancelLeaveModal({
       if (selected.length === dates.length) return setError("All days selected — choose 'Cancel whole leave' instead.");
     }
     if (isApproved && !reason.trim()) return setError("Write the reason (e.g. employee came to office).");
+    const ok = await confirm({
+      title: selfWithdraw ? "Withdraw this application?" : mode === "PARTIAL" ? `Cancel ${selected.length} day(s) of this leave?` : "Cancel this whole leave?",
+      message: selfWithdraw ? "Your leave application will be withdrawn." : "Cancelled days become normal working days again. The record is kept in history.",
+      tone: "danger",
+      confirmText: selfWithdraw ? "Yes, withdraw" : "Yes, cancel leave",
+    });
+    if (!ok) return;
     try {
       setSaving(true);
       const { data } = await apiClient.patch(`/leave/${leave.id}/cancel`, {

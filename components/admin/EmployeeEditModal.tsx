@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeGender } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -30,6 +31,7 @@ const editEmployeeSchema = z.object({
   customRoleId: z.string().optional(),
   bloodGroup: z.string().optional(),
   dateOfBirth: z.string().optional(),
+  joiningDate: z.string().optional(),
   gender: z.string().optional(),
   nidOrPassport: z.string().optional(),
   presentAddress: z.string().optional(),
@@ -92,7 +94,8 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
         customRoleId: employee.customRoleId || "",
         bloodGroup: employee.bloodGroup || "",
         dateOfBirth: (employee as any).dateOfBirth ? String((employee as any).dateOfBirth).slice(0, 10) : "",
-        gender: (employee as any).gender || "",
+        gender: normalizeGender((employee as any).gender),
+        joiningDate: (employee as any).joiningDate ? String((employee as any).joiningDate).slice(0, 10) : "",
         nidOrPassport: (employee as any).nidOrPassport || "",
         presentAddress: (employee as any).presentAddress || "",
         permanentAddress: (employee as any).permanentAddress || "",
@@ -431,6 +434,14 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
                       { value: "Other", label: "Other" },
                     ]}
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-800">Joining Date</label>
+                  <Input type="date" {...register("joiningDate")} className="mt-1 h-10 rounded-lg text-xs" />
+                  <p className="text-[10px] text-slate-500 mt-0.5">Used for payroll (first month salary is prorated)</p>
                 </div>
               </div>
 

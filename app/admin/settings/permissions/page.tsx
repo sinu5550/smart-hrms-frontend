@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
   useRoles,
   useCreateRole,
@@ -35,6 +36,7 @@ import {
 } from "lucide-react";
 
 export default function PermissionsManagementPage() {
+  const confirm = useConfirm();
   const { user: currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<"roles" | "users">("roles");
 
@@ -198,7 +200,7 @@ export default function PermissionsManagementPage() {
       alert(`Cannot delete role "${role.name}" because ${role._count.users} employee(s) are assigned to it.`);
       return;
     }
-    if (!confirm(`Are you sure you want to delete role "${role.name}"?`)) return;
+    if (!(await confirm({ title: `Delete role "${role.name}"?`, tone: "danger", confirmText: "Delete" }))) return;
     try {
       await deleteRoleMutation.mutateAsync(role.id);
       setRoleActionMessage({ type: "success", text: `Role "${role.name}" deleted.` });

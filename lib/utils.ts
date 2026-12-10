@@ -22,3 +22,12 @@ export function formatDate(dateInput: string | number | Date | null | undefined,
   }
 }
 
+
+/** Registration saves MALE/FEMALE/OTHER, employee forms use Male/Female/Other */
+export function normalizeGender(v?: string | null): string {
+  const g = String(v || "").trim().toLowerCase();
+  if (g === "male" || g === "m") return "Male";
+  if (g === "female" || g === "f") return "Female";
+  if (g === "other" || g === "others") return "Other";
+  return "";
+}

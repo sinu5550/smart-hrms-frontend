@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useShifts, useCreateShift, useUpdateShiftMutation, useDeleteShift } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { parseApiError } from "@/services/api";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function ShiftsPage() {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const { data: shifts = [], isLoading } = useShifts();
   const createShiftMutation = useCreateShift();
@@ -120,7 +122,7 @@ export default function ShiftsPage() {
       alert("The default shift cannot be deleted. Designate another shift as default first.");
       return;
     }
-    if (!confirm(`Are you sure you want to delete shift "${shift.shiftName}"? Employees in this shift will revert to the default shift.`)) {
+    if (!(await confirm({ title: `Delete shift "${shift.shiftName}"?`, message: "Employees in this shift will revert to the default shift.", tone: "danger", confirmText: "Delete" }))) {
       return;
     }
     try {

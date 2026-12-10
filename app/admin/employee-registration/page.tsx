@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import Image from "next/image";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useOrganization, useRegistrations, useUpdateRegistrationStatus } from "@/hooks";
@@ -31,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function EmployeeRegistrationAdminPage() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { data: orgData } = useOrganization();
   const org = orgData || user?.organization;
@@ -100,7 +102,7 @@ export default function EmployeeRegistrationAdminPage() {
   const paginatedRegistrations = filteredRegistrations.slice(startIndex, endIndex);
 
   const handleReject = async (id: string) => {
-    if (!confirm("Are you sure you want to decline this registration application?")) return;
+    if (!(await confirm({ title: "Decline this registration?", message: "The applicant will not be enlisted.", tone: "danger", confirmText: "Yes, decline" }))) return;
     try {
       await updateStatusMutation.mutateAsync({ id, status: "REJECTED" });
       refetch();

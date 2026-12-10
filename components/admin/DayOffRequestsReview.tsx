@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useConfirmWithNote } from "@/components/providers/ConfirmProvider";
 import { CalendarOff, CheckCircle2, RefreshCw, Search, XCircle, Ban } from "lucide-react";
 import { useActionDayOffRequest, useDayOffRequests } from "@/hooks/useDepartments";
 import { parseApiError } from "@/services/api";
@@ -19,6 +20,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export function DayOffRequestsReview({ onMessage }: { onMessage?: (msg: string) => void }) {
+  const confirmWithNote = useConfirmWithNote();
   const { data: requests = [], isLoading } = useDayOffRequests();
   const actionMutation = useActionDayOffRequest();
   const [search, setSearch] = useState("");
@@ -45,14 +47,15 @@ export function DayOffRequestsReview({ onMessage }: { onMessage?: (msg: string) 
 
   const act = async (r: DayOffRequestItem, action: "APPROVED" | "REJECTED" | "CANCELLED") => {
     const verb = action === "APPROVED" ? "Approve" : action === "REJECTED" ? "Reject" : "Cancel";
-    let note: string | undefined;
-    if (action !== "APPROVED") {
-      const input = prompt(`${verb} day-off of ${r.user?.fullName} on ${formatDayOffDate(r.offDate)}?\nOptional note:`, "");
-      if (input === null) return;
-      note = input.trim() || undefined;
-    } else if (!confirm(`Approve day-off for ${r.user?.fullName} on ${formatDayOffDate(r.offDate)}?`)) {
-      return;
-    }
+    const res0 = await confirmWithNote({
+      title: `${verb} day-off?`,
+      message: `${r.user?.fullName || "Employee"} · ${formatDayOffDate(r.offDate)}`,
+      tone: action === "APPROVED" ? "success" : "danger",
+      confirmText: `Yes, ${verb.toLowerCase()}`,
+      ...(action === "APPROVED" ? { note: undefined } : { note: { label: "Note (optional)", maxLength: 300 } }),
+    });
+    if (!res0.ok) return;
+    const note: string | undefined = res0.note || undefined;
     try {
       setProcessingId(r.id);
       const res = await actionMutation.mutateAsync({ id: r.id, action, actionNote: note });

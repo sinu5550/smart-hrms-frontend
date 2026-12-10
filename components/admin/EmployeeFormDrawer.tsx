@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeGender } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -50,6 +51,7 @@ const createEmployeeSchema = (expectedPrefix: string) => {
     customRoleId: z.string().optional(),
     bloodGroup: z.string().optional(),
     dateOfBirth: z.string().optional(),
+    joiningDate: z.string().optional(),
     gender: z.string().optional(),
     nidOrPassport: z.string().optional(),
     presentAddress: z.string().optional(),
@@ -188,7 +190,10 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
       setValue("dateOfBirth", formattedDob);
     }
     if (applicant.gender) {
-      setValue("gender", applicant.gender);
+      setValue("gender", normalizeGender(applicant.gender) || undefined);
+    }
+    if (applicant.joiningDate) {
+      setValue("joiningDate", String(applicant.joiningDate).slice(0, 10));
     }
     if (applicant.nidOrPassport) {
       setValue("nidOrPassport", applicant.nidOrPassport);
@@ -300,6 +305,8 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
       } else {
         payload.nidOrPassport = payload.nidOrPassport.trim();
       }
+
+      if (!payload.joiningDate) delete payload.joiningDate;
 
       if (!payload.phone || typeof payload.phone !== "string" || !payload.phone.trim()) {
         delete payload.phone;
@@ -770,6 +777,14 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
                       { value: "Other", label: "Other" },
                     ]}
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-800">Joining Date</label>
+                  <Input type="date" {...register("joiningDate")} className="mt-1 h-10 rounded-lg text-xs" />
+                  <p className="text-[10px] text-slate-500 mt-0.5">Used for payroll (first month salary is prorated)</p>
                 </div>
               </div>
 

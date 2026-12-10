@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { CalendarOff, X } from "lucide-react";
 import { useActionDayOffRequest, useCreateDayOffRequest, useDayOffRequests } from "@/hooks/useDepartments";
 import { parseApiError } from "@/services/api";
@@ -45,6 +46,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function DayOffRequestPanel({ weeklyOffDays }: { weeklyOffDays: string[] }) {
+  const confirm = useConfirm();
   const { data: myRequests = [] } = useDayOffRequests("ALL", true);
   const createMutation = useCreateDayOffRequest();
   const actionMutation = useActionDayOffRequest();
@@ -132,7 +134,7 @@ export function DayOffRequestPanel({ weeklyOffDays }: { weeklyOffDays: string[] 
                     title="Cancel request"
                     disabled={actionMutation.isPending}
                     onClick={async () => {
-                      if (!confirm("Cancel this day-off request?")) return;
+                      if (!(await confirm({ title: "Cancel this day-off request?", tone: "danger", confirmText: "Yes, cancel request" }))) return;
                       try {
                         await actionMutation.mutateAsync({ id: r.id, action: "CANCELLED" });
                       } catch (err) {

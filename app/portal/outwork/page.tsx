@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -43,6 +44,7 @@ interface OutworkRecord {
 }
 
 export default function OutworkSubmissionPage() {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -144,7 +146,13 @@ export default function OutworkSubmissionPage() {
     },
   });
 
-  const handleAction = (id: string, status: "APPROVED" | "REJECTED") => {
+  const handleAction = async (id: string, status: "APPROVED" | "REJECTED") => {
+    const ok = await confirm({
+      title: status === "APPROVED" ? "Approve this outwork?" : "Reject this outwork?",
+      tone: status === "APPROVED" ? "success" : "danger",
+      confirmText: status === "APPROVED" ? "Yes, approve" : "Yes, reject",
+    });
+    if (!ok) return;
     setProcessingId(id);
     statusMutation.mutate({ id, status });
   };

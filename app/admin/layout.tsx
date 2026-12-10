@@ -33,6 +33,9 @@ import {
   Menu,
   X,
   Clock,
+  Wallet,
+  Gift,
+  Settings2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -167,6 +170,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Outwork & Visits", href: "/admin/outwork", icon: MapPin },
         { label: "Company Loans", href: "/admin/loans", icon: HandCoins },
         { label: "Departments / Shift Requests", href: "/admin/departments", icon: Building2, perm: "departments.manage" },
+      ],
+    },
+    {
+      id: "payroll",
+      title: "Payroll",
+      items: [
+        { label: "Payroll Run", href: "/admin/payroll", icon: Wallet, perm: "payroll.view", exact: true },
+        { label: "Salary Setup", href: "/admin/payroll/salaries", icon: HandCoins, perm: "payroll.view" },
+        { label: "Bonus & Adjustments", href: "/admin/payroll/adjustments", icon: Gift, perm: "payroll.view" },
+        { label: "Payroll Rules", href: "/admin/payroll/settings", icon: Settings2, perm: "payroll.view" },
       ],
     },
     {

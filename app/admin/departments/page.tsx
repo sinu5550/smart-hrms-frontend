@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
   useDepartments,
   useDepartmentDetails,
@@ -52,6 +53,7 @@ import { DayOffRequestsReview } from "@/components/admin/DayOffRequestsReview";
 const WEEK_DAYS = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 export default function DepartmentsPage() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const { data: allDepartments = [], isLoading } = useDepartments();
   const { data: allEmployees = [] } = useEmployees();
@@ -103,6 +105,13 @@ export default function DepartmentsPage() {
   }, [rosterShiftRequests, shiftRequestSearch, shiftRequestStatusFilter]);
 
   const handleActionShiftRequest = async (id: string, action: "APPROVED" | "REJECTED", employeeName?: string) => {
+    const ok = await confirm({
+      title: action === "APPROVED" ? "Approve shift change?" : "Reject shift change?",
+      message: `Roster shift change request of ${employeeName || "employee"}.`,
+      tone: action === "APPROVED" ? "success" : "danger",
+      confirmText: action === "APPROVED" ? "Yes, approve" : "Yes, reject",
+    });
+    if (!ok) return;
     try {
       setProcessingRequestId(id);
       await actionShiftRequestMutation.mutateAsync({ id, action });
@@ -211,7 +220,7 @@ export default function DepartmentsPage() {
 
   const handleDelete = async (e: React.MouseEvent, dept: Department) => {
     e.stopPropagation();
-    if (!confirm(`Are you sure you want to delete department "${dept.name}"? Employees in this department will become unassigned.`)) {
+    if (!(await confirm({ title: `Delete department "${dept.name}"?`, message: "Employees in this department will become unassigned.", tone: "danger", confirmText: "Delete" }))) {
       return;
     }
     try {
