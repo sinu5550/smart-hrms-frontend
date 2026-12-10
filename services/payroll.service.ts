@@ -8,6 +8,7 @@ export interface PayrollSettings {
   lateDeductionBase: Basis;
   absentDeductionBase: Basis;
   existingEmployeeDivisor: "WORKING_DAYS" | "CALENDAR_DAYS" | "FIXED_30";
+  newJoinerDivisor: "WORKING_DAYS" | "CALENDAR_DAYS";
   deductUnpaidLeave: boolean;
   overtimeEnabled: boolean;
   overtimeRequiresApproval: boolean;
@@ -134,6 +135,8 @@ export interface SlipBreakdown {
     payrollGraceMins: number;
   };
   joinedThisMonth: boolean;
+  earnedDays?: number | null;
+  earnedOf?: number | null;
   used: { absentDays: number; unpaidLeaveDays: number; payrollLateDays: number; autoLateDeductionDays: number; lateDeductionDays: number; otMinutes: number; offDayDutyDays: number };
   rates: { divisor: number; divisorLabel: string; absentPerDay: number; latePerDay: number; otHourly: number; offDayRate: number };
   overtime: { eligible: boolean; approved: boolean; requiresApproval: boolean };

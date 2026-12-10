@@ -371,7 +371,7 @@ export default function PayrollRunPage() {
         <p className="text-[11px] text-slate-500">
           Rules: late counts after shift grace + {settings.lateExtraGraceMins} min ·{" "}
           {settings.lateDaysPerDeduction > 0 ? `every ${settings.lateDaysPerDeduction} late = 1 day ${settings.lateDeductionBase.toLowerCase()} deducted` : "no late deduction"} · absent per day ={" "}
-          {settings.absentDeductionBase.toLowerCase()} / {settings.existingEmployeeDivisor === "WORKING_DAYS" ? "working days" : settings.existingEmployeeDivisor === "CALENDAR_DAYS" ? "calendar days" : "30"} (new joiner: calendar days) · OT ={" "}
+          {settings.absentDeductionBase.toLowerCase()} / {settings.existingEmployeeDivisor === "WORKING_DAYS" ? "working days" : settings.existingEmployeeDivisor === "CALENDAR_DAYS" ? "calendar days" : "30"} (new joiner: {settings.newJoinerDivisor === "CALENDAR_DAYS" ? "calendar days" : "working days"}) · OT ={" "}
           {settings.overtimeRateBase.toLowerCase()}/{settings.overtimeHourDivisor} × {settings.overtimeMultiplier}
           {settings.overtimeRequiresApproval ? " (needs approval)" : ""}
         </p>

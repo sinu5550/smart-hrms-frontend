@@ -134,13 +134,20 @@ export default function PayrollSettingsPage() {
         </div>
       </Section>
 
-      <Section title="Absence & daily rate" hint="New joiners in their first month are always paid by calendar days of the month from the joining date.">
+      <Section title="Absence & daily rate" hint="Calendar days = the real length of each month (28 / 29 / 30 / 31), detected automatically.">
         <div>
           <span className={label}>Daily rate for existing employees</span>
           <select disabled={ro} value={s.existingEmployeeDivisor} onChange={(e) => set("existingEmployeeDivisor", e.target.value as PayrollSettings["existingEmployeeDivisor"])} className={input}>
-            <option value="WORKING_DAYS">Salary ÷ working days of the month</option>
             <option value="CALENDAR_DAYS">Salary ÷ calendar days of the month</option>
+            <option value="WORKING_DAYS">Salary ÷ working days of the month</option>
             <option value="FIXED_30">Salary ÷ 30</option>
+          </select>
+        </div>
+        <div>
+          <span className={label}>New joiner (first month)</span>
+          <select disabled={ro} value={s.newJoinerDivisor} onChange={(e) => set("newJoinerDivisor", e.target.value as PayrollSettings["newJoinerDivisor"])} className={input}>
+            <option value="WORKING_DAYS">Paid for working days from joining ÷ working days of the month</option>
+            <option value="CALENDAR_DAYS">Paid for calendar days from joining ÷ calendar days of the month</option>
           </select>
         </div>
         <div>

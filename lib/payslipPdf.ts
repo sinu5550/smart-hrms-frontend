@@ -24,7 +24,7 @@ export interface PayslipPdfInput {
 export function rowsFromBreakdown(b: SlipBreakdown) {
   const n = b.numbers;
   const earnings: Array<[string, number]> = [
-    [b.joinedThisMonth ? `Gross salary (${b.attendance.eligibleCalendarDays}/${b.attendance.calendarDays} days)` : "Gross salary", n.earnedGross],
+    [b.joinedThisMonth ? `Gross salary (${b.earnedDays ?? b.attendance.eligibleCalendarDays}/${b.earnedOf ?? b.attendance.calendarDays} days)` : "Gross salary", n.earnedGross],
   ];
   if (n.otAmount) earnings.push([`Overtime (${(b.used.otMinutes / 60).toFixed(2)} h)`, n.otAmount]);
   if (n.offDayAllowance) earnings.push([`Off-day / holiday duty (${b.used.offDayDutyDays} d)`, n.offDayAllowance]);
