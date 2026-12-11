@@ -284,7 +284,7 @@ function IndividualReportContent() {
         ? `${reportData.employee.shift.name} (${reportData.employee.shift.startTime} - ${reportData.employee.shift.endTime})`
         : "Standard Duty";
       doc.text(`Shift: ${shiftInfo}`, 140, 45);
-      doc.text(`Off-Days: ${reportData.employee.offDays?.join(", ") || "Friday"}`, 140, 51);
+      doc.text(`Off-Days: ${reportData.employee.offDays?.join(", ") || "None"}`, 140, 51);
 
       // KPI Summary Stat Boxes (6 Cards: Present, Absent, Late, Total Work, Expected Duty, Extra/Less Duty Balance)
       const stats = reportData.stats;
@@ -489,7 +489,7 @@ function IndividualReportContent() {
 
       worksheet.mergeCells("A3:G3");
       const metaCell = worksheet.getCell("A3");
-      metaCell.value = `Period: ${formatDate(dateRange.startDate)} to ${formatDate(dateRange.endDate)} | Shift: ${reportData.employee.shift?.name || "Standard"} | Off-Days: ${reportData.employee.offDays?.join(", ")}`;
+      metaCell.value = `Period: ${formatDate(dateRange.startDate)} to ${formatDate(dateRange.endDate)} | Shift: ${reportData.employee.shift?.name || "Standard"} | Off-Days: ${reportData.employee.offDays?.join(", ") || "None"}`;
       metaCell.font = { name: "Calibri", size: 10, color: { argb: "FF475569" } };
 
       worksheet.mergeCells("A4:G4");
@@ -920,7 +920,7 @@ function IndividualReportContent() {
                   <div className="px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-800">
                     <span className="text-purple-600 font-medium mr-1.5">Off-Days:</span>
                     <span className="font-bold">
-                      {reportData.employee.offDays?.join(", ") || "Friday"}
+                      {reportData.employee.offDays?.join(", ") || "None"}
                     </span>
                   </div>
                 </div>

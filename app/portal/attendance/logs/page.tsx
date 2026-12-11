@@ -176,7 +176,7 @@ export default function EmployeeAttendanceLogsPage() {
         ? `${reportData.employee.shift.name} (${reportData.employee.shift.startTime} - ${reportData.employee.shift.endTime})`
         : "Standard Duty";
       doc.text(`Shift: ${shiftInfo}`, 140, 41);
-      doc.text(`Off-Days: ${reportData.employee.offDays?.join(", ") || "Friday"}`, 140, 47);
+      doc.text(`Off-Days: ${reportData.employee.offDays?.join(", ") || "None"}`, 140, 47);
 
       // KPI Summary Stat Boxes
       const kpiStartY = 55;
