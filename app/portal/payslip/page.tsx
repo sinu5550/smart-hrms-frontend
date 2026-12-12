@@ -120,7 +120,7 @@ export default function PortalPayslipPage() {
         </div>
       ) : (
         <>
-          <div className="bg-emerald-900 text-white rounded-lg p-5 shadow-md space-y-3">
+          <div className="hero-panel text-white rounded-xl p-5 shadow-md space-y-3">
             <div className="flex items-center justify-between text-xs text-emerald-200">
               <span className="font-semibold uppercase tracking-wider">
                 {MONTHS[slip.month - 1]} {slip.year}

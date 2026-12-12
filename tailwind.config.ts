@@ -27,20 +27,25 @@ const config: Config = {
       },
       colors: {
         navy,
+        // Softer neutral border tone for a cleaner look
+        slate: { 200: "#e5eaf0" },
         purple: navy,
         indigo: navy,
         violet: navy,
       },
-      // Tighter, more corporate corner radii (rounded-full is unchanged for avatars/badges)
+      // Soft modern corner radii (rounded-full is unchanged for avatars/badges)
       borderRadius: {
-        md: "0.3125rem",
-        lg: "0.375rem",
-        xl: "0.5rem",
-        "2xl": "0.625rem",
-        "3xl": "0.75rem",
+        md: "0.375rem",
+        lg: "0.5rem",
+        xl: "0.75rem",
+        "2xl": "1rem",
+        "3xl": "1.25rem",
       },
       boxShadow: {
         xs: "0 1px 2px 0 rgb(15 23 42 / 0.04)",
+        sm: "0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.05)",
+        md: "0 4px 12px -2px rgb(16 24 40 / 0.07), 0 2px 4px -2px rgb(16 24 40 / 0.04)",
+        lg: "0 12px 24px -6px rgb(16 24 40 / 0.09), 0 4px 8px -4px rgb(16 24 40 / 0.04)",
         "2xl": "0 20px 40px -12px rgb(15 23 42 / 0.22)",
       },
     },

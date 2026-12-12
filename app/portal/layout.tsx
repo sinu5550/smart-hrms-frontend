@@ -103,19 +103,19 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   );
 
   return (
-    <div className="min-h-screen bg-[#f3f5f8] md:flex">
+    <div className="min-h-screen app-surface md:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col w-[240px] shrink-0 h-screen sticky top-0 bg-navy-950 text-slate-300">
-        <div className="h-14 flex items-center gap-2.5 px-4 border-b border-white/[0.06]">
+      <aside className="hidden md:flex md:flex-col w-[240px] shrink-0 h-screen sticky top-0 app-sidebar text-slate-600">
+        <div className="h-14 flex items-center gap-2.5 px-4 border-b border-slate-200/70">
           {user?.organization?.logoUrl ? (
             <img src={user.organization.logoUrl} alt="" className="w-8 h-8 rounded bg-white p-0.5 object-contain" />
           ) : (
-            <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">
+            <div className="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-extrabold text-sm">
               {(user?.organization?.name || "H").charAt(0)}
             </div>
           )}
           <div className="min-w-0 leading-tight">
-            <p className="text-[13px] font-semibold text-white truncate">{user?.organization?.name || "HRMS Portal"}</p>
+            <p className="text-[13px] font-semibold text-slate-900 truncate">{user?.organization?.name || "HRMS Portal"}</p>
             <p className="text-[10px] text-slate-400">Employee Portal</p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-3 space-y-4">
           {NAV_SECTIONS.map((section) => (
             <div key={section.title}>
-              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">{section.title}</p>
+              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">{section.title}</p>
               <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = item.icon;
@@ -132,11 +132,11 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition ${
-                        active ? "bg-emerald-600 text-white font-semibold" : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-200 ${
+                        active ? "nav-active text-emerald-800 font-semibold" : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
                       }`}
                     >
-                      <Icon className={`w-4 h-4 ${active ? "text-white" : "text-slate-400"}`} />
+                      <Icon className={`w-4 h-4 ${active ? "text-emerald-600" : "text-slate-400"}`} />
                       <span className="truncate">{item.label}</span>
                     </Link>
                   );
@@ -147,10 +147,10 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
           {canOpenAdmin && (
             <div>
-              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Management</p>
+              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">Management</p>
               <Link
                 href={adminHref}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
               >
                 <Building2 className="w-4 h-4 text-slate-400" />
                 <span>{user?.role === "EMPLOYEE" ? "Dept Head Console" : "Admin Console"}</span>
@@ -159,16 +159,16 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           )}
         </nav>
 
-        <div className="p-3 border-t border-white/[0.06]">
+        <div className="p-3 border-t border-slate-200/70">
           <div className="flex items-center gap-2">
-            <Link href="/portal/profile" className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-white/[0.05]">
+            <Link href="/portal/profile" className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-slate-100/70">
               {avatar()}
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-white truncate">{user?.fullName}</p>
+                <p className="text-xs font-semibold text-slate-800 truncate">{user?.fullName}</p>
                 <p className="text-[10px] text-slate-400 font-mono truncate">{user?.employeeId}</p>
               </div>
             </Link>
-            <button onClick={logout} title="Log out" className="p-1.5 rounded-md text-slate-400 hover:text-rose-300 hover:bg-white/[0.05]">
+            <button onClick={logout} title="Log out" className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100/70">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -177,7 +177,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
       <div className="flex-1 min-w-0 flex flex-col pb-20 md:pb-0">
         {/* Top Header */}
-        <header className="h-14 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-14 bg-white/70 backdrop-blur-md border-b border-slate-200/70 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="md:hidden">{avatar()}</div>
             <div className="min-w-0">
@@ -220,7 +220,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 pb-safe">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200/70 z-40 pb-safe">
         <div className="h-16 grid grid-cols-5">
           {mobilePrimary.map((item) => {
             const Icon = item.icon;
@@ -254,7 +254,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       {/* Mobile "More" bottom sheet */}
       {isMoreDrawerOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div onClick={() => setIsMoreDrawerOpen(false)} className="fixed inset-0 bg-navy-950/60" />
+          <div onClick={() => setIsMoreDrawerOpen(false)} className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px]" />
 
           <div className="relative bg-white rounded-t-xl z-10 w-full max-h-[85vh] flex flex-col overflow-hidden pb-safe">
             <div className="px-4 py-3 flex items-center justify-between border-b border-slate-100">

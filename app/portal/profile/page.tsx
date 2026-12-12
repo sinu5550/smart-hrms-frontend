@@ -99,7 +99,7 @@ export default function EmployeeProfilePage() {
   return (
     <div className="space-y-4">
       {/* Digital ID Card */}
-      <div className="bg-navy-900 text-white rounded-lg p-5 shadow-lg border border-slate-700/80 relative overflow-hidden">
+      <div className="hero-panel text-white rounded-xl p-5 shadow-lg relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-lg shadow-md border border-emerald-500/30">

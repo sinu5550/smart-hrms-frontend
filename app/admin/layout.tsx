@@ -316,30 +316,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     (pathname.startsWith("/admin/employees/") ? "Employee Profile" : pathname.split("/").pop()?.replace(/-/g, " ") || "Dashboard");
 
   return (
-    <div className="min-h-screen md:h-screen bg-[#f3f5f8] text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
+    <div className="min-h-screen md:h-screen app-surface text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
       {/* Mobile Backdrop */}
       {isMobileMenuOpen && (
         <div
           onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 bg-navy-950/60 z-40 md:hidden"
+          className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] z-40 md:hidden"
         />
       )}
 
       {/* Sidebar: Desktop fixed/collapsible + Mobile sliding drawer */}
       <aside
-        className={`print:hidden fixed md:sticky top-0 bottom-0 left-0 z-50 bg-navy-950 text-slate-300 transition-all duration-300 flex flex-col h-screen overflow-hidden shrink-0 ${
+        className={`print:hidden fixed md:sticky top-0 bottom-0 left-0 z-50 app-sidebar text-slate-600 transition-all duration-300 flex flex-col h-screen overflow-hidden shrink-0 ${
           isMobileMenuOpen ? "translate-x-0 w-[280px] shadow-2xl" : "-translate-x-full md:translate-x-0"
         } ${isSidebarOpen ? "md:w-[248px]" : "md:w-[68px]"}`}
       >
         {/* Brand */}
-        <div className="h-14 flex items-center justify-between px-4 border-b border-white/[0.06] shrink-0">
+        <div className="h-14 flex items-center justify-between px-4 border-b border-slate-200/70 shrink-0">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-md bg-emerald-600 flex items-center justify-center shrink-0 text-white font-extrabold text-sm">
+            <div className="w-8 h-8 rounded-lg brand-mark flex items-center justify-center shrink-0 text-white font-extrabold text-sm">
               H
             </div>
             {expanded && (
               <div className="leading-tight">
-                <p className="text-[13px] font-bold text-white tracking-tight">HRMS Pro</p>
+                <p className="text-[13px] font-bold text-slate-900 tracking-tight">HRMS Pro</p>
                 <p className="text-[10px] text-slate-400">Admin Console</p>
               </div>
             )}
@@ -347,7 +347,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="hidden md:flex p-1 rounded text-slate-500 hover:text-white hover:bg-white/5"
+            className="hidden md:flex p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
             title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
           >
             <ChevronLeft className={`w-4 h-4 transition-transform ${!isSidebarOpen ? "rotate-180" : ""}`} />
@@ -355,7 +355,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded text-slate-400 hover:text-white hover:bg-white/5"
+            className="md:hidden p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
             aria-label="Close menu"
           >
             <X className="w-4 h-4" />
@@ -363,10 +363,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Workspace Switcher */}
-        <div className="px-3 py-3 border-b border-white/[0.06] relative shrink-0" ref={workspaceMenuRef}>
+        <div className="px-3 py-3 border-b border-slate-200/70 relative shrink-0" ref={workspaceMenuRef}>
           <button
             onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-            className={`w-full flex items-center justify-between p-2 rounded-md bg-white/[0.04] hover:bg-white/[0.07] transition text-left ${
+            className={`w-full flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 shadow-xs hover:border-emerald-200 hover:bg-emerald-50/40 transition text-left ${
               isWorkspaceMenuOpen ? "ring-1 ring-emerald-500/40" : ""
             }`}
           >
@@ -374,13 +374,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {orgLogo ? (
                 <img src={orgLogo} alt={orgName} className="w-7 h-7 rounded object-contain bg-white p-0.5 shrink-0" />
               ) : (
-                <div className="w-7 h-7 rounded bg-emerald-600/20 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-7 h-7 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
                   {orgName.charAt(0).toUpperCase()}
                 </div>
               )}
               {expanded && (
                 <div className="overflow-hidden min-w-0">
-                  <p className="text-xs font-semibold text-white truncate">{orgName}</p>
+                  <p className="text-xs font-semibold text-slate-800 truncate">{orgName}</p>
                   <p className="text-[10px] text-slate-400 truncate">
                     {user?.organization?.employeePrefix ? `${user.organization.employeePrefix} Workspace` : "Workspace"}
                   </p>
@@ -435,7 +435,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <button
                     type="button"
                     onClick={() => setCollapsedSections((p) => ({ ...p, [section.id]: !p[section.id] }))}
-                    className="w-full flex items-center justify-between px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500 hover:text-slate-300"
+                    className="w-full flex items-center justify-between px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 hover:text-slate-600"
                   >
                     <span>{section.title}</span>
                     <span className="flex items-center gap-1.5">
@@ -448,7 +448,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </span>
                   </button>
                 ) : (
-                  <div className="mx-2 mb-2 border-t border-white/[0.06]" />
+                  <div className="mx-2 mb-2 border-t border-slate-200/70" />
                 )}
 
                 {(!isCollapsed || !expanded) && (
@@ -462,20 +462,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           key={item.href}
                           href={item.href}
                           title={!expanded ? item.label : undefined}
-                          className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-[13px] transition ${
+                          className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-200 ${
                             active
-                              ? "bg-emerald-600 text-white font-semibold"
-                              : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                              ? "nav-active text-emerald-800 font-semibold"
+                              : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
                           }`}
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
-                            <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
+                            <Icon className={`w-4 h-4 shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} />
                             {expanded && <span className="truncate">{item.label}</span>}
                           </span>
                           {expanded && badgeCount > 0 && (
                             <span
                               className={`px-1.5 min-w-[20px] text-center text-[10px] font-bold rounded-full leading-[18px] shrink-0 ${
-                                active ? "bg-white text-emerald-800" : "bg-rose-500 text-white"
+                                active ? "bg-emerald-600 text-white" : "bg-rose-500 text-white"
                               }`}
                             >
                               {badgeCount > 99 ? "99+" : badgeCount}
@@ -495,12 +495,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* User Footer */}
-        <div className="p-3 border-t border-white/[0.06] shrink-0">
+        <div className="p-3 border-t border-slate-200/70 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/portal/profile"
               title="View & Edit My Profile"
-              className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-white/[0.05] transition"
+              className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-slate-100/70 transition"
             >
               <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
                 {user?.avatarUrl ? (
@@ -511,7 +511,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               {expanded && (
                 <div className="overflow-hidden min-w-0 text-left">
-                  <p className="text-xs font-semibold text-white truncate">{user?.fullName || "HR Admin"}</p>
+                  <p className="text-xs font-semibold text-slate-800 truncate">{user?.fullName || "HR Admin"}</p>
                   <p className="text-[10px] text-slate-400 truncate">{user?.email || "Signed in"}</p>
                 </div>
               )}
@@ -520,7 +520,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <button
                 onClick={logout}
                 title="Log out"
-                className="p-1.5 rounded-md text-slate-400 hover:text-rose-300 hover:bg-white/[0.05] transition shrink-0"
+                className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100/70 transition shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -532,7 +532,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen md:h-screen md:overflow-hidden pb-16 md:pb-0 print:h-auto print:min-h-0 print:overflow-visible print:pb-0">
         {/* Header */}
-        <header className="print:hidden h-14 bg-white border-b border-slate-200 px-3 md:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30">
+        <header className="print:hidden h-14 bg-white/70 backdrop-blur-md border-b border-slate-200/70 px-3 md:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
@@ -600,7 +600,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </main>
 
         {/* Mobile Bottom Navigation */}
-        <nav className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 pb-safe">
+        <nav className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-md border-t border-slate-200/70 pb-safe">
           <div className="h-14 grid grid-cols-5">
             {(isDeptHeadOnly
               ? [

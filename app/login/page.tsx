@@ -82,18 +82,18 @@ export default function LoginPage() {
 
   if (isCheckingAuth) {
     return (
-      <main className="min-h-screen grid place-items-center bg-[#f3f5f8] text-slate-600 px-4">
+      <main className="min-h-screen grid place-items-center app-surface text-slate-600 px-4">
         <div className="w-8 h-8 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen grid md:grid-cols-[1.05fr_1fr] bg-[#f3f5f8] text-slate-800">
+    <main className="min-h-screen grid md:grid-cols-[1.05fr_1fr] app-surface text-slate-800">
       {/* Brand panel (desktop) */}
-      <section className="hidden md:flex flex-col justify-between bg-navy-950 text-white p-10 lg:p-14">
+      <section className="hidden md:flex flex-col justify-between hero-panel text-white p-10 lg:p-14">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-md bg-emerald-600 flex items-center justify-center font-extrabold">H</div>
+          <div className="w-9 h-9 rounded-lg bg-white/20 ring-1 ring-white/30 backdrop-blur flex items-center justify-center font-extrabold">H</div>
           <span className="font-semibold tracking-tight">HRMS Pro</span>
         </div>
         <div className="max-w-md">
@@ -109,7 +109,7 @@ export default function LoginPage() {
               ["Approvals", "Leave, outwork, loans"],
               ["Self-service", "Mobile employee portal"],
             ].map(([t, d]) => (
-              <div key={t} className="border-l-2 border-emerald-500 pl-3">
+              <div key={t} className="border-l-2 border-white/60 pl-3">
                 <p className="font-semibold text-white">{t}</p>
                 <p className="text-slate-400 mt-0.5">{d}</p>
               </div>
@@ -120,9 +120,9 @@ export default function LoginPage() {
       </section>
 
       <section className="flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-sm bg-white/90 backdrop-blur border border-slate-200/70 rounded-2xl shadow-lg p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5">
-          <div className="md:hidden w-10 h-10 bg-emerald-600 rounded-md flex items-center justify-center text-white font-extrabold mb-4">
+          <div className="md:hidden w-10 h-10 brand-mark rounded-xl flex items-center justify-center text-white font-extrabold mb-4">
             H
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">HRMS Portal Sign In</h1>
