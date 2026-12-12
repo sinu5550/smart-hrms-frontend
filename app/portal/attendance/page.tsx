@@ -282,35 +282,36 @@ export default function MobileAttendancePortal() {
   return (
     <main className="text-slate-800 flex flex-col items-center w-full max-w-md mx-auto relative">
       <header className="w-full flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-1.5">
             Attendance <Sparkles className="w-4 h-4 text-emerald-600" />
           </h1>
-          <p className="text-[12.5px] text-slate-500">Office Network Verification Mode</p>
+          <p className="text-[12.5px] text-slate-500 truncate">Office Network Verification Mode</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/portal/attendance/logs"
-            className="h-8 px-2.5 rounded-md bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[12px] font-medium flex items-center gap-1.5 transition active:scale-95"
+            className="h-8 px-2.5 rounded-md bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[12px] font-medium flex items-center gap-1.5 whitespace-nowrap transition active:scale-95"
             title="View Attendance History & Print PDF"
           >
             <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Activity Logs</span>
+            <span className="sm:hidden">Logs</span>
+            <span className="hidden sm:inline">Activity Logs</span>
           </Link>
 
           {currentState === "CHECKED_IN" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-emerald-800 bg-emerald-100/70 border border-emerald-300">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap text-emerald-800 bg-emerald-100/70 border border-emerald-300">
               Working
             </span>
           )}
           {currentState === "ON_BREAK" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
               Break
             </span>
           )}
           {currentState === "CHECKED_OUT" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap bg-slate-100 text-slate-700">
               Shift Ended
             </span>
           )}
