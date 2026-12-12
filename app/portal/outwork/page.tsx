@@ -194,11 +194,11 @@ export default function OutworkSubmissionPage() {
     <div className="space-y-5">
       {/* Page Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-          <Briefcase className="w-5 h-5 text-emerald-700" />
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+          <Briefcase className="w-5 h-5 text-emerald-600" />
           Outwork & Field Duty
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-[13px] text-slate-500 mt-0.5">
           Apply for client meetings, field visits, or site duties with automatic check-in.
         </p>
       </div>
@@ -261,7 +261,7 @@ export default function OutworkSubmissionPage() {
         <>
           {/* Submission Form */}
           <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
+            <h2 className="text-[13px] font-semibold text-slate-900 mb-3 flex items-center gap-1.5">
               <Navigation className="w-4 h-4 text-emerald-700" />
               New Outwork Request
             </h2>
@@ -331,7 +331,7 @@ export default function OutworkSubmissionPage() {
               <button
                 type="submit"
                 disabled={applyMutation.isPending}
-                className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {applyMutation.isPending ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -345,7 +345,7 @@ export default function OutworkSubmissionPage() {
 
           {/* History Log */}
           <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <h2 className="text-[13px] font-semibold text-slate-900 flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-slate-500" />
               My Outwork History
             </h2>

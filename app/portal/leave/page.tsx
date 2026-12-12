@@ -318,11 +318,11 @@ export default function MobileLeavePortalPage() {
     <div className="space-y-4">
       {/* Header */}
       <div>
-        <h1 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-          <CalendarDays className="w-5 h-5 text-emerald-700" />
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+          <CalendarDays className="w-5 h-5 text-emerald-600" />
           Leave & Gate Pass
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">Submit formal leaves or gate-passes. Track Department Head and HR approvals in real time.</p>
+        <p className="text-[13px] text-slate-500 mt-0.5">Submit formal leaves or gate-passes. Track Department Head and HR approvals in real time.</p>
       </div>
 
       {/* Live balance */}
@@ -737,7 +737,7 @@ export default function MobileLeavePortalPage() {
                 handoverNote.length > LIMITS.handoverNote ||
                 contactDuringLeave.length > LIMITS.contact
               }
-              className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-md transition disabled:opacity-50"
+              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-md transition disabled:opacity-50"
             >
               {leaveMutation.isPending ? "Submitting…" : "Submit Leave Application"}
             </button>

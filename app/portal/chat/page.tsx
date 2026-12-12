@@ -73,18 +73,18 @@ export default function MobileLiveChatPortalPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-170px)] md:h-[calc(100vh-130px)] bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
       {/* Top Channel Switcher */}
-      <div className="p-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center text-white font-bold">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-xs font-bold text-slate-800">
+            <h2 className="text-[14px] font-semibold text-slate-900">
               {activeChannel === "GENERAL" ? "# General Workplace" : activeChannel === "ENGINEERING" ? "# Engineering Dept" : "# Office Notices"}
             </h2>
-            <p className="text-[10px] text-slate-400">Live Team Messaging</p>
+            <p className="text-[11.5px] text-slate-500">Live Team Messaging</p>
           </div>
         </div>
 
@@ -139,7 +139,7 @@ export default function MobileLiveChatPortalPage() {
         />
         <button
           type="submit"
-          className="p-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg transition shrink-0"
+          className="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shrink-0"
         >
           <Send className="w-4 h-4" />
         </button>

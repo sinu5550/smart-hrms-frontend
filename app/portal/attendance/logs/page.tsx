@@ -335,31 +335,31 @@ export default function EmployeeAttendanceLogsPage() {
   };
 
   return (
-    <div className="space-y-4 max-w-lg mx-auto pb-6">
+    <div className="space-y-4 pb-6">
       {/* Top Header Card */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link
             href="/portal/attendance"
-            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
               <span>Attendance History</span>
               <CalendarCheck className="w-4 h-4 text-emerald-600" />
             </h1>
-            <p className="text-[11px] text-slate-500">View and print your complete activity logs</p>
+            <p className="text-[13px] text-slate-500 mt-0.5">View and print your complete activity logs</p>
           </div>
         </div>
 
         <button
           onClick={handleExportPDF}
           disabled={isExportingPDF || !reportData}
-          className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer"
+          className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-slate-700 text-[13px] font-medium flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
         >
-          <Printer className="w-3.5 h-3.5 text-emerald-400" />
+          <Printer className="w-4 h-4 text-slate-500" />
           <span>{isExportingPDF ? "Exporting..." : "Print PDF"}</span>
         </button>
       </div>

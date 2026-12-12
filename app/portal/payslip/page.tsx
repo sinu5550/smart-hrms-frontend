@@ -85,19 +85,19 @@ export default function PortalPayslipPage() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <HandCoins className="w-5 h-5 text-emerald-700" />
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+            <HandCoins className="w-5 h-5 text-emerald-600" />
             My Payslip
           </h1>
-          <p className="text-[11px] text-slate-500 mt-0.5">Monthly salary statement.</p>
+          <p className="text-[13px] text-slate-500 mt-0.5">Monthly salary statement.</p>
         </div>
         {slips.length > 0 && (
           <select
             value={slip?.id || ""}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-emerald-600"
+            className="h-9 px-3 text-[13px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
           >
             {slips.map((s) => (
               <option key={s.id} value={s.id}>

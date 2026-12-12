@@ -85,11 +85,11 @@ export default function HrLoansPage() {
     <div className="space-y-5">
       {/* Page Title */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-          <HandCoins className="w-5 h-5 text-emerald-700" />
-          Smart HR Loans & Salary Advances
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+          <HandCoins className="w-5 h-5 text-emerald-600" />
+          Loans & Salary Advances
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-[13px] text-slate-500 mt-0.5">
           Apply for company emergency loans or festival salary advances with flexible payroll EMI deduction.
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function HrLoansPage() {
 
       {/* Simulator & Application Form */}
       <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+        <h2 className="text-[13px] font-semibold text-slate-900 flex items-center gap-1.5">
           <Calculator className="w-4 h-4 text-emerald-700" />
           Loan EMI Calculator & Application
         </h2>
@@ -197,7 +197,7 @@ export default function HrLoansPage() {
           <button
             type="submit"
             disabled={applyMutation.isPending}
-            className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             {applyMutation.isPending ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -211,7 +211,7 @@ export default function HrLoansPage() {
 
       {/* Loan History */}
       <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+        <h2 className="text-[13px] font-semibold text-slate-900 flex items-center gap-1.5">
           <Clock className="w-4 h-4 text-slate-500" />
           My Loan Ledger & Approvals
         </h2>

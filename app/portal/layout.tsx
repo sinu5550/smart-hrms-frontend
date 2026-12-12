@@ -218,7 +218,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-lg md:max-w-2xl mx-auto p-4 md:p-6">{children}</main>
+        <main className="flex-1 w-full max-w-lg md:max-w-3xl mx-auto p-4 md:p-8">{children}</main>
       </div>
 
       {/* Mobile Bottom Navigation */}

@@ -230,9 +230,9 @@ export default function MobileAttendancePortal() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-4">
         <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-slate-800 text-xs tracking-wide">Syncing session...</p>
+        <p className="text-slate-500 text-[13px]">Syncing session...</p>
       </div>
     );
   }
@@ -242,7 +242,7 @@ export default function MobileAttendancePortal() {
   // If user is Owner or exempted by Owner/Authorized HR, they are exempt from daily attendance punching
   if (isAttendanceExempt) {
     return (
-      <main className="min-h-screen bg-white text-slate-800 flex flex-col items-center justify-center p-6 max-w-md mx-auto text-center space-y-4 pb-20">
+      <main className="min-h-[60vh] text-slate-800 flex flex-col items-center justify-center p-6 max-w-md mx-auto text-center space-y-4 bg-white border border-slate-200 rounded-xl">
         <div className="w-16 h-16 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto shadow-xs">
           <Sparkles className="w-8 h-8" />
         </div>
@@ -280,19 +280,19 @@ export default function MobileAttendancePortal() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-slate-800 flex flex-col items-center p-4 max-w-md mx-auto relative pb-20">
-      <header className="w-full flex items-center justify-between py-4 border-b border-slate-200/80 mb-6">
+    <main className="text-slate-800 flex flex-col items-center w-full max-w-md mx-auto relative">
+      <header className="w-full flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-800 flex items-center gap-1.5">
-            Attendance <Sparkles className="w-4 h-4 text-slate-800" />
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 flex items-center gap-1.5">
+            Attendance <Sparkles className="w-4 h-4 text-emerald-600" />
           </h1>
-          <p className="text-xs text-slate-800">Office Network Verification Mode</p>
+          <p className="text-[12.5px] text-slate-500">Office Network Verification Mode</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href="/portal/attendance/logs"
-            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1 shadow-2xs transition active:scale-95"
+            className="h-8 px-2.5 rounded-md bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[12px] font-medium flex items-center gap-1.5 transition active:scale-95"
             title="View Attendance History & Print PDF"
           >
             <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -423,24 +423,24 @@ export default function MobileAttendancePortal() {
       )}
 
       {currentState === "CHECKED_OUT" && (
-        <div className="w-full bg-white border border-slate-200 rounded-lg p-6 text-center shadow-xl space-y-4 my-auto">
-          <div className="w-16 h-16 text-slate-800/60 border border-emerald-200 text-slate-800 rounded-full flex items-center justify-center mx-auto">
+        <div className="w-full bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm space-y-4">
+          <div className="w-14 h-14 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">Shift Concluded</h2>
-            <p className="text-xs text-slate-800 mt-1">Attendance logs committed.</p>
+            <h2 className="text-lg font-semibold text-slate-900">Shift Concluded</h2>
+            <p className="text-[12.5px] text-slate-500 mt-1">Attendance logs committed.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-200">
-            <div className="bg-white p-3 rounded-lg border border-slate-200/80">
-              <p className="text-[10px] uppercase font-semibold text-slate-800">Total Work</p>
-              <p className="text-lg font-bold text-slate-800 mt-1">
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <p className="text-[11px] uppercase tracking-wide font-medium text-slate-500">Total Work</p>
+              <p className="text-lg font-semibold text-slate-900 mt-1 tabular-nums">
                 {Math.floor((activeRecord?.totalWorkMinutes || 0) / 60)}h {(activeRecord?.totalWorkMinutes || 0) % 60}m
               </p>
             </div>
-            <div className="bg-white p-3 rounded-lg border border-slate-200/80">
-              <p className="text-[10px] uppercase font-semibold text-slate-800">Total Breaks</p>
-              <p className="text-lg font-bold text-slate-800 mt-1">{activeRecord?.totalBreakMinutes || 0}m</p>
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <p className="text-[11px] uppercase tracking-wide font-medium text-slate-500">Total Breaks</p>
+              <p className="text-lg font-semibold text-slate-900 mt-1 tabular-nums">{activeRecord?.totalBreakMinutes || 0}m</p>
             </div>
             {(activeRecord?.overtimeMinutes || 0) > 0 && (
               <div className="bg-indigo-50/80 p-3 rounded-lg border border-indigo-200 col-span-2 text-center">
@@ -457,7 +457,7 @@ export default function MobileAttendancePortal() {
       {currentState !== "CHECKED_OUT" && (
         <div className="w-full space-y-6">
           {statusData?.checkedIn && (
-            <section className="bg-white/90 border border-slate-200 rounded-lg p-5 shadow-lg">
+            <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
               {/* Late check-in explanation required state */}
               {activeRecord?.lateReasonStatus === "PENDING" && !activeRecord?.lateReason ? (
                 <div className="space-y-4">
@@ -533,11 +533,11 @@ export default function MobileAttendancePortal() {
 
                   {currentState === "CHECKED_IN" ? (
                     <div className="text-center pt-2">
-                      <div className="flex items-center justify-center space-x-1.5 text-xs text-slate-800 mb-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-800" />
+                      <div className="flex items-center justify-center space-x-1.5 text-[12.5px] text-slate-500 mb-1.5">
+                        <Clock className="w-3.5 h-3.5 text-emerald-600" />
                         <span>Shift Counter (Pending HR Action)</span>
                       </div>
-                      <h3 className="text-3xl font-bold tracking-wider text-slate-800 font-mono">
+                      <h3 className="text-4xl font-semibold tracking-tight text-slate-900 font-mono tabular-nums">
                         {formatSecondsToHMS(liveWorkSeconds)}
                       </h3>
                     </div>
@@ -575,14 +575,14 @@ export default function MobileAttendancePortal() {
                       <span>Late Check-In Approved (Original Time Counted)</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-center space-x-1.5 text-xs text-slate-800 mb-1">
-                    <Clock className="w-3.5 h-3.5 text-slate-800" />
+                  <div className="flex items-center justify-center space-x-1.5 text-[12.5px] text-slate-500 mb-1.5">
+                    <Clock className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Net Shift Duration</span>
                   </div>
-                  <h3 className="text-3xl font-bold tracking-wider text-slate-800 font-mono">
+                  <h3 className="text-4xl font-semibold tracking-tight text-slate-900 font-mono tabular-nums">
                     {formatSecondsToHMS(liveWorkSeconds)}
                   </h3>
-                  <div className="mt-4 flex items-center justify-between text-xs text-slate-800 px-3 py-2 bg-white rounded-lg">
+                  <div className="mt-5 flex items-center justify-between text-[12.5px] text-slate-600 px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg">
                     <span>Breaks: {activeRecord?.breaks?.length || 0}</span>
                     <span>Total Break: {activeRecord?.totalBreakMinutes || 0}m</span>
                   </div>
@@ -593,7 +593,7 @@ export default function MobileAttendancePortal() {
                     <Coffee className="w-3.5 h-3.5" />
                     <span className="font-semibold">Active Break ({currentOpenBreak?.breakType?.replace("_", " ")})</span>
                   </div>
-                  <h3 className="text-3xl font-bold tracking-wider text-amber-600 font-mono animate-pulse">
+                  <h3 className="text-4xl font-semibold tracking-tight text-amber-600 font-mono tabular-nums animate-pulse">
                     {formatSecondsToHMS(liveBreakSeconds)}
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -640,8 +640,8 @@ export default function MobileAttendancePortal() {
           {!statusData?.checkedIn && !isRemoteWorker && (
             <div className="space-y-2">
               <div className="text-center pb-1">
-                <p className="text-xs font-bold text-slate-700">Scan Office QR to Clock In</p>
-                <p className="text-[11px] text-slate-400">Align your camera with the official Office QR poster</p>
+                <p className="text-[14px] font-semibold text-slate-900">Scan Office QR to Clock In</p>
+                <p className="text-[12px] text-slate-500">Align your camera with the official Office QR poster</p>
               </div>
               <QRCameraScanner
                 onScanSuccess={handleQrDetected}
@@ -652,7 +652,7 @@ export default function MobileAttendancePortal() {
 
           {/* Outwork Active Notice Badge */}
           {statusData?.activeOutwork && currentState === "CHECKED_IN" && (
-            <div className="p-3 bg-purple-50 border border-purple-200 rounded-xl flex items-center justify-between text-xs">
+            <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-purple-600 shrink-0" />
                 <div>
@@ -672,16 +672,16 @@ export default function MobileAttendancePortal() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setActiveModal("SELECT_BREAK")}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100/80 text-xs font-semibold transition"
+                className="flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-amber-50 hover:border-amber-200 text-[13px] font-medium transition"
               >
                 <Coffee className="w-4 h-4 text-amber-600" /> Take a Break
               </button>
               <button
                 onClick={promptCheckOutQr}
-                className={`flex items-center justify-center gap-2 py-3 px-4 rounded-lg border text-xs font-semibold transition ${
+                className={`flex items-center justify-center gap-2 h-11 px-4 rounded-lg border text-[13px] font-medium transition ${
                   (statusData?.activeOutwork || activeRecord?.punchInDeviceType === "OUTWORK")
                     ? "bg-purple-600 hover:bg-purple-700 text-white border-purple-700 shadow-xs"
-                    : "bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100/80"
+                    : "bg-rose-600 border-rose-600 text-white hover:bg-rose-700"
                 }`}
               >
                 <LogOut className="w-4 h-4" />
