@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./theme.css";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { QueryProvider } from "@/components/providers/QueryProvider";
@@ -33,8 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Light is the default; apply a saved dark preference before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("hrms-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -45,11 +48,11 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="HRMS Pro" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
         {/* Only the Taka sign (U+09F3) from a Bengali font, so ৳ renders at full size; all other text is unchanged */}
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&text=%E0%A7%B3&display=swap" rel="stylesheet" />
       </head>
-      <body className="antialiased min-h-screen bg-[#f3f5f8] text-slate-800 font-sans">
+      <body className="antialiased min-h-screen bg-page text-slate-800 font-sans">
         <QueryProvider>
           <AuthProvider>
             <RealtimeProvider>

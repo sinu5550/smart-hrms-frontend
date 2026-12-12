@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEmployees, useAttendanceByDate, useDepartments, useOrganization, useEmploymentStatuses } from "@/hooks";
 import { useDashboardStats } from "@/hooks/useEmployees";
+import { PunctualityLeaderboard } from "@/components/admin/PunctualityLeaderboard";
 import { EmployeeBirthdaysModal } from "@/components/admin/EmployeeBirthdaysModal";
 import { PageHeader, Card, CardHeader, StatCard, Badge, EmptyState, Pagination, usePagination, DonutChart, ChartLegend, BarList, Avatar, type ChartDatum, type Tone } from "@/components/ui/kit";
 import {
@@ -336,6 +337,9 @@ export default function AdminOverviewPage() {
           <Pagination page={deptPage.page} pageCount={deptPage.pageCount} total={deptPage.total} pageSize={deptPage.pageSize} onPageChange={deptPage.setPage} />
         </Card>
       </section>
+
+      {/* Best employees: month-wise punctuality ranking */}
+      <PunctualityLeaderboard />
 
       {/* Live activity + day off + birthdays */}
       <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">

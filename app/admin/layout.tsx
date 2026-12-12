@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { apiClient } from "@/services/api";
 import { usePendingRegistrationsCount, useRosterShiftRequests, useAdminLateRequests, useDayOffRequests } from "@/hooks";
 import {
@@ -344,7 +345,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     (pathname.startsWith("/admin/employees/") ? "Employee Profile" : pathname.split("/").pop()?.replace(/-/g, " ") || "Dashboard");
 
   return (
-    <div className="min-h-screen md:h-screen bg-[#F5F7FA] text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
+    <div className="min-h-screen md:h-screen bg-page text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
       {/* Mobile Backdrop */}
       {isMobileMenuOpen && (
         <div
@@ -635,6 +636,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {totalPendingBadges} pending
               </Link>
             )}
+
+            <ThemeToggle />
 
             <Link
               href="/portal/attendance"

@@ -240,7 +240,7 @@ export default function PublicEmployeeRegistrationPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-page py-8 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Org Banner Card */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs text-center space-y-3">

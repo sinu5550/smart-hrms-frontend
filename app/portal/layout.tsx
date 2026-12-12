@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 type PortalNavItem = {
   label: string;
@@ -103,7 +104,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] md:flex">
+    <div className="min-h-screen bg-page md:flex">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:flex-col w-64 shrink-0 h-screen sticky top-0 bg-white border-r border-slate-200">
         <div className="h-14 flex items-center gap-2.5 px-4 border-b border-slate-200">
@@ -192,6 +193,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {isRemote && (
               <span className="px-2 py-0.5 rounded bg-navy-50 border border-navy-200 text-navy-700 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap">
                 Work From Home
