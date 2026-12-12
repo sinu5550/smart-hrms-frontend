@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 
-export type DateRangePreset = "TODAY" | "YESTERDAY" | "THIS_WEEK" | "LAST_7_DAYS" | "THIS_MONTH" | "CUSTOM";
+export type DateRangePreset = "TODAY" | "YESTERDAY" | "THIS_WEEK" | "LAST_7_DAYS" | "THIS_MONTH" | "LAST_MONTH" | "CUSTOM";
 
 export interface DateRangeValue {
   preset: DateRangePreset;
@@ -65,6 +65,12 @@ function getPresetRange(preset: DateRangePreset): { startDate: string; endDate: 
     case "THIS_MONTH": {
       const start = new Date(now.getFullYear(), now.getMonth(), 1);
       return { startDate: formatDateStr(start), endDate: todayStr };
+    }
+
+    case "LAST_MONTH": {
+      const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const end = new Date(now.getFullYear(), now.getMonth(), 0);
+      return { startDate: formatDateStr(start), endDate: formatDateStr(end) };
     }
 
     case "CUSTOM":
@@ -248,6 +254,7 @@ export const PremiumDateRangePicker: React.FC<PremiumDateRangePickerProps> = ({
     if (value.preset === "THIS_WEEK") return "This Week";
     if (value.preset === "LAST_7_DAYS") return "Last 7 Days";
     if (value.preset === "THIS_MONTH") return "This Month";
+    if (value.preset === "LAST_MONTH") return "Last Month";
 
     if (value.startDate === value.endDate) {
       return value.startDate;
@@ -261,6 +268,7 @@ export const PremiumDateRangePicker: React.FC<PremiumDateRangePickerProps> = ({
     { id: "THIS_WEEK", label: "This Week" },
     { id: "LAST_7_DAYS", label: "Last 7 Days" },
     { id: "THIS_MONTH", label: "This Month" },
+    { id: "LAST_MONTH", label: "Last Month" },
     { id: "CUSTOM", label: "Custom Range" },
   ];
 
