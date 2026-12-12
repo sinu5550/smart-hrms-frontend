@@ -575,7 +575,7 @@ function IndividualReportContent() {
       {/* Print-Only Branded Header */}
       <div className="hidden print:flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {organization?.name || "SmartHRM Platform"}
           </h1>
           <p className="text-xs text-slate-600 font-medium">Individual Employee Attendance Report</p>
@@ -878,7 +878,7 @@ function IndividualReportContent() {
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 {/* Left: Avatar & Personal Info */}
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm">
                     {reportData.employee.fullName?.slice(0, 2).toUpperCase() || "EM"}
                   </div>
                   <div className="min-w-0">
@@ -937,7 +937,7 @@ function IndividualReportContent() {
                   <span>Present Days</span>
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">
                   {String(reportData.stats.presentDays).padStart(2, "0")}
                 </p>
               </div>
@@ -948,7 +948,7 @@ function IndividualReportContent() {
                   <span>Absent Days</span>
                   <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-rose-700 mt-1">
                   {String(reportData.stats.absentDays).padStart(2, "0")}
                 </p>
               </div>
@@ -959,7 +959,7 @@ function IndividualReportContent() {
                   <span>Late Days</span>
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-amber-700 mt-1">
                   {String(reportData.stats.lateDays).padStart(2, "0")}
                 </p>
               </div>
@@ -970,7 +970,7 @@ function IndividualReportContent() {
                   <span>Expected Duty</span>
                   <Clock className="w-3.5 h-3.5 text-slate-500" />
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                   {reportData.stats.expectedDutyFormatted || "0h 0m"}
                 </p>
               </div>
@@ -981,7 +981,7 @@ function IndividualReportContent() {
                   <span>Total Work Hours</span>
                   <Clock className="w-3.5 h-3.5 text-sky-600" />
                 </div>
-                <p className="text-xl sm:text-2xl font-extrabold text-sky-700 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-sky-700 mt-1">
                   {reportData.stats.totalWorkHours}
                 </p>
               </div>
@@ -996,7 +996,7 @@ function IndividualReportContent() {
                       <span>Duty Balance</span>
                       <Sparkles className={`w-3.5 h-3.5 ${isNegative ? "text-rose-600" : "text-emerald-600"}`} />
                     </div>
-                    <p className={`text-xl sm:text-2xl font-extrabold mt-1 ${isNegative ? "text-rose-700" : "text-emerald-700"}`}>
+                    <p className={`text-xl sm:text-2xl font-bold mt-1 ${isNegative ? "text-rose-700" : "text-emerald-700"}`}>
                       {reportData.stats.extraLessBalanceFormatted || "0h 0m"}
                     </p>
                   </div>

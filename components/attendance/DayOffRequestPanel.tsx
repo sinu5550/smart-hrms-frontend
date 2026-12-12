@@ -126,7 +126,7 @@ export function DayOffRequestPanel({ weeklyOffDays }: { weeklyOffDays: string[] 
                 {r.workDate && <span className="text-slate-500"> · Work: {formatDayOffDate(r.workDate)}</span>}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${STATUS_STYLE[r.status] || STATUS_STYLE.PENDING}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${STATUS_STYLE[r.status] || STATUS_STYLE.PENDING}`}>
                   {STATUS_LABEL[r.status] || r.status}
                 </span>
                 {r.status === "PENDING" && (

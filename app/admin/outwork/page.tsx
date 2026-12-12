@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
 import {
@@ -102,6 +103,7 @@ export default function AdminOutworkApprovalsPage() {
       r.purpose.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
+  const pg = usePagination(filtered, 12, `${filterStatus}|${searchQuery}`);
 
   const pendingCount = records.filter((r) => r.status === "PENDING").length;
 
@@ -191,7 +193,7 @@ export default function AdminOutworkApprovalsPage() {
           ) : filtered.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-400">No outwork applications found.</div>
           ) : (
-            filtered.map((item) => (
+            pg.pageItems.map((item) => (
               <div key={item.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -208,7 +210,7 @@ export default function AdminOutworkApprovalsPage() {
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 border ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 border ${
                       item.status === "APPROVED"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                         : item.status === "REJECTED"
@@ -312,7 +314,7 @@ export default function AdminOutworkApprovalsPage() {
                   <td colSpan={7} className="py-8 text-center text-slate-400">No matching applications.</td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                pg.pageItems.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
@@ -399,6 +401,7 @@ export default function AdminOutworkApprovalsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
 
       {/* Approve / Reject Modal with Notes */}

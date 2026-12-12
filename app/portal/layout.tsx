@@ -103,27 +103,27 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   );
 
   return (
-    <div className="min-h-screen app-surface md:flex">
+    <div className="min-h-screen bg-[#F5F7FA] md:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col w-[240px] shrink-0 h-screen sticky top-0 app-sidebar text-slate-600">
-        <div className="h-14 flex items-center gap-2.5 px-4 border-b border-slate-200/70">
+      <aside className="hidden md:flex md:flex-col w-64 shrink-0 h-screen sticky top-0 bg-white border-r border-slate-200">
+        <div className="h-14 flex items-center gap-2.5 px-4 border-b border-slate-200">
           {user?.organization?.logoUrl ? (
-            <img src={user.organization.logoUrl} alt="" className="w-8 h-8 rounded bg-white p-0.5 object-contain" />
+            <img src={user.organization.logoUrl} alt="" className="w-8 h-8 rounded-md bg-white border border-slate-100 p-0.5 object-contain" />
           ) : (
-            <div className="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-extrabold text-sm">
+            <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
               {(user?.organization?.name || "H").charAt(0)}
             </div>
           )}
           <div className="min-w-0 leading-tight">
             <p className="text-[13px] font-semibold text-slate-900 truncate">{user?.organization?.name || "HRMS Portal"}</p>
-            <p className="text-[10px] text-slate-400">Employee Portal</p>
+            <p className="text-[11px] text-slate-500">Employee Portal</p>
           </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-3 space-y-4">
           {NAV_SECTIONS.map((section) => (
             <div key={section.title}>
-              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">{section.title}</p>
+              <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400">{section.title}</p>
               <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = item.icon;
@@ -132,11 +132,11 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-200 ${
-                        active ? "nav-active text-emerald-800 font-semibold" : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
+                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-[13.5px] font-medium transition-colors duration-150 ${
+                        active ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
-                      <Icon className={`w-4 h-4 ${active ? "text-emerald-600" : "text-slate-400"}`} />
+                      <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} strokeWidth={1.75} />
                       <span className="truncate">{item.label}</span>
                     </Link>
                   );
@@ -147,28 +147,28 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
           {canOpenAdmin && (
             <div>
-              <p className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">Management</p>
+              <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400">Management</p>
               <Link
                 href={adminHref}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
+                className="flex items-center gap-3 px-3 py-2 rounded-md text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               >
-                <Building2 className="w-4 h-4 text-slate-400" />
+                <Building2 className="w-[18px] h-[18px] text-slate-400" strokeWidth={1.75} />
                 <span>{user?.role === "EMPLOYEE" ? "Dept Head Console" : "Admin Console"}</span>
               </Link>
             </div>
           )}
         </nav>
 
-        <div className="p-3 border-t border-slate-200/70">
+        <div className="p-3 border-t border-slate-200">
           <div className="flex items-center gap-2">
-            <Link href="/portal/profile" className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-slate-100/70">
+            <Link href="/portal/profile" className="flex items-center gap-2.5 min-w-0 flex-1 p-1.5 rounded-md hover:bg-slate-50">
               {avatar()}
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-800 truncate">{user?.fullName}</p>
+                <p className="text-[13px] font-semibold text-slate-900 truncate">{user?.fullName}</p>
                 <p className="text-[10px] text-slate-400 font-mono truncate">{user?.employeeId}</p>
               </div>
             </Link>
-            <button onClick={logout} title="Log out" className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100/70">
+            <button onClick={logout} title="Log out" className="p-2 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -177,7 +177,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
       <div className="flex-1 min-w-0 flex flex-col pb-20 md:pb-0">
         {/* Top Header */}
-        <header className="h-14 bg-white/70 backdrop-blur-md border-b border-slate-200/70 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-14 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 border-b border-slate-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="md:hidden">{avatar()}</div>
             <div className="min-w-0">
@@ -187,7 +187,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
               <p className="md:hidden text-[10px] text-slate-500 leading-tight truncate">
                 {user?.employeeId} &bull; {user?.fullName}
               </p>
-              <h1 className="hidden md:block text-sm font-semibold text-slate-900">{currentItem?.label || "Employee Portal"}</h1>
+              <h1 className="hidden md:block text-[15px] font-semibold text-slate-900">{currentItem?.label || "Employee Portal"}</h1>
             </div>
           </div>
 
@@ -220,7 +220,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200/70 z-40 pb-safe">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 pb-safe">
         <div className="h-16 grid grid-cols-5">
           {mobilePrimary.map((item) => {
             const Icon = item.icon;
@@ -254,7 +254,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       {/* Mobile "More" bottom sheet */}
       {isMoreDrawerOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div onClick={() => setIsMoreDrawerOpen(false)} className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px]" />
+          <div onClick={() => setIsMoreDrawerOpen(false)} className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
 
           <div className="relative bg-white rounded-t-xl z-10 w-full max-h-[85vh] flex flex-col overflow-hidden pb-safe">
             <div className="px-4 py-3 flex items-center justify-between border-b border-slate-100">

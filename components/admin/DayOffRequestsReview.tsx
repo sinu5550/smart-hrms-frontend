@@ -118,7 +118,7 @@ export function DayOffRequestsReview({ onMessage }: { onMessage?: (msg: string) 
                     <span className="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 rounded border border-slate-200">
                       {r.user?.department?.name || "General"}
                     </span>
-                    <span className={`px-2 rounded-full text-[9px] font-black uppercase tracking-wider ${STATUS_STYLE[r.status] || STATUS_STYLE.PENDING}`}>
+                    <span className={`px-2 rounded-full text-[9px] font-bold uppercase tracking-wider ${STATUS_STYLE[r.status] || STATUS_STYLE.PENDING}`}>
                       {r.status}
                     </span>
                   </div>

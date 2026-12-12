@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import Image from "next/image";
 import { Employee, EmploymentStatus } from "@/services/employee.service";
 import { parseApiError } from "@/services/api";
@@ -137,6 +138,7 @@ export default function EmployeesDirectoryPage() {
 
     return !isOwner && matchesSearch && matchesStatus && matchesDepartment && matchesBlood;
   });
+  const pg = usePagination(filteredEmployees, 25, `${searchQuery}|${statusFilter}|${departmentFilter}|${bloodGroupFilter}`);
 
   // Select all or deselect helpers
   const allSelectableIds = filteredEmployees.map((e) => e.id);
@@ -391,7 +393,7 @@ export default function EmployeesDirectoryPage() {
               No matching personnel found.
             </div>
           ) : (
-            filteredEmployees.map((emp) => {
+            pg.pageItems.map((emp) => {
               const isChecked = selectedIds.includes(emp.id);
               return (
                 <div
@@ -588,7 +590,7 @@ export default function EmployeesDirectoryPage() {
                   </td>
                 </tr>
               ) : (
-                filteredEmployees.map((emp) => {
+                pg.pageItems.map((emp) => {
                   const isChecked = selectedIds.includes(emp.id);
                   return (
                     <tr
@@ -757,6 +759,7 @@ export default function EmployeesDirectoryPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
 
       <EmployeeFormDrawer

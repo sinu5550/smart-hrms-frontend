@@ -734,14 +734,14 @@ export default function BiometricDevicesAdminPage() {
                         className="w-16 h-16 object-contain mx-auto rounded-lg border border-slate-200 p-1 bg-white shadow-xs"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xl flex items-center justify-center mx-auto border border-emerald-300 shadow-xs">
+                      <div className="w-14 h-14 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xl flex items-center justify-center mx-auto border border-emerald-300 shadow-xs">
                         {qrData.organization.name.charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <h3 className="text-lg font-black text-slate-900 tracking-tight">
+                    <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                       {qrData.organization.name}
                     </h3>
-                    <p className="text-xs uppercase font-extrabold text-emerald-700 tracking-wider">
+                    <p className="text-xs uppercase font-bold text-emerald-700 tracking-wider">
                       Official Check-In Terminal
                     </p>
                   </div>

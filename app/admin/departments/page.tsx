@@ -408,7 +408,7 @@ export default function DepartmentsPage() {
           <span>Shift Change Requests</span>
           {pendingShiftCount > 0 && (
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                 activeMainTab === "SHIFT_REQUESTS" ? "bg-white text-purple-900" : "bg-rose-500 text-white animate-pulse"
               }`}
             >
@@ -430,7 +430,7 @@ export default function DepartmentsPage() {
           <span>Day-Off Requests</span>
           {pendingDayOffCount > 0 && (
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                 activeMainTab === "DAYOFF_REQUESTS" ? "bg-white text-emerald-900" : "bg-rose-500 text-white animate-pulse"
               }`}
             >
@@ -672,7 +672,7 @@ export default function DepartmentsPage() {
                             {req.user?.department?.name || "General"}
                           </span>
                           <span
-                            className={`px-2 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                            className={`px-2 py-0.2 rounded-full text-[9px] font-bold uppercase tracking-wider ${
                               req.status === "APPROVED"
                                 ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                                 : req.status === "REJECTED"
@@ -933,7 +933,7 @@ export default function DepartmentsPage() {
                               <span className="font-bold text-slate-900">{req.user?.fullName}</span>
                               <span className="text-[10px] text-slate-400 font-mono">({req.user?.employeeId})</span>
                               <span
-                                className={`px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase ${
+                                className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase ${
                                   req.status === "APPROVED"
                                     ? "bg-emerald-100 text-emerald-800"
                                     : req.status === "REJECTED"

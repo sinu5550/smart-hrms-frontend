@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ExcelJS from "exceljs";
@@ -68,6 +69,7 @@ export default function PayrollRunPage() {
       (s) => !q || s.user.fullName.toLowerCase().includes(q) || s.user.employeeId.toLowerCase().includes(q) || (s.user.department?.name || "").toLowerCase().includes(q)
     );
   }, [slips, search]);
+  const pg = usePagination(filtered, 25, search);
 
   const notify = (type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -444,7 +446,7 @@ export default function PayrollRunPage() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((s) => {
+                pg.pageItems.map((s) => {
                   const b = s.breakdown;
                   const n = b.numbers;
                   const ov = s.overrides || {};
@@ -512,6 +514,7 @@ export default function PayrollRunPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
 
       {editing && (

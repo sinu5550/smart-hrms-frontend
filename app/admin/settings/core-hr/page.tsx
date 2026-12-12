@@ -675,7 +675,7 @@ export default function CoreHrSettingsHubPage() {
             >
               {/* Header */}
               <div className="text-center">
-                <p className="text-xs font-black tracking-widest uppercase">Ekhone IT Pro</p>
+                <p className="text-xs font-bold tracking-widest uppercase">Ekhone IT Pro</p>
                 <p className="text-[9px] text-emerald-200 tracking-wider">Identity Card</p>
               </div>
 

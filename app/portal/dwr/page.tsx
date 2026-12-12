@@ -101,13 +101,13 @@ export default function DailyWorkReportPage() {
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
           <p className="text-[10px] uppercase font-bold text-slate-400">Today's Logged Hours</p>
-          <p className="text-xl font-extrabold text-slate-800 mt-1 flex items-baseline gap-1">
+          <p className="text-xl font-bold text-slate-800 mt-1 flex items-baseline gap-1">
             {totalHoursToday.toFixed(1)} <span className="text-xs font-semibold text-slate-500">hours</span>
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
           <p className="text-[10px] uppercase font-bold text-slate-400">Tasks Completed</p>
-          <p className="text-xl font-extrabold text-emerald-700 mt-1">
+          <p className="text-xl font-bold text-emerald-700 mt-1">
             {reports.filter((r) => r.status === "COMPLETED").length}{" "}
             <span className="text-xs font-semibold text-slate-500">of {reports.length}</span>
           </p>

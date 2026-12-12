@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEmployees, useAttendanceByDate, useDepartments, useOrganization, useEmploymentStatuses } from "@/hooks";
 import { useDashboardStats } from "@/hooks/useEmployees";
 import { EmployeeBirthdaysModal } from "@/components/admin/EmployeeBirthdaysModal";
+import { PageHeader, Card, CardHeader, StatCard, Badge, EmptyState, Pagination, usePagination, DonutChart, ChartLegend, BarList, Avatar, type ChartDatum, type Tone } from "@/components/ui/kit";
 import {
   CalendarDays,
   CalendarOff,
@@ -258,488 +259,250 @@ export default function AdminOverviewPage() {
     },
   ];
 
+  // Presentation-only helpers (data above is unchanged)
+  const glance = usePagination(eligibleAttendance as any[], 6);
+  const deptPage = usePagination(deptAttendanceList, 6);
+  const attendanceChart: ChartDatum[] = [
+    { label: "Present", value: presentCount, color: "#10b981" },
+    { label: "Absent", value: absentCount, color: "#f43f5e" },
+    { label: "On Leave", value: onLeaveCount, color: "#f59e0b" },
+  ];
+  const kpiTones: Tone[] = ["blue", "emerald", "violet", "rose", "amber"];
+  const todayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date());
+  const linkCls = "text-[12.5px] font-medium text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1";
+
   return (
     <div className="w-full space-y-5">
-      {/* KPI Summary Cards Section */}
+      <PageHeader
+        title="Overview"
+        description={todayLabel}
+        actions={
+          <>
+            <Link href="/admin/attendance" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+              <Clock3 className="w-4 h-4 text-slate-500" />
+              Live Monitor
+            </Link>
+            <Link href="/admin/employees" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-medium transition-colors">
+              <UserRoundPlus className="w-4 h-4" />
+              Add Employee
+            </Link>
+          </>
+        }
+      />
+
+      {/* KPI cards */}
       <section className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {employeesLoading || attendanceLoading ? (
-          [1, 2, 3, 4, 5].map((n) => (
-            <article key={n} className="rounded-lg border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
-              <div className="flex items-start justify-between">
-                <div className="space-y-1.5">
-                  <div className="h-3 w-20 bg-slate-200/70 rounded animate-pulse" />
-                  <div className="h-6 w-12 bg-slate-200/80 rounded animate-pulse" />
-                </div>
-                <div className="h-8 w-8 bg-slate-200/70 rounded-lg animate-pulse" />
-              </div>
-              <div className="h-2.5 w-24 bg-slate-200/50 rounded animate-pulse" />
-            </article>
-          ))
-        ) : (
-          kpiCards.map(({ title, value, hint, icon: Icon, tone, href }) => (
-            <Link
-              key={title}
-              href={href}
-              className="rounded-lg border border-slate-200/90 bg-white p-4 shadow-xs hover:border-emerald-500 hover:shadow-sm transition group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-[11px] font-semibold text-slate-500 group-hover:text-emerald-700 transition">{title}</p>
-                  <p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{value}</p>
-                </div>
-                <span className={`rounded-lg p-2 border ${tone} transition group-hover:scale-105`}>
-                  <Icon className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-[10px] font-medium text-slate-500 line-clamp-2" title={hint}>{hint}</p>
-            </Link>
-          ))
-        )}
+        {kpiCards.map(({ title, value, hint, icon, href }, i) => (
+          <Link key={title} href={href} className="block">
+            <StatCard
+              label={title}
+              value={value}
+              hint={hint}
+              icon={icon}
+              tone={kpiTones[i]}
+              loading={employeesLoading || attendanceLoading}
+            />
+          </Link>
+        ))}
       </section>
 
-      {/* Row 1: 3-Column Visual Cards Matching Requested Design */}
-      <section className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {/* Card 1: Attendance Overview (Today & Department-wise Breakdown) */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span>Attendance Overview</span>
-              <span className="text-[11px] font-normal text-slate-400">(Today)</span>
-            </h2>
-            <Link href="/admin/attendance" className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5">
-              Live Monitor <ArrowRight className="w-3 h-3" />
-            </Link>
+      {/* Attendance today + department breakdown */}
+      <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
+        <Card className="flex flex-col">
+          <CardHeader
+            title="Attendance Today"
+            subtitle={`${totalEmployeesCount} enlisted personnel`}
+            action={<Link href="/admin/attendance" className={linkCls}>Monitor <ArrowRight className="w-3.5 h-3.5" /></Link>}
+          />
+          <div className="p-5 flex-1 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-6">
+            <DonutChart data={attendanceChart} centerValue={`${attendanceRate}%`} centerLabel="Attendance" />
+            <ChartLegend data={attendanceChart} total={totalEmployeesCount} />
           </div>
+        </Card>
 
-          <div className="mt-3 flex items-center gap-4">
-            {/* Circular Progress Ring */}
-            <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                {/* Background Track */}
-                <circle cx="50" cy="50" r="40" stroke="#f1f5f9" strokeWidth="10" fill="transparent" />
-                {/* Present Arc */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  stroke="#10b981"
-                  strokeWidth="10"
-                  fill="transparent"
-                  strokeDasharray={`${(parseFloat(attendanceRate) * 2.51).toFixed(1)} 251.2`}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-base font-black text-slate-900 tracking-tight">{attendanceRate}%</span>
-                <span className="text-[8px] font-semibold text-slate-400 leading-tight">Rate</span>
-              </div>
-            </div>
-
-            {/* Metrics Legend */}
-            <div className="flex-1 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-600 font-medium text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                  Present
-                </span>
-                <span className="font-bold text-slate-800 text-[11px]">
-                  {presentCount} <span className="font-normal text-[10px] text-slate-400">({attendanceRate}%)</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-600 font-medium text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
-                  Absent
-                </span>
-                <span className="font-bold text-slate-800 text-[11px]">
-                  {absentCount} <span className="font-normal text-[10px] text-slate-400">({absentRate}%)</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-slate-600 font-medium text-[11px]">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                  On Leave
-                </span>
-                <span className="font-bold text-slate-800 text-[11px]">
-                  {onLeaveCount} <span className="font-normal text-[10px] text-slate-400">({onLeaveRate}%)</span>
-                </span>
-              </div>
-            </div>
+        <Card className="lg:col-span-2 flex flex-col">
+          <CardHeader
+            title="Department Attendance"
+            subtitle="Present vs enlisted, today"
+            icon={Building2}
+            action={<span className="text-[11.5px] text-slate-400">Present / Enlisted</span>}
+          />
+          <div className="p-5 flex-1">
+            <BarList
+              rows={deptPage.pageItems.map((d) => ({ id: d.id, label: d.name, value: d.present, total: d.total }))}
+              emptyText="No departments assigned yet."
+            />
           </div>
-
-          {/* Department-wise Attendance breakdown list */}
-          <div className="mt-3 pt-2.5 border-t border-slate-100 flex-1 flex flex-col">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <Building2 className="w-3 h-3 text-slate-400" />
-                Department Breakdown
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono">Present / Enlisted</span>
-            </div>
-
-            <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-              {deptAttendanceList.length > 0 ? (
-                deptAttendanceList.map((dept) => {
-                  const pct = dept.total > 0 ? Math.round((dept.present / dept.total) * 100) : 0;
-                  return (
-                    <div key={dept.id} className="space-y-0.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-medium text-slate-700 truncate max-w-[130px]">{dept.name}</span>
-                        <span className="text-[10px] font-mono font-bold text-slate-800">
-                          {dept.present}/{dept.total} <span className="text-slate-400 font-normal">({pct}%)</span>
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-400" : "bg-rose-400"
-                          }`}
-                          style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="text-[10px] text-slate-400 text-center py-2">No departments assigned yet.</p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Total Enlisted: {totalEmployeesCount} personnel</span>
-            <Link href="/admin/attendance" className="font-semibold text-emerald-700 hover:underline">
-              View Log &rarr;
-            </Link>
-          </div>
-        </article>
-
-        {/* Card 2: Day OFF Employees Today */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <CalendarOff className="w-4 h-4 text-emerald-600" />
-              <span>Day OFF Employees</span>
-              <span className="text-[11px] font-normal text-slate-400">(Today)</span>
-            </h2>
-            <Link href="/admin/shifts" className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5">
-              View Shifts <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          <div className="mt-3 divide-y divide-slate-100 flex-1 max-h-56 overflow-y-auto pr-1">
-            {dayOffToday.length > 0 ? (
-              dayOffToday.map((person: any) => (
-                <div key={person.id} className="py-2.5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center text-xs font-bold text-slate-700">
-                      {person.avatarUrl ? (
-                        <Image src={person.avatarUrl} alt="" width={32} height={32} unoptimized className="w-full h-full object-cover" />
-                      ) : (
-                        person.fullName.charAt(0)
-                      )}
-                    </div>
-                    <div>
-                      <Link href={`/admin/employees/${person.userId || person.id}`} className="text-xs font-bold text-slate-800 hover:text-emerald-700 transition">
-                        {person.fullName}
-                      </Link>
-                      <p className="text-[10px] text-slate-500">{person.department}</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-                    {person.offDayType || "Day Off"}
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="py-6 text-center space-y-1">
-                <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
-                <p className="text-xs font-semibold text-slate-600">No scheduled day off today</p>
-                <p className="text-[11px] text-slate-400">All personnel are scheduled for regular work hours today.</p>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Total Day Off: <strong className="text-slate-700">{dayOffToday.length}</strong></span>
-            <Link href="/admin/shifts" className="font-semibold text-emerald-700 hover:underline">
-              Roster & Off-Days &rarr;
-            </Link>
-          </div>
-        </article>
-
-        {/* Card 3: Employee Birthdays (Current Month) */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Cake className="w-4 h-4 text-emerald-600" />
-              <span>Employee Birthdays</span>
-              <span className="text-[11px] font-normal text-slate-400">({currentMonthName})</span>
-            </h2>
-            <button
-              onClick={() => setIsBirthdayModalOpen(true)}
-              className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5"
-            >
-              View All <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-
-          <div className="mt-3 divide-y divide-slate-100 flex-1 max-h-56 overflow-y-auto pr-1">
-            {birthdays.length > 0 ? (
-              birthdays.map((person) => (
-                <div key={person.id} className="py-2.5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 overflow-hidden shrink-0 flex items-center justify-center text-xs font-bold text-emerald-800">
-                      {person.avatarUrl ? (
-                        <Image src={person.avatarUrl} alt="" width={32} height={32} unoptimized className="w-full h-full object-cover" />
-                      ) : (
-                        person.fullName.charAt(0)
-                      )}
-                    </div>
-                    <div>
-                      <Link href={`/admin/employees/${person.id}`} className="text-xs font-bold text-slate-800 hover:text-emerald-700 transition">
-                        {person.fullName}
-                      </Link>
-                      <p className="text-[10px] text-slate-500">{person.department}</p>
-                    </div>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 shrink-0">
-                    <Calendar className="w-3 h-3 text-emerald-600" />
-                    <span>{person.displayDate}</span>
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="py-6 text-center space-y-1">
-                <Cake className="w-6 h-6 text-slate-300 mx-auto" />
-                <p className="text-xs font-semibold text-slate-600">No birthdays this month</p>
-                <p className="text-[11px] text-slate-400">Keep birthdays updated in employee registration forms.</p>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Celebrations this month: {birthdays.length}</span>
-            <span className="text-[10px] text-emerald-600 font-medium">🎂 Birthday wishes</span>
-          </div>
-        </article>
+          <Pagination page={deptPage.page} pageCount={deptPage.pageCount} total={deptPage.total} pageSize={deptPage.pageSize} onPageChange={deptPage.setPage} />
+        </Card>
       </section>
 
-      {/* Row 2: Today at a glance + Upcoming Events & Activities + Quick Actions (All 3 in One Row) */}
-      <section className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {/* Card 1: Live Attendance Today at a Glance */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Today at a glance</h2>
-              <p className="text-[11px] text-slate-500">Live team attendance activity</p>
-            </div>
-            <Link className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1" href="/admin/attendance">
-              <span>Monitor</span>
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          <div className="mt-3 divide-y divide-slate-100 flex-1 max-h-64 overflow-y-auto pr-1">
+      {/* Live activity + day off + birthdays */}
+      <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
+        <Card className="flex flex-col">
+          <CardHeader
+            title="Today at a Glance"
+            subtitle={`${attendance.length} punches recorded`}
+            action={<Link href="/admin/attendance" className={linkCls}>Full log <ArrowRight className="w-3.5 h-3.5" /></Link>}
+          />
+          <div className="flex-1 divide-y divide-slate-100">
             {attendanceLoading ? (
-              <div className="space-y-3 py-2">
-                {[1, 2, 3].map((n) => (
-                  <div key={n} className="flex items-center justify-between py-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 rounded-full bg-slate-200/80 animate-pulse" />
-                      <div className="space-y-1">
-                        <div className="h-3.5 w-28 bg-slate-200/80 rounded animate-pulse" />
-                        <div className="h-2.5 w-20 bg-slate-200/60 rounded animate-pulse" />
-                      </div>
-                    </div>
-                    <div className="h-5 w-16 bg-slate-200/80 rounded-full animate-pulse" />
+              [1, 2, 3, 4].map((n) => (
+                <div key={n} className="flex items-center gap-3 px-5 py-3">
+                  <div className="h-8 w-8 rounded-full bg-slate-100 animate-pulse" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3 w-32 bg-slate-100 rounded animate-pulse" />
+                    <div className="h-2.5 w-20 bg-slate-100 rounded animate-pulse" />
                   </div>
-                ))}
-              </div>
-            ) : eligibleAttendance.length > 0 ? (
-              eligibleAttendance.map((record) => (
-                <div key={record.id} className="flex items-center justify-between py-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="grid h-8 w-8 place-items-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-700 border border-emerald-100 overflow-hidden shrink-0">
-                      {record.user?.avatarUrl ? (
-                        <Image
-                          src={record.user.avatarUrl}
-                          alt=""
-                          width={32}
-                          height={32}
-                          unoptimized
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        record.user?.fullName?.charAt(0) || "U"
-                      )}
-                    </div>
+                </div>
+              ))
+            ) : glance.total > 0 ? (
+              glance.pageItems.map((record: any) => (
+                <div key={record.id} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50/60 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={record.user?.fullName} src={record.user?.avatarUrl} />
                     <div className="min-w-0">
-                      <Link
-                        href={`/admin/employees/${record.user?.id}`}
-                        className="text-xs font-bold text-slate-800 hover:text-emerald-700 transition truncate block"
-                      >
+                      <Link href={`/admin/employees/${record.user?.id}`} className="text-[13px] font-medium text-slate-900 hover:text-emerald-700 truncate block">
                         {record.user?.fullName}
                       </Link>
-                      <p className="text-[10px] text-slate-400 font-mono truncate">
-                        {record.user?.employeeId} &bull; {record.user?.department?.name || "General"}
+                      <p className="text-[11.5px] text-slate-500 truncate">
+                        {record.user?.employeeId} · {record.user?.department?.name || "General"}
                       </p>
                     </div>
                   </div>
-
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[9px] font-bold shrink-0 ml-2 ${
-                      record.status === "LATE"
-                        ? "bg-rose-50 text-rose-700 border border-rose-200"
-                        : record.currentState === "CHECKED_OUT"
-                        ? "bg-slate-100 text-slate-600 border border-slate-200 font-medium"
-                        : record.currentState === "ON_BREAK"
-                        ? "bg-amber-50 text-amber-700 border border-amber-200 animate-pulse"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    }`}
-                  >
-                    {record.status === "LATE"
-                      ? "Late"
-                      : record.currentState === "CHECKED_OUT"
-                      ? "Checked Out"
-                      : record.currentState === "ON_BREAK"
-                      ? "On Break"
-                      : "Present"}
-                  </span>
+                  {record.status === "LATE" ? (
+                    <Badge tone="rose" dot>Late</Badge>
+                  ) : record.currentState === "CHECKED_OUT" ? (
+                    <Badge tone="slate">Checked out</Badge>
+                  ) : record.currentState === "ON_BREAK" ? (
+                    <Badge tone="amber" dot>On break</Badge>
+                  ) : (
+                    <Badge tone="emerald" dot>Present</Badge>
+                  )}
                 </div>
               ))
             ) : (
-              <p className="py-8 text-center text-xs text-slate-400">No attendance recorded for today.</p>
+              <EmptyState icon={Clock3} title="No attendance yet" description="Punches will appear here live." />
             )}
           </div>
+          <Pagination page={glance.page} pageCount={glance.pageCount} total={glance.total} pageSize={glance.pageSize} onPageChange={glance.setPage} />
+        </Card>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Punches recorded: {attendance.length}</span>
-            <Link href="/admin/attendance" className="font-semibold text-emerald-700 hover:underline">
-              Full Log &rarr;
-            </Link>
+        <Card className="flex flex-col">
+          <CardHeader
+            title="Day Off Today"
+            subtitle={`${dayOffToday.length} employee${dayOffToday.length === 1 ? "" : "s"}`}
+            icon={CalendarOff}
+            action={<Link href="/admin/shifts" className={linkCls}>Roster <ArrowRight className="w-3.5 h-3.5" /></Link>}
+          />
+          <div className="flex-1 divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
+            {dayOffToday.length > 0 ? (
+              dayOffToday.map((person: any) => (
+                <div key={person.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={person.fullName} src={person.avatarUrl} />
+                    <div className="min-w-0">
+                      <Link href={`/admin/employees/${person.userId || person.id}`} className="text-[13px] font-medium text-slate-900 hover:text-emerald-700 truncate block">
+                        {person.fullName}
+                      </Link>
+                      <p className="text-[11.5px] text-slate-500 truncate">{person.department}</p>
+                    </div>
+                  </div>
+                  <Badge tone="amber">{person.offDayType || "Day Off"}</Badge>
+                </div>
+              ))
+            ) : (
+              <EmptyState icon={CheckCircle2} title="No day off today" description="Everyone is scheduled to work." />
+            )}
           </div>
-        </article>
+        </Card>
 
-        {/* Card 2: Upcoming Events & Activities (Static for now as specified) */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-emerald-600" />
-              <span>Upcoming Events & Activities</span>
-            </h2>
-            <button
-              onClick={() => alert("Calendar scheduler feature coming soon!")}
-              className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-0.5"
-            >
-              Calendar <ArrowRight className="w-3 h-3" />
-            </button>
+        <Card className="flex flex-col">
+          <CardHeader
+            title="Birthdays"
+            subtitle={currentMonthName}
+            icon={Cake}
+            action={
+              <button onClick={() => setIsBirthdayModalOpen(true)} className={linkCls}>
+                View all <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            }
+          />
+          <div className="flex-1 divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
+            {birthdays.length > 0 ? (
+              birthdays.map((person) => (
+                <div key={person.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={person.fullName} src={person.avatarUrl} />
+                    <div className="min-w-0">
+                      <Link href={`/admin/employees/${person.id}`} className="text-[13px] font-medium text-slate-900 hover:text-emerald-700 truncate block">
+                        {person.fullName}
+                      </Link>
+                      <p className="text-[11.5px] text-slate-500 truncate">{person.department}</p>
+                    </div>
+                  </div>
+                  <Badge tone="emerald">
+                    <Calendar className="w-3 h-3" />
+                    {person.displayDate}
+                  </Badge>
+                </div>
+              ))
+            ) : (
+              <EmptyState icon={Cake} title="No birthdays this month" description="Keep birth dates updated in employee profiles." />
+            )}
           </div>
+        </Card>
+      </section>
 
-          <div className="mt-3 space-y-2 flex-1 max-h-64 overflow-y-auto pr-1">
+      {/* Events + quick actions */}
+      <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
+        <Card className="lg:col-span-2 flex flex-col">
+          <CardHeader title="Upcoming Events" subtitle="Company internal" icon={CalendarDays} />
+          <div className="p-3 grid gap-2 sm:grid-cols-2">
             {staticEvents.map((event) => {
               const Icon = event.icon;
               return (
-                <div
-                  key={event.id}
-                  className="flex items-center justify-between p-2 rounded-lg border border-slate-100 hover:border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${event.tone}`}>
-                      <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 truncate">{event.title}</p>
-                      <p className="text-[10px] text-slate-400">Company Internal</p>
-                    </div>
+                <div key={event.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" strokeWidth={1.75} />
+                    </span>
+                    <p className="text-[13px] font-medium text-slate-800 truncate">{event.title}</p>
                   </div>
-
-                  <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0 ml-2">
-                    {event.dateBadge}
-                  </span>
+                  <span className="text-[11.5px] font-medium text-slate-500 tabular-nums shrink-0">{event.dateBadge}</span>
                 </div>
               );
             })}
           </div>
+        </Card>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Scheduled milestones: {staticEvents.length}</span>
-            <span className="text-[10px] text-slate-400">Static preview</span>
+        <Card className="flex flex-col">
+          <CardHeader title="Quick Actions" icon={Zap} />
+          <div className="p-3 grid grid-cols-2 gap-2">
+            {[
+              { href: "/admin/employees", label: "Add Employee", icon: UserRoundPlus },
+              { href: "/admin/attendance", label: "Attendance", icon: Clock3 },
+              { href: "/admin/outwork", label: "Out of Work", icon: Briefcase },
+              { href: "/admin/leave", label: "Leave", icon: Palmtree },
+            ].map((a) => (
+              <Link
+                key={a.label}
+                href={a.href}
+                className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 transition-colors text-center group"
+              >
+                <a.icon className="w-5 h-5 text-slate-500 group-hover:text-emerald-600 transition-colors" strokeWidth={1.75} />
+                <span className="text-[12.5px] font-medium text-slate-700">{a.label}</span>
+              </Link>
+            ))}
           </div>
-        </article>
-
-        {/* Card 3: Quick Actions Card */}
-        <article className="rounded-lg border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-emerald-600" />
-              <span>Quick Actions</span>
-            </h2>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2.5 flex-1 content-center">
-            <Link
-              href="/admin/employees"
-              className="flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200/80 hover:border-emerald-500 hover:bg-emerald-50/40 transition group text-center"
-            >
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 group-hover:scale-105 transition">
-                <UserRoundPlus className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-1.5 group-hover:text-emerald-800 transition">
-                Add Employee
-              </span>
-            </Link>
-
-            <Link
-              href="/admin/attendance"
-              className="flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200/80 hover:border-emerald-500 hover:bg-emerald-50/40 transition group text-center"
-            >
-              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 group-hover:scale-105 transition">
-                <Clock3 className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-1.5 group-hover:text-blue-800 transition">
-                Mark Attendance
-              </span>
-            </Link>
-
-            <Link
-              href="/admin/outwork"
-              className="flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200/80 hover:border-emerald-500 hover:bg-emerald-50/40 transition group text-center"
-            >
-              <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 group-hover:scale-105 transition">
-                <Briefcase className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-1.5 group-hover:text-rose-800 transition">
-                Add Out of Work
-              </span>
-            </Link>
-
-            <Link
-              href="/admin/leave"
-              className="flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200/80 hover:border-emerald-500 hover:bg-emerald-50/40 transition group text-center"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 group-hover:scale-105 transition">
-                <Palmtree className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-bold text-slate-800 mt-1.5 group-hover:text-amber-800 transition">
-                Apply Leave
-              </span>
-            </Link>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span className="flex items-center gap-1.5 text-[11px]">
-              <SlidersHorizontal className="w-3 h-3 text-emerald-600" />
-              Shifts & Late:
+          <div className="mt-auto px-5 py-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+            <span className="flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Shifts & late rules
             </span>
-            <Link href="/admin/shifts" className="font-semibold text-emerald-700 hover:underline text-[11px]">
-              Manage Shifts &rarr;
-            </Link>
+            <Link href="/admin/shifts" className={linkCls}>Manage <ArrowRight className="w-3.5 h-3.5" /></Link>
           </div>
-        </article>
+        </Card>
       </section>
 
       {/* Birthday Modal for full list with search */}

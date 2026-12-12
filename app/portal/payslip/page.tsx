@@ -132,7 +132,7 @@ export default function PortalPayslipPage() {
             </div>
             <div>
               <p className="text-xs text-emerald-100">Net Salary</p>
-              <p className="text-3xl font-black tracking-tight mt-1">{money(slip.netPayable)}</p>
+              <p className="text-3xl font-bold tracking-tight mt-1">{money(slip.netPayable)}</p>
               {slip.status === "DISBURSED" && slip.disbursedAt && (
                 <p className="text-[11px] text-emerald-200/80 mt-1">Paid on {new Date(slip.disbursedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
               )}

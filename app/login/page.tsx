@@ -93,7 +93,7 @@ export default function LoginPage() {
       {/* Brand panel (desktop) */}
       <section className="hidden md:flex flex-col justify-between hero-panel text-white p-10 lg:p-14">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-white/20 ring-1 ring-white/30 backdrop-blur flex items-center justify-center font-extrabold">H</div>
+          <div className="w-9 h-9 rounded-lg bg-white/20 ring-1 ring-white/30 backdrop-blur flex items-center justify-center font-bold">H</div>
           <span className="font-semibold tracking-tight">HRMS Pro</span>
         </div>
         <div className="max-w-md">
@@ -122,7 +122,7 @@ export default function LoginPage() {
       <section className="flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-sm bg-white/90 backdrop-blur border border-slate-200/70 rounded-2xl shadow-lg p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5">
-          <div className="md:hidden w-10 h-10 brand-mark rounded-xl flex items-center justify-center text-white font-extrabold mb-4">
+          <div className="md:hidden w-10 h-10 brand-mark rounded-xl flex items-center justify-center text-white font-bold mb-4">
             H
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">HRMS Portal Sign In</h1>

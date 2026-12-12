@@ -139,7 +139,7 @@ export function EmployeeBirthdaysModal({
                           {person.fullName}
                         </Link>
                         {isToday && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                             TODAY! 🎉
                           </span>
                         )}

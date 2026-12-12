@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, History, Pencil, Search, TrendingUp, X } from "lucide-react";
@@ -28,6 +29,7 @@ export default function SalarySetupPage() {
       .filter((r) => (filter === "SET" ? r.salary : filter === "NOT_SET" ? !r.salary : true))
       .filter((r) => !q || r.fullName.toLowerCase().includes(q) || r.employeeId.toLowerCase().includes(q) || (r.department?.name || "").toLowerCase().includes(q));
   }, [rows, search, filter]);
+  const pg = usePagination(list, 25, `${search}|${filter}`);
 
   const notSet = rows.filter((r) => !r.salary && !["RESIGNED", "TERMINATED"].includes(r.status)).length;
   const totalGross = rows.reduce((s, r) => s + Number(r.salary?.grossSalary || 0), 0);
@@ -93,7 +95,7 @@ export default function SalarySetupPage() {
                   </td>
                 </tr>
               ) : (
-                list.map((r) => (
+                pg.pageItems.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/70">
                     <td className="px-3 py-2.5">
                       <p className="font-semibold text-slate-900">{r.fullName}</p>
@@ -124,6 +126,7 @@ export default function SalarySetupPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
 
       {editing && settings && <SalaryEditor row={editing} split={settings.salarySplit} onClose={() => setEditing(null)} />}

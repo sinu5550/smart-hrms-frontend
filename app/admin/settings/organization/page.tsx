@@ -181,7 +181,7 @@ export default function OrganizationSettingsPage() {
                 className="w-24 h-24 object-contain rounded-md bg-white p-2 border border-slate-200 shadow-sm"
               />
             ) : (
-              <div className="w-24 h-24 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 font-extrabold text-2xl">
+              <div className="w-24 h-24 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 font-bold text-2xl">
                 {org?.name?.charAt(0) || "W"}
               </div>
             )}

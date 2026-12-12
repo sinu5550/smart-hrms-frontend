@@ -122,7 +122,7 @@ export default function HrLoansPage() {
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between">
           <div>
             <p className="text-[10px] uppercase font-bold text-emerald-800">Estimated Monthly Deduction</p>
-            <p className="text-xl font-black text-emerald-950 font-mono mt-0.5">
+            <p className="text-xl font-bold text-emerald-950 font-mono mt-0.5">
               ৳ {estimatedEmi.toLocaleString()} <span className="text-xs font-normal text-emerald-700">/ month</span>
             </p>
           </div>

@@ -377,29 +377,29 @@ export default function EmployeeAttendanceLogsPage() {
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-center">
           <p className="text-[10px] font-bold uppercase text-emerald-800">On Time</p>
-          <p className="text-base font-black text-emerald-700 mt-0.5">{stats.presentDays}</p>
+          <p className="text-base font-bold text-emerald-700 mt-0.5">{stats.presentDays}</p>
         </div>
         <div className="p-2 rounded-lg bg-amber-50/70 border border-amber-200 text-center">
           <p className="text-[10px] font-bold uppercase text-amber-800">Late</p>
-          <p className="text-base font-black text-amber-700 mt-0.5">{stats.lateDays}</p>
+          <p className="text-base font-bold text-amber-700 mt-0.5">{stats.lateDays}</p>
         </div>
         <div className="p-2 rounded-lg bg-rose-50/70 border border-rose-200 text-center">
           <p className="text-[10px] font-bold uppercase text-rose-800">Absent</p>
-          <p className="text-base font-black text-rose-700 mt-0.5">{stats.absentDays}</p>
+          <p className="text-base font-bold text-rose-700 mt-0.5">{stats.absentDays}</p>
         </div>
         <div className="p-2 rounded-lg bg-indigo-50/70 border border-indigo-200 text-center">
           <p className="text-[10px] font-bold uppercase text-indigo-800">Expected</p>
-          <p className="text-base font-black text-indigo-700 mt-0.5">{stats.expectedDutyFormatted || "0h 0m"}</p>
+          <p className="text-base font-bold text-indigo-700 mt-0.5">{stats.expectedDutyFormatted || "0h 0m"}</p>
         </div>
         <div className="p-2 rounded-lg bg-sky-50/70 border border-sky-200 text-center">
           <p className="text-[10px] font-bold uppercase text-sky-800">Work Hours</p>
-          <p className="text-base font-black text-sky-700 mt-0.5">{stats.totalWorkHours}</p>
+          <p className="text-base font-bold text-sky-700 mt-0.5">{stats.totalWorkHours}</p>
         </div>
         <div className={`p-2 rounded-lg border text-center ${
           (stats.balanceMinutes || 0) >= 0 ? "bg-emerald-50/70 border-emerald-300 text-emerald-800" : "bg-rose-50/70 border-rose-300 text-rose-800"
         }`}>
           <p className="text-[10px] font-bold uppercase">Duty Balance</p>
-          <p className={`text-base font-black mt-0.5 ${
+          <p className={`text-base font-bold mt-0.5 ${
             (stats.balanceMinutes || 0) >= 0 ? "text-emerald-700" : "text-rose-700"
           }`}>
             {stats.extraLessBalanceFormatted || "0h 0m"}
@@ -470,7 +470,7 @@ export default function EmployeeAttendanceLogsPage() {
                       isPresent
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : isLate
-                        ? "bg-amber-50 text-amber-700 border-amber-200 font-extrabold"
+                        ? "bg-amber-50 text-amber-700 border-amber-200 font-bold"
                         : isAbsent
                         ? "bg-rose-50 text-rose-700 border-rose-200"
                         : isLeave

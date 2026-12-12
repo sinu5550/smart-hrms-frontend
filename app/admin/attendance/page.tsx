@@ -183,12 +183,12 @@ export default function AdminAttendancePage() {
               className="w-12 h-12 object-contain rounded"
             />
           ) : (
-            <div className="w-10 h-10 bg-emerald-800 text-white font-extrabold flex items-center justify-center rounded-lg text-lg">
+            <div className="w-10 h-10 bg-emerald-800 text-white font-bold flex items-center justify-center rounded-lg text-lg">
               {user?.organization?.name ? user.organization.name.charAt(0).toUpperCase() : "E"}
             </div>
           )}
           <div>
-            <h2 className="text-lg font-black tracking-tight text-slate-900 uppercase">
+            <h2 className="text-lg font-bold tracking-tight text-slate-900 uppercase">
               {user?.organization?.name || "Ekhone HRM"}
             </h2>
             <p className="text-xs font-semibold text-emerald-800 tracking-wide">
@@ -349,7 +349,7 @@ export default function AdminAttendancePage() {
           <ShieldAlert className="w-3.5 h-3.5" />
           <span>Late Reason Approvals</span>
           {lateRequests.filter((r: any) => r.lateReasonStatus === "PENDING").length > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-500 text-white animate-pulse">
+            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse">
               {lateRequests.filter((r: any) => r.lateReasonStatus === "PENDING").length}
             </span>
           )}

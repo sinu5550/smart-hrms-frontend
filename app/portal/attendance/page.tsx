@@ -247,7 +247,7 @@ export default function MobileAttendancePortal() {
           <Sparkles className="w-8 h-8" />
         </div>
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
             {isOwner ? "Workspace Owner" : "Attendance Exempted"}
           </span>
           <h2 className="text-xl font-bold text-slate-900 mt-2">Attendance Exempted</h2>
@@ -325,7 +325,7 @@ export default function MobileAttendancePortal() {
               <span className="w-2 h-2 rounded-full bg-purple-600 animate-pulse" />
               <span className="text-[11px] font-bold text-purple-900 tracking-wider uppercase">My Roster Duty Schedule</span>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-200/80 text-purple-900">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-200/80 text-purple-900">
               Roster Staff
             </span>
           </div>
@@ -352,7 +352,7 @@ export default function MobileAttendancePortal() {
                   {statusData.rosterDetails.offDays.map((d) => (
                     <span
                       key={d}
-                      className="px-1.5 py-0.5 bg-purple-100 text-purple-900 font-extrabold rounded text-[10px]"
+                      className="px-1.5 py-0.5 bg-purple-100 text-purple-900 font-bold rounded text-[10px]"
                     >
                       {d.slice(0, 3)}
                     </span>
@@ -402,7 +402,7 @@ export default function MobileAttendancePortal() {
                     <span className="text-slate-500 font-mono">({req.targetShift?.startTime} - {req.targetShift?.endTime})</span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                       req.status === "APPROVED"
                         ? "bg-emerald-100 text-emerald-800"
                         : req.status === "REJECTED"
@@ -445,7 +445,7 @@ export default function MobileAttendancePortal() {
             {(activeRecord?.overtimeMinutes || 0) > 0 && (
               <div className="bg-indigo-50/80 p-3 rounded-lg border border-indigo-200 col-span-2 text-center">
                 <p className="text-[10px] uppercase font-bold text-indigo-700 tracking-wider">Overtime Approved</p>
-                <p className="text-xl font-black text-indigo-800 mt-0.5">
+                <p className="text-xl font-bold text-indigo-800 mt-0.5">
                   +{Math.floor(activeRecord!.overtimeMinutes! / 60)}h {activeRecord!.overtimeMinutes! % 60}m
                 </p>
               </div>
@@ -537,7 +537,7 @@ export default function MobileAttendancePortal() {
                         <Clock className="w-3.5 h-3.5 text-slate-800" />
                         <span>Shift Counter (Pending HR Action)</span>
                       </div>
-                      <h3 className="text-3xl font-black tracking-wider text-slate-800 font-mono">
+                      <h3 className="text-3xl font-bold tracking-wider text-slate-800 font-mono">
                         {formatSecondsToHMS(liveWorkSeconds)}
                       </h3>
                     </div>
@@ -579,7 +579,7 @@ export default function MobileAttendancePortal() {
                     <Clock className="w-3.5 h-3.5 text-slate-800" />
                     <span>Net Shift Duration</span>
                   </div>
-                  <h3 className="text-3xl font-black tracking-wider text-slate-800 font-mono">
+                  <h3 className="text-3xl font-bold tracking-wider text-slate-800 font-mono">
                     {formatSecondsToHMS(liveWorkSeconds)}
                   </h3>
                   <div className="mt-4 flex items-center justify-between text-xs text-slate-800 px-3 py-2 bg-white rounded-lg">
@@ -593,7 +593,7 @@ export default function MobileAttendancePortal() {
                     <Coffee className="w-3.5 h-3.5" />
                     <span className="font-semibold">Active Break ({currentOpenBreak?.breakType?.replace("_", " ")})</span>
                   </div>
-                  <h3 className="text-3xl font-black tracking-wider text-amber-600 font-mono animate-pulse">
+                  <h3 className="text-3xl font-bold tracking-wider text-amber-600 font-mono animate-pulse">
                     {formatSecondsToHMS(liveBreakSeconds)}
                   </h3>
                   <p className="text-[11px] text-slate-500">

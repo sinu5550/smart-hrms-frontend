@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
@@ -91,6 +92,7 @@ export default function AdminLoansManagementPage() {
       l.reason?.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
+  const pg = usePagination(filtered, 12, `${filterStatus}|${searchQuery}`);
 
   const pendingCount = loans.filter((l) => l.status === "PENDING").length;
 
@@ -180,7 +182,7 @@ export default function AdminLoansManagementPage() {
           ) : filtered.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-400">No loan requests found.</div>
           ) : (
-            filtered.map((item) => (
+            pg.pageItems.map((item) => (
               <div key={item.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -197,7 +199,7 @@ export default function AdminLoansManagementPage() {
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
                       item.status === "APPROVED" || item.status === "DISBURSED"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                         : item.status === "REJECTED"
@@ -212,7 +214,7 @@ export default function AdminLoansManagementPage() {
                 <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Principal Amount:</span>
-                    <span className="font-extrabold text-slate-900">৳{Number(item.principalAmount).toLocaleString()}</span>
+                    <span className="font-bold text-slate-900">৳{Number(item.principalAmount).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-slate-500">Tenure & Monthly EMI:</span>
@@ -298,7 +300,7 @@ export default function AdminLoansManagementPage() {
                   <td colSpan={7} className="py-8 text-center text-slate-400">No matching loans found.</td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                pg.pageItems.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
@@ -377,6 +379,7 @@ export default function AdminLoansManagementPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
     </div>
   );

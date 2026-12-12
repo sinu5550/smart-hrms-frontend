@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import { usePagination, Pagination } from "@/components/ui/kit";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -185,6 +186,7 @@ export default function AdminLeaveManagementPage() {
       (item.leaveType?.name || "").toLowerCase().includes(searchQuery.toLowerCase());
     return matchesStatus && matchesSearch;
   });
+  const pg = usePagination(filtered, 12, `${filterStatus}|${searchQuery}`);
 
   const pendingCount = leaves.filter((l) => l.status === "PENDING").length;
   const approvedCount = leaves.filter((l) => l.status === "APPROVED").length;
@@ -285,7 +287,7 @@ export default function AdminLeaveManagementPage() {
           ) : filtered.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-400">No matching leave requests found.</div>
           ) : (
-            filtered.map((item) => (
+            pg.pageItems.map((item) => (
               <div key={item.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -419,7 +421,7 @@ export default function AdminLeaveManagementPage() {
                   <td colSpan={7} className="py-8 text-center text-slate-400">No matching leave requests found.</td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                pg.pageItems.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
@@ -538,6 +540,7 @@ export default function AdminLeaveManagementPage() {
             </tbody>
           </table>
         </div>
+        <Pagination page={pg.page} pageCount={pg.pageCount} total={pg.total} pageSize={pg.pageSize} onPageChange={pg.setPage} />
       </div>
 
       {/* Leave Application Details Modal */}

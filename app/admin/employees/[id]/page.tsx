@@ -96,7 +96,7 @@ export default function EmployeeProfileViewPage() {
               <span>/</span>
               <span className="text-slate-700 font-medium">{employee.fullName}</span>
             </div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight mt-0.5">
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight mt-0.5">
               Employee Profile
             </h1>
           </div>
@@ -118,7 +118,7 @@ export default function EmployeeProfileViewPage() {
 
         <div className="relative flex flex-col md:flex-row md:items-center gap-6 justify-between">
           <div className="flex items-center gap-5">
-            <div className="relative w-20 h-20 rounded-2xl bg-slate-100 border-2 border-emerald-500/20 overflow-hidden shrink-0 flex items-center justify-center text-2xl font-black text-emerald-800 shadow-sm">
+            <div className="relative w-20 h-20 rounded-2xl bg-slate-100 border-2 border-emerald-500/20 overflow-hidden shrink-0 flex items-center justify-center text-2xl font-bold text-emerald-800 shadow-sm">
               {employee.avatarUrl ? (
                 <Image
                   src={employee.avatarUrl}

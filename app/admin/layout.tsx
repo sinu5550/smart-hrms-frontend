@@ -37,6 +37,8 @@ import {
   Wallet,
   Gift,
   Settings2,
+  ChevronRight,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +54,32 @@ type NavSection = {
   id: string;
   title: string;
   items: NavItem[];
+};
+
+// Group icon (shown on the collapsible group row and in the collapsed rail)
+const SECTION_ICONS: Record<string, LucideIcon> = {
+  workspace: LayoutDashboard,
+  attendance: CalendarCheck,
+  approvals: ClipboardCheck,
+  people: Users,
+  payroll: Wallet,
+  operations: Cpu,
+  settings: Settings2,
+  "dept-attendance": CalendarCheck,
+  dept: Building2,
+};
+
+// Small uppercase label printed above related groups
+const SECTION_LABELS: Record<string, string> = {
+  workspace: "Overview",
+  attendance: "Workforce",
+  approvals: "Workforce",
+  people: "Workforce",
+  payroll: "Finance",
+  operations: "Administration",
+  settings: "Administration",
+  "dept-attendance": "My Department",
+  dept: "My Department",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -174,16 +202,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       ],
     },
     {
-      id: "payroll",
-      title: "Payroll",
-      items: [
-        { label: "Payroll Run", href: "/admin/payroll", icon: Wallet, perm: "payroll.view", exact: true },
-        { label: "Salary Setup", href: "/admin/payroll/salaries", icon: HandCoins, perm: "payroll.view" },
-        { label: "Bonus & Adjustments", href: "/admin/payroll/adjustments", icon: Gift, perm: "payroll.view" },
-        { label: "Payroll Rules", href: "/admin/payroll/settings", icon: Settings2, perm: "payroll.view" },
-      ],
-    },
-    {
       id: "people",
       title: "People",
       items: [
@@ -191,6 +209,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Registration Forms", href: "/admin/employee-registration", icon: FileSignature, perm: "employees.registration" },
         { label: "Designations", href: "/admin/designations", icon: Award, perm: "designations.manage" },
         { label: "Lifecycle & ATS", href: "/admin/lifecycle", icon: Briefcase, perm: "employees.view" },
+      ],
+    },
+    {
+      id: "payroll",
+      title: "Payroll",
+      items: [
+        { label: "Payroll Run", href: "/admin/payroll", icon: Wallet, perm: "payroll.view", exact: true },
+        { label: "Salary Setup", href: "/admin/payroll/salaries", icon: HandCoins, perm: "payroll.view" },
+        { label: "Bonus & Adjustments", href: "/admin/payroll/adjustments", icon: Gift, perm: "payroll.view" },
+        { label: "Payroll Rules", href: "/admin/payroll/settings", icon: Settings2, perm: "payroll.view" },
       ],
     },
     {
@@ -316,193 +344,214 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     (pathname.startsWith("/admin/employees/") ? "Employee Profile" : pathname.split("/").pop()?.replace(/-/g, " ") || "Dashboard");
 
   return (
-    <div className="min-h-screen md:h-screen app-surface text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
+    <div className="min-h-screen md:h-screen bg-[#F5F7FA] text-slate-800 flex flex-col md:flex-row md:overflow-hidden">
       {/* Mobile Backdrop */}
       {isMobileMenuOpen && (
         <div
           onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] z-40 md:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden"
         />
       )}
 
       {/* Sidebar: Desktop fixed/collapsible + Mobile sliding drawer */}
       <aside
-        className={`print:hidden fixed md:sticky top-0 bottom-0 left-0 z-50 app-sidebar text-slate-600 transition-all duration-300 flex flex-col h-screen overflow-hidden shrink-0 ${
-          isMobileMenuOpen ? "translate-x-0 w-[280px] shadow-2xl" : "-translate-x-full md:translate-x-0"
-        } ${isSidebarOpen ? "md:w-[248px]" : "md:w-[68px]"}`}
+        className={`print:hidden fixed md:sticky top-0 bottom-0 left-0 z-50 bg-white border-r border-slate-200 transition-[width,transform] duration-300 ease-in-out flex flex-col h-screen shrink-0 ${
+          isMobileMenuOpen ? "translate-x-0 w-72 max-w-[85vw] shadow-xl" : "-translate-x-full md:translate-x-0"
+        } ${isSidebarOpen ? "md:w-64" : "md:w-20"}`}
       >
-        {/* Brand */}
-        <div className="h-14 flex items-center justify-between px-4 border-b border-slate-200/70 shrink-0">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg brand-mark flex items-center justify-center shrink-0 text-white font-extrabold text-sm">
-              H
-            </div>
-            {expanded && (
-              <div className="leading-tight">
-                <p className="text-[13px] font-bold text-slate-900 tracking-tight">HRMS Pro</p>
-                <p className="text-[10px] text-slate-400">Admin Console</p>
+        {/* Brand / Workspace */}
+        <div className="h-14 flex items-center gap-2 px-3 border-b border-slate-200 shrink-0 relative" ref={workspaceMenuRef}>
+          <button
+            onClick={() => expanded && setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
+            className={`flex-1 min-w-0 flex items-center gap-2.5 h-10 px-1.5 rounded-md transition-colors ${
+              expanded ? "hover:bg-slate-50" : "justify-center"
+            }`}
+            title={!expanded ? orgName : undefined}
+          >
+            {orgLogo ? (
+              <img src={orgLogo} alt={orgName} className="w-8 h-8 rounded-md object-contain bg-white border border-slate-100 p-0.5 shrink-0" />
+            ) : (
+              <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                {orgName.charAt(0).toUpperCase()}
               </div>
             )}
-          </div>
-
-          <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="hidden md:flex p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-            title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          >
-            <ChevronLeft className={`w-4 h-4 transition-transform ${!isSidebarOpen ? "rotate-180" : ""}`} />
+            {expanded && (
+              <>
+                <div className="min-w-0 flex-1 text-left leading-tight">
+                  <p className="text-[13px] font-semibold text-slate-900 truncate">{orgName}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{isDeptHeadOnly ? "Department Console" : "Admin Console"}</p>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isWorkspaceMenuOpen ? "rotate-180" : ""}`} />
+              </>
+            )}
           </button>
 
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="md:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100"
             aria-label="Close menu"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Workspace Switcher */}
-        <div className="px-3 py-3 border-b border-slate-200/70 relative shrink-0" ref={workspaceMenuRef}>
-          <button
-            onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-            className={`w-full flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 shadow-xs hover:border-emerald-200 hover:bg-emerald-50/40 transition text-left ${
-              isWorkspaceMenuOpen ? "ring-1 ring-emerald-500/40" : ""
-            }`}
-          >
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              {orgLogo ? (
-                <img src={orgLogo} alt={orgName} className="w-7 h-7 rounded object-contain bg-white p-0.5 shrink-0" />
-              ) : (
-                <div className="w-7 h-7 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  {orgName.charAt(0).toUpperCase()}
-                </div>
-              )}
-              {expanded && (
-                <div className="overflow-hidden min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 truncate">{orgName}</p>
-                  <p className="text-[10px] text-slate-400 truncate">
-                    {user?.organization?.employeePrefix ? `${user.organization.employeePrefix} Workspace` : "Workspace"}
-                  </p>
-                </div>
-              )}
-            </div>
-            {expanded && (
-              <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isWorkspaceMenuOpen ? "rotate-180" : ""}`} />
-            )}
+            <X className="w-5 h-5" />
           </button>
 
-          {isWorkspaceMenuOpen && (
-            <div className="absolute left-3 right-3 top-[60px] bg-white text-slate-700 border border-slate-200 rounded-md shadow-xl z-50 p-1.5 space-y-1">
-              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Switch Workspace</div>
-              <div className="flex items-center justify-between p-2 rounded bg-emerald-50 text-xs font-semibold text-emerald-900">
-                <div className="flex items-center gap-2 truncate">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+          {isWorkspaceMenuOpen && expanded && (
+            <div className="absolute left-3 right-3 top-[52px] bg-white text-slate-700 border border-slate-200 rounded-lg shadow-lg z-50 overflow-hidden">
+              <div className="px-3 py-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400 bg-slate-50 border-b border-slate-100">Workspace</div>
+              <div className="p-1.5 space-y-0.5">
+                <div className="flex items-center justify-between px-2.5 py-2 rounded-md bg-emerald-50 text-[13px] font-medium text-emerald-800">
                   <span className="truncate">{orgName}</span>
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              </div>
-              <Link
-                href="/register-organization"
-                onClick={() => setIsWorkspaceMenuOpen(false)}
-                className="w-full flex items-center gap-2 p-2 rounded text-xs font-medium text-slate-600 hover:bg-slate-50"
-              >
-                <PlusCircle className="w-3.5 h-3.5 text-slate-400" />
-                <span>Create new workspace</span>
-              </Link>
-              <div className="pt-1 border-t border-slate-100">
                 <Link
                   href="/admin/settings/organization"
                   onClick={() => setIsWorkspaceMenuOpen(false)}
-                  className="w-full flex items-center gap-2 p-2 rounded text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 >
-                  <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                  <Building2 className="w-4 h-4 text-slate-400" />
                   <span>Workspace Settings & Logo</span>
+                </Link>
+                <Link
+                  href="/register-organization"
+                  onClick={() => setIsWorkspaceMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                >
+                  <PlusCircle className="w-4 h-4 text-slate-400" />
+                  <span>Create new workspace</span>
                 </Link>
               </div>
             </div>
           )}
         </div>
 
-        {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-3 space-y-4">
-          {sections.map((section) => {
-            const isCollapsed = Boolean(collapsedSections[section.id]);
-            const sectionBadge = section.items.reduce((sum, i) => sum + (badgeCounts[i.href] || 0), 0);
-            return (
-              <div key={section.id}>
-                {expanded ? (
-                  <button
-                    type="button"
-                    onClick={() => setCollapsedSections((p) => ({ ...p, [section.id]: !p[section.id] }))}
-                    className="w-full flex items-center justify-between px-2 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400 hover:text-slate-600"
-                  >
-                    <span>{section.title}</span>
-                    <span className="flex items-center gap-1.5">
-                      {isCollapsed && sectionBadge > 0 && (
-                        <span className="px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-4">{sectionBadge}</span>
-                      )}
-                      {section.id !== "workspace" && (
-                        <ChevronDown className={`w-3 h-3 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
-                      )}
-                    </span>
-                  </button>
-                ) : (
-                  <div className="mx-2 mb-2 border-t border-slate-200/70" />
-                )}
+        {/* Navigation */}
+        <nav className={`flex-1 sidebar-scroll px-3 py-3 ${expanded ? "overflow-y-auto overflow-x-hidden" : "overflow-visible"}`}>
+          <div className="space-y-0.5">
+            {sections.map((section, sIdx) => {
+              const GroupIcon = SECTION_ICONS[section.id] || LayoutDashboard;
+              const label = SECTION_LABELS[section.id] || section.title;
+              const prevLabel = sIdx > 0 ? SECTION_LABELS[sections[sIdx - 1].id] || sections[sIdx - 1].title : null;
+              const showLabel = label !== prevLabel;
+              const hasActive = section.items.some((i) => isItemActive(i));
+              const isOpen = hasActive || !collapsedSections[section.id];
+              const groupBadge = section.items.reduce((sum, i) => sum + (badgeCounts[i.href] || 0), 0);
+              const isSingle = section.items.length === 1 && section.id === "workspace";
 
-                {(!isCollapsed || !expanded) && (
-                  <div className="space-y-0.5">
-                    {section.items.map((item) => {
+              return (
+                <div key={section.id}>
+                  {showLabel &&
+                    (expanded ? (
+                      <div className={`px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400 ${sIdx > 0 ? "pt-4" : "pt-1"}`}>
+                        {label}
+                      </div>
+                    ) : (
+                      sIdx > 0 && <div className="my-2 mx-3 border-t border-slate-100" />
+                    ))}
+
+                  {!expanded ? (
+                    /* Collapsed rail: one icon per group, dark tooltip on hover */
+                    <Link
+                      href={section.items[0].href}
+                      className={`relative group flex items-center justify-center p-2.5 rounded-md transition-colors duration-150 ${
+                        hasActive ? "bg-emerald-50 text-emerald-700" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                      }`}
+                    >
+                      {isSingle ? (
+                        React.createElement(section.items[0].icon, { className: "w-5 h-5", strokeWidth: 1.75 })
+                      ) : (
+                        <GroupIcon className="w-5 h-5" strokeWidth={1.75} />
+                      )}
+                      {groupBadge > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />}
+                      <span className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg">
+                        {isSingle ? section.items[0].label : section.title}
+                      </span>
+                    </Link>
+                  ) : isSingle ? (
+                    (() => {
+                      const item = section.items[0];
                       const Icon = item.icon;
                       const active = isItemActive(item);
-                      const badgeCount = badgeCounts[item.href] || 0;
                       return (
                         <Link
-                          key={item.href}
                           href={item.href}
-                          title={!expanded ? item.label : undefined}
-                          className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] transition-colors duration-200 ${
-                            active
-                              ? "nav-active text-emerald-800 font-semibold"
-                              : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
+                          className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors duration-150 ${
+                            active ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                           }`}
                         >
-                          <span className="flex items-center gap-2.5 min-w-0">
-                            <Icon className={`w-4 h-4 shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} />
-                            {expanded && <span className="truncate">{item.label}</span>}
-                          </span>
-                          {expanded && badgeCount > 0 && (
-                            <span
-                              className={`px-1.5 min-w-[20px] text-center text-[10px] font-bold rounded-full leading-[18px] shrink-0 ${
-                                active ? "bg-emerald-600 text-white" : "bg-rose-500 text-white"
-                              }`}
-                            >
-                              {badgeCount > 99 ? "99+" : badgeCount}
-                            </span>
-                          )}
-                          {!expanded && badgeCount > 0 && (
-                            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500" />
-                          )}
+                          <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} strokeWidth={1.75} />
+                          <span className="text-[13.5px] font-medium truncate">{item.label}</span>
                         </Link>
                       );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    })()
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setCollapsedSections((p) => ({ ...p, [section.id]: isOpen }))}
+                        aria-expanded={isOpen}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors duration-150 select-none ${
+                          hasActive ? "text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        }`}
+                      >
+                        <GroupIcon className={`w-[18px] h-[18px] shrink-0 ${hasActive ? "text-emerald-600" : "text-slate-400"}`} strokeWidth={1.75} />
+                        <span className="flex-1 min-w-0 text-left text-[13.5px] font-medium truncate">{section.title}</span>
+                        {!isOpen && groupBadge > 0 && (
+                          <span className="px-1.5 min-w-[18px] text-center rounded-full bg-rose-500 text-white text-[10px] font-semibold leading-[18px]">
+                            {groupBadge > 99 ? "99+" : groupBadge}
+                          </span>
+                        )}
+                        <ChevronDown
+                          className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""} ${
+                            hasActive ? "text-emerald-600" : "text-slate-400"
+                          }`}
+                        />
+                      </button>
+
+                      <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                        <div className="overflow-hidden">
+                          <div className="ml-[21px] mt-0.5 mb-1 space-y-0.5 border-l border-slate-200 pl-3">
+                            {section.items.map((item) => {
+                              const SubIcon = item.icon;
+                              const active = isItemActive(item);
+                              const badgeCount = badgeCounts[item.href] || 0;
+                              return (
+                                <Link
+                                  key={item.href}
+                                  href={item.href}
+                                  className={`relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors duration-150 text-[13px] ${
+                                    active ? "bg-emerald-50 text-emerald-700 font-medium" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                  }`}
+                                >
+                                  {active && <span className="absolute -left-[13px] top-1.5 bottom-1.5 w-[2px] rounded-full bg-emerald-600" />}
+                                  <SubIcon className={`w-[15px] h-[15px] shrink-0 ${active ? "text-emerald-600" : "text-slate-400"}`} strokeWidth={1.75} />
+                                  <span className="flex-1 min-w-0 truncate">{item.label}</span>
+                                  {badgeCount > 0 && (
+                                    <span className="px-1.5 min-w-[18px] text-center text-[10px] font-semibold rounded-full leading-[18px] shrink-0 bg-rose-500 text-white">
+                                      {badgeCount > 99 ? "99+" : badgeCount}
+                                    </span>
+                                  )}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </nav>
 
         {/* User Footer */}
-        <div className="p-3 border-t border-slate-200/70 shrink-0">
-          <div className="flex items-center justify-between gap-2">
+        <div className="p-3 border-t border-slate-200 shrink-0">
+          <div className={`flex items-center gap-2 ${expanded ? "" : "justify-center"}`}>
             <Link
               href="/portal/profile"
               title="View & Edit My Profile"
-              className="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-md hover:bg-slate-100/70 transition"
+              className={`flex items-center gap-2.5 min-w-0 p-1.5 rounded-md hover:bg-slate-50 transition-colors ${expanded ? "flex-1" : ""}`}
             >
-              <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
+              <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-semibold text-xs shrink-0 overflow-hidden">
                 {user?.avatarUrl ? (
                   <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -510,9 +559,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 )}
               </div>
               {expanded && (
-                <div className="overflow-hidden min-w-0 text-left">
-                  <p className="text-xs font-semibold text-slate-800 truncate">{user?.fullName || "HR Admin"}</p>
-                  <p className="text-[10px] text-slate-400 truncate">{user?.email || "Signed in"}</p>
+                <div className="overflow-hidden min-w-0 text-left leading-tight">
+                  <p className="text-[13px] font-semibold text-slate-900 truncate">{user?.fullName || "HR Admin"}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{user?.email || "Signed in"}</p>
                 </div>
               )}
             </Link>
@@ -520,7 +569,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <button
                 onClick={logout}
                 title="Log out"
-                className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100/70 transition shrink-0"
+                className="p-2 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -532,37 +581,41 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen md:h-screen md:overflow-hidden pb-16 md:pb-0 print:h-auto print:min-h-0 print:overflow-visible print:pb-0">
         {/* Header */}
-        <header className="print:hidden h-14 bg-white/70 backdrop-blur-md border-b border-slate-200/70 px-3 md:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <header className="print:hidden h-14 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 border-b border-slate-200 px-3 md:px-6 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden p-2 -ml-1 rounded-md text-slate-600 hover:bg-slate-100"
+              className="md:hidden -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="hidden md:inline-flex -ml-2 h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+              title={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              aria-label="Toggle sidebar"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-            <div className="min-w-0">
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400">
-                <span className="truncate max-w-[180px]">{orgName}</span>
-                {currentSection && (
-                  <>
-                    <span>/</span>
-                    <span>{currentSection.title}</span>
-                  </>
-                )}
+            <div className="min-w-0 pl-1 md:pl-2 md:border-l md:border-slate-200">
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 leading-tight">
+                <span>{currentSection?.title || "Workspace"}</span>
+                <ChevronRight className="w-3 h-3" />
+                <span className="text-slate-500 truncate max-w-[200px]">{pageTitle}</span>
               </div>
-              <h2 className="text-sm font-semibold text-slate-900 capitalize truncate leading-tight">{pageTitle}</h2>
+              <h2 className="text-[15px] font-semibold text-slate-900 capitalize truncate leading-tight">{pageTitle}</h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-xs shrink-0">
             {updateAvailable && (
               <a
                 href={updateAvailable.patchZipUrl}
                 download="SmartHRM-Desktop-Patch.zip"
                 title={`New update ${updateAvailable.versionName} available (${updateAvailable.fileSizeMb}MB). Click to download patch.`}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-navy-700 hover:bg-navy-800 text-white font-semibold text-xs"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Update ({updateAvailable.versionName})</span>
@@ -572,17 +625,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {totalPendingBadges > 0 && (
               <Link
                 href={isDeptHeadOnly ? "/admin/departments" : "/admin/leave"}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 font-semibold"
+                className="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-md border border-amber-200 bg-amber-50 text-amber-800 font-medium hover:bg-amber-100 transition-colors"
                 title="Pending approvals"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+                </span>
                 {totalPendingBadges} pending
               </Link>
             )}
 
             <Link
               href="/portal/attendance"
-              className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors"
             >
               <CalendarCheck className="w-3.5 h-3.5" />
               <span>Punch Portal</span>
