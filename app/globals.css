@@ -22,6 +22,11 @@ html {
 
 main, .custom-scrollbar, .table-scrollbar, .sidebar-scroll {
   scroll-behavior: smooth;
+}
+
+/* Only the sidebar keeps its scroll to itself; page content must always hand
+   touch scrolling on to the page (otherwise mobile pages cannot scroll). */
+.sidebar-scroll {
   overscroll-behavior: contain;
 }
 
