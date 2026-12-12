@@ -231,7 +231,7 @@ export interface IndividualAttendanceReportResponse {
     dayName: string;
     checkIn: string;
     checkOut: string;
-    status: "Present" | "Late" | "Absent" | "Leave" | "Off-Day" | "Holiday" | "Upcoming";
+    status: "Present" | "Late" | "Absent" | "Leave" | "Off-Day" | "Holiday" | "Upcoming" | "Not Joined";
     currentState?: "NOT_CHECKED_IN" | "CHECKED_IN" | "ON_BREAK" | "CHECKED_OUT";
     totalBreakMinutes?: number;
     breaks?: Array<{

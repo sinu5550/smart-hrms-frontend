@@ -1136,6 +1136,11 @@ function IndividualReportContent() {
                             {row.status === "Upcoming" && (
                               <span className="text-slate-400 text-[11px]">Upcoming</span>
                             )}
+                            {row.status === "Not Joined" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-slate-500 border border-slate-200">
+                                Not Joined
+                              </span>
+                            )}
                           </td>
 
                           {/* Work Hour */}
