@@ -2,7 +2,7 @@ import { apiClient } from "./api";
 
 export type AttendanceStatus = "PRESENT" | "LATE" | "HALF_DAY" | "ABSENT" | "ON_LEAVE";
 export type AttendanceSessionState = "CHECKED_IN" | "ON_BREAK" | "CHECKED_OUT";
-export type BreakType = "LUNCH" | "PRAYER" | "TEA_COFFEE" | "SMOKE" | "PERSONAL" | "EMERGENCY";
+export type BreakType = "LUNCH" | "DINNER" | "PRAYER" | "TEA_COFFEE" | "SMOKE" | "PERSONAL" | "EMERGENCY";
 
 export interface AttendanceBreakRecord {
   id: string;

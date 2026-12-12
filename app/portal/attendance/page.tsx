@@ -734,7 +734,7 @@ export default function MobileAttendancePortal() {
               <h3 className="text-base font-bold text-slate-800">Select Break Category</h3>
             </div>
             <div className="space-y-2">
-              {(["LUNCH", "PRAYER", "TEA_COFFEE", "PERSONAL", "EMERGENCY"] as BreakType[]).map((type) => (
+              {(["LUNCH", "DINNER", "PRAYER", "TEA_COFFEE", "PERSONAL", "EMERGENCY"] as BreakType[]).map((type) => (
                 <button
                   key={type}
                   onClick={() => setSelectedBreakType(type)}

@@ -35,6 +35,8 @@ function formatBreakTypeName(type: string): string {
   switch (type) {
     case "LUNCH":
       return "Lunch";
+    case "DINNER":
+      return "Dinner";
     case "PRAYER":
       return "Prayer";
     case "TEA_COFFEE":
