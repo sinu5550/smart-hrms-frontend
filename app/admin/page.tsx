@@ -307,21 +307,21 @@ export default function AdminOverviewPage() {
         ))}
       </section>
 
-      {/* Attendance today + department breakdown */}
-      <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
+      {/* The four most important cards first: attendance, departments, day off, birthdays */}
+      <section className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
         <Card className="flex flex-col">
           <CardHeader
             title="Attendance Today"
             subtitle={`${totalEmployeesCount} enlisted personnel`}
             action={<Link href="/admin/attendance" className={linkCls}>Monitor <ArrowRight className="w-3.5 h-3.5" /></Link>}
           />
-          <div className="p-5 flex-1 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-6">
+          <div className="p-5 flex-1 flex flex-col items-center gap-5">
             <DonutChart data={attendanceChart} centerValue={`${attendanceRate}%`} centerLabel="Attendance" />
             <ChartLegend data={attendanceChart} total={totalEmployeesCount} />
           </div>
         </Card>
 
-        <Card className="lg:col-span-2 flex flex-col">
+        <Card className="flex flex-col">
           <CardHeader
             title="Department Attendance"
             subtitle="Present vs enlisted, today"
@@ -335,61 +335,6 @@ export default function AdminOverviewPage() {
             />
           </div>
           <Pagination page={deptPage.page} pageCount={deptPage.pageCount} total={deptPage.total} pageSize={deptPage.pageSize} onPageChange={deptPage.setPage} />
-        </Card>
-      </section>
-
-      {/* Best employees: month-wise punctuality ranking */}
-      <PunctualityLeaderboard />
-
-      {/* Live activity + day off + birthdays */}
-      <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
-        <Card className="flex flex-col">
-          <CardHeader
-            title="Today at a Glance"
-            subtitle={`${attendance.length} punches recorded`}
-            action={<Link href="/admin/attendance" className={linkCls}>Full log <ArrowRight className="w-3.5 h-3.5" /></Link>}
-          />
-          <div className="flex-1 divide-y divide-slate-100">
-            {attendanceLoading ? (
-              [1, 2, 3, 4].map((n) => (
-                <div key={n} className="flex items-center gap-3 px-5 py-3">
-                  <div className="h-8 w-8 rounded-full bg-slate-100 animate-pulse" />
-                  <div className="flex-1 space-y-1.5">
-                    <div className="h-3 w-32 bg-slate-100 rounded animate-pulse" />
-                    <div className="h-2.5 w-20 bg-slate-100 rounded animate-pulse" />
-                  </div>
-                </div>
-              ))
-            ) : glance.total > 0 ? (
-              glance.pageItems.map((record: any) => (
-                <div key={record.id} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50/60 transition-colors">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Avatar name={record.user?.fullName} src={record.user?.avatarUrl} />
-                    <div className="min-w-0">
-                      <Link href={`/admin/employees/${record.user?.id}`} className="text-[13px] font-medium text-slate-900 hover:text-emerald-700 truncate block">
-                        {record.user?.fullName}
-                      </Link>
-                      <p className="text-[11.5px] text-slate-500 truncate">
-                        {record.user?.employeeId} · {record.user?.department?.name || "General"}
-                      </p>
-                    </div>
-                  </div>
-                  {record.status === "LATE" ? (
-                    <Badge tone="rose" dot>Late</Badge>
-                  ) : record.currentState === "CHECKED_OUT" ? (
-                    <Badge tone="slate">Checked out</Badge>
-                  ) : record.currentState === "ON_BREAK" ? (
-                    <Badge tone="amber" dot>On break</Badge>
-                  ) : (
-                    <Badge tone="emerald" dot>Present</Badge>
-                  )}
-                </div>
-              ))
-            ) : (
-              <EmptyState icon={Clock3} title="No attendance yet" description="Punches will appear here live." />
-            )}
-          </div>
-          <Pagination page={glance.page} pageCount={glance.pageCount} total={glance.total} pageSize={glance.pageSize} onPageChange={glance.setPage} />
         </Card>
 
         <Card className="flex flex-col">
@@ -458,26 +403,55 @@ export default function AdminOverviewPage() {
         </Card>
       </section>
 
-      {/* Events + quick actions */}
+      {/* Live activity + quick actions */}
       <section className="grid gap-4 grid-cols-1 lg:grid-cols-3">
         <Card className="lg:col-span-2 flex flex-col">
-          <CardHeader title="Upcoming Events" subtitle="Company internal" icon={CalendarDays} />
-          <div className="p-3 grid gap-2 sm:grid-cols-2">
-            {staticEvents.map((event) => {
-              const Icon = event.icon;
-              return (
-                <div key={event.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" strokeWidth={1.75} />
-                    </span>
-                    <p className="text-[13px] font-medium text-slate-800 truncate">{event.title}</p>
+          <CardHeader
+            title="Today at a Glance"
+            subtitle={`${attendance.length} punches recorded`}
+            action={<Link href="/admin/attendance" className={linkCls}>Full log <ArrowRight className="w-3.5 h-3.5" /></Link>}
+          />
+          <div className="flex-1 divide-y divide-slate-100">
+            {attendanceLoading ? (
+              [1, 2, 3, 4].map((n) => (
+                <div key={n} className="flex items-center gap-3 px-5 py-3">
+                  <div className="h-8 w-8 rounded-full bg-slate-100 animate-pulse" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3 w-32 bg-slate-100 rounded animate-pulse" />
+                    <div className="h-2.5 w-20 bg-slate-100 rounded animate-pulse" />
                   </div>
-                  <span className="text-[11.5px] font-medium text-slate-500 tabular-nums shrink-0">{event.dateBadge}</span>
                 </div>
-              );
-            })}
+              ))
+            ) : glance.total > 0 ? (
+              glance.pageItems.map((record: any) => (
+                <div key={record.id} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50/60 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={record.user?.fullName} src={record.user?.avatarUrl} />
+                    <div className="min-w-0">
+                      <Link href={`/admin/employees/${record.user?.id}`} className="text-[13px] font-medium text-slate-900 hover:text-emerald-700 truncate block">
+                        {record.user?.fullName}
+                      </Link>
+                      <p className="text-[11.5px] text-slate-500 truncate">
+                        {record.user?.employeeId} · {record.user?.department?.name || "General"}
+                      </p>
+                    </div>
+                  </div>
+                  {record.status === "LATE" ? (
+                    <Badge tone="rose" dot>Late</Badge>
+                  ) : record.currentState === "CHECKED_OUT" ? (
+                    <Badge tone="slate">Checked out</Badge>
+                  ) : record.currentState === "ON_BREAK" ? (
+                    <Badge tone="amber" dot>On break</Badge>
+                  ) : (
+                    <Badge tone="emerald" dot>Present</Badge>
+                  )}
+                </div>
+              ))
+            ) : (
+              <EmptyState icon={Clock3} title="No attendance yet" description="Punches will appear here live." />
+            )}
           </div>
+          <Pagination page={glance.page} pageCount={glance.pageCount} total={glance.total} pageSize={glance.pageSize} onPageChange={glance.setPage} />
         </Card>
 
         <Card className="flex flex-col">
@@ -508,6 +482,30 @@ export default function AdminOverviewPage() {
           </div>
         </Card>
       </section>
+
+      {/* Best employees: month-wise punctuality ranking */}
+      <PunctualityLeaderboard />
+
+      {/* Upcoming events */}
+        <Card className="flex flex-col">
+          <CardHeader title="Upcoming Events" subtitle="Company internal" icon={CalendarDays} />
+          <div className="p-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {staticEvents.map((event) => {
+              const Icon = event.icon;
+              return (
+                <div key={event.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" strokeWidth={1.75} />
+                    </span>
+                    <p className="text-[13px] font-medium text-slate-800 truncate">{event.title}</p>
+                  </div>
+                  <span className="text-[11.5px] font-medium text-slate-500 tabular-nums shrink-0">{event.dateBadge}</span>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
 
       {/* Birthday Modal for full list with search */}
       <EmployeeBirthdaysModal
