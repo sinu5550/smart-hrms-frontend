@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 // Light is always the default; dark only when the user picks it (saved per browser).
@@ -27,10 +27,37 @@ export function useIsDark() {
 }
 
 export function setTheme(dark: boolean) {
-  document.documentElement.classList.toggle("dark", dark);
   try {
     localStorage.setItem(KEY, dark ? "dark" : "light");
   } catch {}
+  document.documentElement.classList.toggle("dark", dark);
+}
+
+const savedIsDark = () => {
+  try {
+    return localStorage.getItem(KEY) === "dark";
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Keeps the saved theme on <html>. On desktop, browser extensions can cause React to
+ * re-render the root and wipe the "dark" class after the head script set it; this puts it back.
+ */
+export function ThemeSync() {
+  useEffect(() => {
+    const el = document.documentElement;
+    const apply = () => {
+      const want = savedIsDark();
+      if (el.classList.contains("dark") !== want) el.classList.toggle("dark", want);
+    };
+    apply();
+    const obs = new MutationObserver(apply);
+    obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  return null;
 }
 
 /** Inline script for <head>: applies the saved theme before first paint (no flash). */

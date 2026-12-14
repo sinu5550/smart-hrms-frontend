@@ -6,6 +6,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { RealtimeProvider } from "@/components/providers/RealtimeProvider";
 import { PwaRegister } from "@/components/shared/PwaRegister";
+import { ThemeSync } from "@/components/shared/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "HRMS Pro",
@@ -60,6 +61,7 @@ export default function RootLayout({
               <ConfirmProvider>
                 {children}
                 <PwaRegister />
+                <ThemeSync />
               </ConfirmProvider>
             </RealtimeProvider>
           </AuthProvider>
