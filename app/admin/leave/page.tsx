@@ -25,6 +25,7 @@ import Image from "next/image";
 import { formatDate } from "@/lib/utils";
 import { generateLeaveApplicationPdf } from "@/lib/leaveFormPdf";
 import { CancelLeaveModal } from "@/components/leave/CancelLeaveModal";
+import { GrantDaysModal } from "@/components/leave/GrantDaysModal";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 
 interface LeaveRequestItem {
@@ -75,6 +76,7 @@ export default function AdminLeaveManagementPage() {
   const [viewModalItem, setViewModalItem] = useState<LeaveRequestItem | null>(null);
   const [cancelItem, setCancelItem] = useState<LeaveRequestItem | null>(null);
   const [cancelMessage, setCancelMessage] = useState<string | null>(null);
+  const [grantItem, setGrantItem] = useState<LeaveRequestItem | null>(null);
 
   const { data: leaves = [], isLoading, refetch } = useQuery<LeaveRequestItem[]>({
     queryKey: ["admin", "leaves"],
@@ -356,6 +358,16 @@ export default function AdminLeaveManagementPage() {
                     <Eye className="w-3.5 h-3.5 text-slate-600" />
                     <span>View</span>
                   </button>
+                  {(item.status === "PENDING" || item.status === "APPROVED") && (
+                    <button
+                      type="button"
+                      onClick={() => setGrantItem(item)}
+                      className="py-1.5 px-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5"
+                    >
+                      <CalendarDays className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Days</span>
+                    </button>
+                  )}
                   {item.status === "PENDING" && (
                     <>
                       <button
@@ -491,6 +503,18 @@ export default function AdminLeaveManagementPage() {
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-600" />
                         </button>
+
+                        {(item.status === "PENDING" || item.status === "APPROVED") && (
+                          <button
+                            type="button"
+                            onClick={() => setGrantItem(item)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold rounded-lg transition"
+                            title={item.status === "PENDING" ? "Approve only selected days" : "Change which days are granted"}
+                          >
+                            <CalendarDays className="w-3.5 h-3.5 text-slate-500" />
+                            Days
+                          </button>
+                        )}
 
                         {item.status === "PENDING" && (
                           <>
@@ -676,10 +700,10 @@ export default function AdminLeaveManagementPage() {
               {/* Cancellation record */}
               {(viewModalItem.cancelNote || (viewModalItem.cancelledDates && viewModalItem.cancelledDates.length > 0)) && (
                 <div className="p-2.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 space-y-1">
-                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Cancellation Record</span>
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Granted Days &amp; Cancellation Record</span>
                   {viewModalItem.cancelledDates && viewModalItem.cancelledDates.length > 0 && (
                     <p className="text-[11px]">
-                      Cancelled date(s):{" "}
+                      Not granted / cancelled:{" "}
                       <span className="font-semibold">{viewModalItem.cancelledDates.map((d) => formatDate(d)).join(", ")}</span>
                     </p>
                   )}
@@ -741,6 +765,18 @@ export default function AdminLeaveManagementPage() {
                     </button>
                   </>
                 )}
+                {(viewModalItem.status === "PENDING" || viewModalItem.status === "APPROVED") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGrantItem(viewModalItem);
+                      setViewModalItem(null);
+                    }}
+                    className="px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs transition"
+                  >
+                    {viewModalItem.status === "PENDING" ? "Approve Selected Days" : "Change Granted Days"}
+                  </button>
+                )}
                 {viewModalItem.status === "APPROVED" && (
                   <button
                     type="button"
@@ -774,6 +810,18 @@ export default function AdminLeaveManagementPage() {
             setCancelItem(null);
             setCancelMessage(msg);
             queryClient.invalidateQueries({ queryKey: ["admin", "leaves"] });
+            refetch();
+            setTimeout(() => setCancelMessage(null), 4000);
+          }}
+        />
+      )}
+
+      {grantItem && (
+        <GrantDaysModal
+          item={grantItem}
+          onClose={() => setGrantItem(null)}
+          onDone={(msg) => {
+            setCancelMessage(msg);
             refetch();
             setTimeout(() => setCancelMessage(null), 4000);
           }}

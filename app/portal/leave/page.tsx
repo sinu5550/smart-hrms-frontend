@@ -425,7 +425,7 @@ export default function MobileLeavePortalPage() {
 
                 {Array.isArray(item.cancelledDates) && item.cancelledDates.length > 0 && (
                   <p className="text-[11px] text-slate-500">
-                    Cancelled: <span className="font-semibold text-slate-700">{item.cancelledDates.map((d) => formatDate(d)).join(", ")}</span>
+                    Not granted / cancelled: <span className="font-semibold text-slate-700">{item.cancelledDates.map((d) => formatDate(d)).join(", ")}</span>
                   </p>
                 )}
 
