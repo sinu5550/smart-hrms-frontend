@@ -9,7 +9,15 @@ const KEY = "hrms-theme";
 const subscribe = (cb: () => void) => {
   const obs = new MutationObserver(cb);
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => obs.disconnect();
+  // Keep other open tabs on the same device in sync when the theme is changed.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY) document.documentElement.classList.toggle("dark", e.newValue === "dark");
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    obs.disconnect();
+    window.removeEventListener("storage", onStorage);
+  };
 };
 const getSnapshot = () => document.documentElement.classList.contains("dark");
 const getServerSnapshot = () => false;

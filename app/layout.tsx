@@ -38,7 +38,8 @@ export default function RootLayout({
       <head>
         {/* Light is the default; apply a saved dark preference before first paint */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("hrms-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
-        <link rel="manifest" href="/manifest.json" />
+        {/* Catch the install prompt even if it fires before React mounts */}
+        <script dangerouslySetInnerHTML={{ __html: `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__hrmsInstallPrompt=e;window.dispatchEvent(new Event("hrms-install-ready"))});` }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="#047857" />

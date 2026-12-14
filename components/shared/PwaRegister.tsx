@@ -1,9 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download, X, Share2, PlusSquare, Smartphone } from 'lucide-react';
+import { Download, X, Share2, PlusSquare, Smartphone, MoreVertical } from 'lucide-react';
 
+// "X" only snoozes the banner; it comes back later while the app is still not installed.
 const PWA_DISMISSED_KEY = 'hrms_pwa_banner_dismissed';
+const PWA_INSTALLED_KEY = 'hrms_pwa_installed';
+const SNOOZE_MS = 24 * 60 * 60 * 1000;
+
+const isSnoozed = () => {
+  const v = localStorage.getItem(PWA_DISMISSED_KEY);
+  if (!v) return false;
+  const at = Number(v);
+  // Old value "true" (permanent) is treated as expired so the banner can return.
+  return Number.isFinite(at) && Date.now() - at < SNOOZE_MS;
+};
 
 export function PwaRegister() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -19,11 +30,15 @@ export function PwaRegister() {
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true;
 
-    if (isStandalone) return;
+    if (isStandalone) {
+      localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      return;
+    }
 
     // Detect iOS / Apple device
     const ua = window.navigator.userAgent.toLowerCase();
     const isAppleDevice = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobile = isAppleDevice || /android|mobile/.test(ua);
     if (isAppleDevice) {
       setIsIos(true);
     }
@@ -48,34 +63,50 @@ export function PwaRegister() {
       }
     }
 
-    // If banner was dismissed earlier, do not pop banner automatically
-    if (localStorage.getItem(PWA_DISMISSED_KEY)) return;
+    const onInstalled = () => {
+      localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      setShowInstallBanner(false);
+      setShowIosGuide(false);
+      setDeferredPrompt(null);
+    };
+    window.addEventListener('appinstalled', onInstalled);
 
-    // Android / Desktop Chrome PWA capture
+    // Chrome / Edge / Samsung: the browser only fires this when the app is NOT installed,
+    // so it is the reliable signal. It may have fired before React mounted (caught in <head>).
+    const applyPrompt = (e: any) => {
+      if (!e) return;
+      localStorage.removeItem(PWA_INSTALLED_KEY);
+      setDeferredPrompt(e);
+      if (!isSnoozed()) setShowInstallBanner(true);
+    };
     const handler = (e: any) => {
       e.preventDefault();
-      setDeferredPrompt(e);
-      setShowInstallBanner(true);
+      applyPrompt(e);
     };
-
+    const onReady = () => applyPrompt((window as any).__hrmsInstallPrompt);
+    applyPrompt((window as any).__hrmsInstallPrompt);
     window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('hrms-install-ready', onReady);
 
-    // Fallback timer to show banner on supported devices
+    // iPhone/iPad and mobile browsers without an install event (e.g. Firefox): show a guide banner.
+    const supportsPrompt = 'onbeforeinstallprompt' in window;
     const timer = setTimeout(() => {
-      if (!localStorage.getItem(PWA_DISMISSED_KEY)) {
+      if ((isAppleDevice || (isMobile && !supportsPrompt)) && !isSnoozed() && !localStorage.getItem(PWA_INSTALLED_KEY)) {
         setShowInstallBanner(true);
       }
     }, 2500);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('hrms-install-ready', onReady);
+      window.removeEventListener('appinstalled', onInstalled);
       clearTimeout(timer);
     };
   }, []);
 
   const handleClose = () => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(PWA_DISMISSED_KEY, 'true');
+      localStorage.setItem(PWA_DISMISSED_KEY, String(Date.now()));
     }
     setShowInstallBanner(false);
     setShowIosGuide(false);
@@ -91,11 +122,10 @@ export function PwaRegister() {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(PWA_DISMISSED_KEY, 'true');
-        }
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
         setShowInstallBanner(false);
       }
+      (window as any).__hrmsInstallPrompt = null;
       setDeferredPrompt(null);
     } else {
       setShowIosGuide(true);
@@ -148,8 +178,8 @@ export function PwaRegister() {
                   <Smartphone className="w-4 h-4 text-emerald-700" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Apple (iOS) Install Guide</h3>
-                  <p className="text-[11px] text-slate-500">iPhone / iPad এ অ্যাপ ইনস্টল করার নিয়ম</p>
+                  <h3 className="text-sm font-bold text-slate-900">{isIos ? "Apple (iOS) Install Guide" : "Android Install Guide"}</h3>
+                  <p className="text-[11px] text-slate-500">{isIos ? "iPhone / iPad এ অ্যাপ ইনস্টল করার নিয়ম" : "মোবাইলে অ্যাপ ইনস্টল করার নিয়ম"}</p>
                 </div>
               </div>
               <button
@@ -161,6 +191,45 @@ export function PwaRegister() {
               </button>
             </div>
 
+            {!isIos && (
+            <div className="space-y-3 text-xs text-slate-600">
+              <div className="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                  ১
+                </span>
+                <div>
+                  <strong className="text-slate-800">Chrome ব্রাউজারে ওপেন করুন:</strong>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Chrome বা Samsung Internet থেকে সবচেয়ে সহজে ইনস্টল হয়।</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                  ২
+                </span>
+                <div>
+                  <strong className="text-slate-800 flex items-center gap-1.5">
+                    উপরে ডানদিকের <MoreVertical className="w-3.5 h-3.5 text-slate-700" /> মেনুতে চাপ দিন
+                  </strong>
+                  <p className="text-[11px] text-slate-500 mt-0.5">ব্রাউজারের তিন-ডট মেনু খুলুন।</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                  ৩
+                </span>
+                <div>
+                  <strong className="text-slate-800 flex items-center gap-1.5">
+                    <PlusSquare className="w-3.5 h-3.5 text-emerald-600" /> Install app / Add to Home screen
+                  </strong>
+                  <p className="text-[11px] text-slate-500 mt-0.5">মেনু থেকে 'Install app' বা 'Add to Home screen' চাপ দিন, তারপর 'Install' কনফার্ম করুন।</p>
+                </div>
+              </div>
+            </div>
+            )}
+
+            {isIos && (
             <div className="space-y-3 text-xs text-slate-600">
               <div className="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
                 <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
@@ -196,6 +265,7 @@ export function PwaRegister() {
                 </div>
               </div>
             </div>
+            )}
 
             <button
               type="button"
