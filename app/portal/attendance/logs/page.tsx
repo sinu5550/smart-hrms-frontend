@@ -462,7 +462,7 @@ export default function EmployeeAttendanceLogsPage() {
             return (
               <div
                 key={row.date}
-                className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2"
+                className={`p-3 border rounded-lg shadow-2xs space-y-2 ${row.manualAdjusted ? "bg-rose-50 border-rose-200" : "bg-white border-slate-200"}`}
               >
                 {/* Header: Date + Status Badge */}
                 <div className="flex items-start justify-between gap-2">
