@@ -1054,8 +1054,7 @@ function IndividualReportContent() {
                       return (
                         <tr
                           key={row.date}
-                          className={`transition-colors ${row.extremeDelay ? "bg-rose-50 hover:bg-rose-100/70" : "hover:bg-slate-50/80"}`}
-                          title={row.extremeDelay ? "Extreme delay" : undefined}
+                          className="hover:bg-slate-50/80 transition-colors"
                         >
                           {/* Date */}
                           <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
