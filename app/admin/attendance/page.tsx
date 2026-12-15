@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { parseApiError } from "@/services/api";
-import { useAttendanceByDate, useAdminLateRequests, QUERY_KEYS } from "@/hooks";
+import { useAttendanceByDate, useAdminLateRequests, useShifts, QUERY_KEYS } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { deviceService } from "@/services/device.service";
@@ -97,6 +97,12 @@ export default function AdminAttendancePage() {
   );
   const { data: lateRequests = [], refetch: refetchLateRequests } = useAdminLateRequests(undefined, Boolean(user) && !isReadOnlyViewer);
   const [activeTab, setActiveTab] = useState<"LOGS" | "LATE_REQUESTS">("LOGS");
+  // Delay requests are an opt-in feature: the tab only shows when a shift has it switched on
+  // (or older requests are still waiting for a decision).
+  const { data: shiftList = [] } = useShifts();
+  const delayRequestEnabled =
+    shiftList.some((s) => s.requireLateReason) ||
+    lateRequests.some((r: any) => r.lateReasonStatus === "PENDING");
   const [actioningId, setActioningId] = useState<string | null>(null);
 
   // Sync recent punches on page load if date is today
@@ -337,7 +343,7 @@ export default function AdminAttendancePage() {
           <span>Attendance Logs</span>
         </button>
 
-        {!isReadOnlyViewer && (
+        {!isReadOnlyViewer && delayRequestEnabled && (
         <button
           onClick={() => setActiveTab("LATE_REQUESTS")}
           className={`px-3 py-1.5 text-xs font-semibold rounded-t-lg transition flex items-center gap-1.5 relative ${
@@ -360,7 +366,7 @@ export default function AdminAttendancePage() {
         )}
       </div>
 
-      {activeTab === "LATE_REQUESTS" && !isReadOnlyViewer ? (
+      {activeTab === "LATE_REQUESTS" && !isReadOnlyViewer && delayRequestEnabled ? (
         <div className="flex-1 md:min-h-0 bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm flex flex-col p-4 space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div>

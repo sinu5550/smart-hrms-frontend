@@ -390,19 +390,32 @@ export default function ShiftsPage() {
             </div>
 
             {/* Late Reason Requirement Section */}
-            <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-lg space-y-2.5">
-              <label className="flex items-center gap-2 text-xs font-semibold text-amber-950 cursor-pointer">
+            <div className={`p-3 border rounded-lg space-y-2.5 ${requireLateReason ? "bg-amber-50/70 border-amber-200/80" : "bg-slate-50 border-slate-200"}`}>
+              <label className="flex items-center justify-between gap-3 cursor-pointer">
+                <span>
+                  <span className="block text-xs font-semibold text-slate-800">Delay Request</span>
+                  <span className="block text-[11px] text-slate-500">Late employees must send a reason for HR/Admin approval</span>
+                </span>
                 <input
                   type="checkbox"
+                  role="switch"
                   checked={requireLateReason}
                   onChange={(e) => setRequireLateReason(e.target.checked)}
-                  className="rounded border-amber-300 text-amber-600 focus:ring-amber-500 w-4 h-4"
+                  className="peer sr-only"
                 />
-                <span>Require Reason for Extreme Delay</span>
+                <span
+                  aria-hidden
+                  className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 ${requireLateReason ? "bg-emerald-600" : "bg-slate-300"}`}
+                >
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${requireLateReason ? "left-[18px]" : "left-0.5"}`} />
+                </span>
               </label>
+
+              {requireLateReason && (
               <p className="text-[11px] text-amber-800/90 leading-relaxed">
-                When enabled, employees arriving beyond the grace period + additional threshold must submit an explanation before their attendance is officially sanctioned by HR/Admin.
+                Employees arriving beyond the grace period + additional threshold must submit an explanation before their attendance is officially sanctioned by HR/Admin.
               </p>
+              )}
 
               {requireLateReason && (
                 <div className="pt-1.5 border-t border-amber-200/60">
