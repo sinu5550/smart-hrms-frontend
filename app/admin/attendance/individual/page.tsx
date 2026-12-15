@@ -1062,6 +1062,9 @@ function IndividualReportContent() {
                             <span className="ml-1.5 text-[11px] text-slate-500">
                               ({row.dayName.slice(0, 3)})
                             </span>
+                            {row.shiftName && row.checkIn !== "—" && (
+                              <div className="text-[11px] font-normal text-slate-400 mt-0.5">{row.shiftName}</div>
+                            )}
                           </td>
 
                           {/* Check-In */}

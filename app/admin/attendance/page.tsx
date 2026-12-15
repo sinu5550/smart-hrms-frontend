@@ -601,6 +601,9 @@ export default function AdminAttendancePage() {
                       }`}>
                         {item.status === "PRESENT" ? "On-Time" : item.status === "LATE" ? "Late" : item.status === "HALF_DAY" ? "Half Day" : item.status}
                       </span>
+                      {item.extremeDelay && (
+                        <span className="text-[10px] font-medium text-rose-600">Extreme</span>
+                      )}
                     </div>
                   </div>
 

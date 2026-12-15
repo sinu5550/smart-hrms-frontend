@@ -384,6 +384,9 @@ export default function EmployeeAttendanceLogsPage() {
         <div className="p-2 rounded-lg bg-amber-50/70 border border-amber-200 text-center">
           <p className="text-[10px] font-bold uppercase text-amber-800">Late</p>
           <p className="text-base font-bold text-amber-700 mt-0.5">{stats.lateDays}</p>
+          {(stats.extremeDelayDays || 0) > 0 && (
+            <p className="text-[10px] font-medium text-rose-600">{stats.extremeDelayDays} extreme</p>
+          )}
         </div>
         <div className="p-2 rounded-lg bg-rose-50/70 border border-rose-200 text-center">
           <p className="text-[10px] font-bold uppercase text-rose-800">Absent</p>
@@ -462,11 +465,15 @@ export default function EmployeeAttendanceLogsPage() {
                 className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2"
               >
                 {/* Header: Date + Status Badge */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="font-bold text-xs text-slate-900">{row.dateFormatted}</span>
                     <span className="text-[11px] text-slate-500 ml-1.5 font-medium">({row.dayName})</span>
+                    {row.shiftName && row.checkIn !== "—" && (
+                      <span className="block text-[10px] text-slate-400 mt-0.5">{row.shiftName}</span>
+                    )}
                   </div>
+                  <div className="text-right">
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                       isPresent
@@ -484,6 +491,10 @@ export default function EmployeeAttendanceLogsPage() {
                   >
                     {isHoliday ? `Holiday: ${row.holidayName || ""}` : isPresent ? "On Time" : (isOffDay && row.checkIn !== "—") ? "Off-Day (Duty)" : row.status}
                   </span>
+                  {row.extremeDelay && (
+                    <div className="mt-1 text-[11px] font-medium text-rose-600">Extreme Delay</div>
+                  )}
+                  </div>
                 </div>
 
                 {/* Punch Details Grid (For Present / Late OR Any Day with recorded Punch) */}

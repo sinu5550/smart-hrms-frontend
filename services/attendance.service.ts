@@ -247,5 +247,6 @@ export interface IndividualAttendanceReportResponse {
     overtimeMinutes: number;
     holidayName: string | null;
     extremeDelay?: boolean;
+    shiftName?: string | null;
   }>;
 }

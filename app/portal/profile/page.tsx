@@ -22,6 +22,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { MyShiftHistory } from "@/components/employees/MyShiftHistory";
 
 export default function EmployeeProfilePage() {
   const { user, logout, refreshProfile } = useAuth();
@@ -151,6 +152,9 @@ export default function EmployeeProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* Current shift and shift history (read only) */}
+      <MyShiftHistory />
 
       {/* Edit Profile Information Box */}
       <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
