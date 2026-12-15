@@ -50,6 +50,7 @@ interface AttendanceRecord {
   lateReason?: string | null;
   lateReasonStatus?: "PENDING" | "APPROVED" | "REJECTED" | null;
   lateReasonReviewNote?: string | null;
+  manualAdjustedAt?: string | null;
   user: {
     id: string;
     employeeId: string;
@@ -570,7 +571,7 @@ export default function AdminAttendancePage() {
             {/* Mobile Card List (Hidden on sm/md/lg and print) */}
             <div className="sm:hidden print:hidden divide-y divide-slate-200">
               {filteredRecords.map((item) => (
-                <div key={item.id} className="p-3.5 space-y-2.5">
+                <div key={item.id} className={`p-3.5 space-y-2.5 ${item.manualAdjustedAt ? "bg-rose-50" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-bold text-xs text-slate-900 truncate">{item.user.fullName}</p>
@@ -659,7 +660,7 @@ export default function AdminAttendancePage() {
                   {filteredRecords.map((item) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-slate-50 transition border-b border-slate-200"
+                      className={`transition border-b border-slate-200 ${item.manualAdjustedAt ? "bg-rose-50 hover:bg-rose-100/70" : "hover:bg-slate-50"}`}
                     >
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">

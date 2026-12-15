@@ -248,5 +248,6 @@ export interface IndividualAttendanceReportResponse {
     holidayName: string | null;
     extremeDelay?: boolean;
     shiftName?: string | null;
+    manualAdjusted?: boolean;
   }>;
 }
