@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useEmployee } from "@/hooks/useEmployees";
+import { ShiftHistoryCard } from "@/components/employees/ShiftHistoryCard";
 import {
   ArrowLeft,
   Mail,
@@ -350,6 +351,9 @@ export default function EmployeeProfileViewPage() {
           </div>
         </section>
       </div>
+
+      {/* Shift history (reports use the shift of each date) */}
+      <ShiftHistoryCard employeeId={String(employee.id)} />
     </div>
   );
 }
