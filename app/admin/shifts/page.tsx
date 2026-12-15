@@ -393,7 +393,7 @@ export default function ShiftsPage() {
             <div className={`p-3 border rounded-lg space-y-2.5 ${requireLateReason ? "bg-amber-50/70 border-amber-200/80" : "bg-slate-50 border-slate-200"}`}>
               <label className="flex items-center justify-between gap-3 cursor-pointer">
                 <span>
-                  <span className="block text-xs font-semibold text-slate-800">Delay Request</span>
+                  <span className="block text-xs font-semibold text-slate-800">Require Reason for Extreme Delay</span>
                   <span className="block text-[11px] text-slate-500">Late employees must send a reason for HR/Admin approval</span>
                 </span>
                 <input
