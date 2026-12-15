@@ -28,6 +28,7 @@ import {
   MapPin,
   HandCoins,
   CalendarDays,
+  CalendarRange,
   FileSignature,
   Download,
   UserCheck,
@@ -190,6 +191,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Attendance Reports", href: "/admin/attendance/reports", icon: FileText, perm: "attendance.view" },
         { label: "Individual Report", href: "/admin/attendance/individual", icon: UserCheck, perm: "attendance.view" },
         { label: "Shift Schedules", href: "/admin/shifts", icon: Clock, perm: "shift.settings" },
+        { label: "Holiday Calendar", href: "/admin/holidays", icon: CalendarRange, perm: "attendance.view" },
       ],
     },
     {

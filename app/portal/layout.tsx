@@ -7,6 +7,7 @@ import {
   Clock,
   User,
   CalendarDays,
+  CalendarRange,
   FileSpreadsheet,
   HandCoins,
   Coins,
@@ -38,6 +39,7 @@ const NAV_SECTIONS: { title: string; items: PortalNavItem[] }[] = [
       { label: "Attendance", short: "Punch", href: "/portal/attendance", icon: Clock, description: "Check in, breaks & check out" },
       { label: "Attendance Logs", short: "Logs", href: "/portal/attendance/logs", icon: CalendarCheck, description: "Date-wise punch history & PDF" },
       { label: "Daily Work Report", short: "DWR", href: "/portal/dwr", icon: FileSpreadsheet, description: "Submit today's work progress" },
+      { label: "Holiday Calendar", short: "Holidays", href: "/portal/holidays", icon: CalendarRange, description: "Office holidays & off days" },
     ],
   },
   {

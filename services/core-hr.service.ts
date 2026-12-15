@@ -21,6 +21,7 @@ export interface Holiday {
   totalDays: number;
   holidayType: string;
   description?: string | null;
+  isRecurring?: boolean;
 }
 
 export interface JobGrade {
@@ -90,6 +91,10 @@ export const coreHrService = {
   },
   async createHoliday(payload: Partial<Holiday>): Promise<Holiday> {
     const { data } = await apiClient.post<Holiday>("/core-hr/holidays", payload);
+    return data;
+  },
+  async updateHoliday(id: string, payload: Partial<Holiday>): Promise<Holiday> {
+    const { data } = await apiClient.patch<Holiday>(`/core-hr/holidays/${id}`, payload);
     return data;
   },
   async deleteHoliday(id: string): Promise<{ success: boolean }> {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import HolidayCalendar from "@/components/holidays/HolidayCalendar";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
   useBranches,
@@ -421,66 +422,7 @@ export default function CoreHrSettingsHubPage() {
       )}
 
       {/* ================= TAB 2: HOLIDAYS ================= */}
-      {activeTab === "HOLIDAYS" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-800">Official Holiday Calendar 2026 ({holidays.length} events)</h2>
-            <button
-              onClick={() => setHolidayModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Declare Holiday</span>
-            </button>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="p-3">Holiday Title</th>
-                  <th className="p-3">Type</th>
-                  <th className="p-3">Date Range</th>
-                  <th className="p-3">Duration</th>
-                  <th className="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {holidays.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="text-center py-8 text-xs text-slate-400">
-                      No holidays declared.
-                    </td>
-                  </tr>
-                ) : (
-                  holidays.map((h) => (
-                    <tr key={h.id} className="hover:bg-slate-50/50">
-                      <td className="p-3 font-bold text-slate-800">{h.title}</td>
-                      <td className="p-3">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-slate-100 text-slate-700">
-                          {h.holidayType}
-                        </span>
-                      </td>
-                      <td className="p-3 text-slate-600 font-mono text-[11px]">
-                        {formatDate(h.fromDate)} &rarr; {formatDate(h.toDate)}
-                      </td>
-                      <td className="p-3 font-semibold text-emerald-700">{h.totalDays} Day(s)</td>
-                      <td className="p-3 text-right">
-                        <button
-                          onClick={() => deleteHolidayMutation.mutate(h.id)}
-                          className="p-1 text-slate-400 hover:text-rose-600 rounded transition"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {activeTab === "HOLIDAYS" && <HolidayCalendar canEdit />}
 
       {/* ================= TAB 3: JOB GRADES ================= */}
       {activeTab === "GRADES" && (

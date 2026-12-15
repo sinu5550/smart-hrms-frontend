@@ -50,6 +50,14 @@ export function useCreateHoliday() {
   });
 }
 
+export function useUpdateHoliday() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<Holiday> }) => coreHrService.updateHoliday(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.coreHr.holidays }),
+  });
+}
+
 export function useDeleteHoliday() {
   const queryClient = useQueryClient();
   return useMutation({
