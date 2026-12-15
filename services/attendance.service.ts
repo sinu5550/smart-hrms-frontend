@@ -214,6 +214,7 @@ export interface IndividualAttendanceReportResponse {
     presentDays: number;
     absentDays: number;
     lateDays: number;
+    extremeDelayDays?: number;
     leaveDays: number;
     offDays: number;
     holidays: number;
@@ -245,5 +246,6 @@ export interface IndividualAttendanceReportResponse {
     workHoursFormatted: string;
     overtimeMinutes: number;
     holidayName: string | null;
+    extremeDelay?: boolean;
   }>;
 }

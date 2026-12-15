@@ -564,7 +564,7 @@ export default function AdminAttendancePage() {
             {/* Mobile Card List (Hidden on sm/md/lg and print) */}
             <div className="sm:hidden print:hidden divide-y divide-slate-200">
               {filteredRecords.map((item) => (
-                <div key={item.id} className="p-3.5 space-y-2.5">
+                <div key={item.id} className={`p-3.5 space-y-2.5 ${item.extremeDelay ? "bg-rose-50" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-bold text-xs text-slate-900 truncate">{item.user.fullName}</p>
@@ -648,7 +648,11 @@ export default function AdminAttendancePage() {
                 </thead>
                 <tbody className="divide-y divide-slate-200 bg-white">
                   {filteredRecords.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50 transition border-b border-slate-200">
+                    <tr
+                      key={item.id}
+                      className={`transition border-b border-slate-200 ${item.extremeDelay ? "bg-rose-50 hover:bg-rose-100/70" : "hover:bg-slate-50"}`}
+                      title={item.extremeDelay ? "Extreme delay" : undefined}
+                    >
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">
                           <Link
@@ -721,6 +725,11 @@ export default function AdminAttendancePage() {
                         {item.status === "LATE" && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             Late
+                          </span>
+                        )}
+                        {item.extremeDelay && (
+                          <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            Extreme Delay
                           </span>
                         )}
                         {item.status === "HALF_DAY" && (

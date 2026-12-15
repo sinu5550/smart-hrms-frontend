@@ -9,6 +9,7 @@ export interface Shift {
   overtimeThresholdMins?: number;
   requireLateReason?: boolean;
   lateReasonThresholdMins?: number;
+  extremeDelayMinutes?: number;
   isDefault: boolean;
   updatedAt: string;
   _count?: {
@@ -24,6 +25,7 @@ export interface CreateShiftPayload {
   overtimeThresholdMins?: number;
   requireLateReason?: boolean;
   lateReasonThresholdMins?: number;
+  extremeDelayMinutes?: number;
   isDefault?: boolean;
 }
 
@@ -35,6 +37,7 @@ export interface UpdateShiftPayload {
   overtimeThresholdMins?: number;
   requireLateReason?: boolean;
   lateReasonThresholdMins?: number;
+  extremeDelayMinutes?: number;
   isDefault?: boolean;
 }
 

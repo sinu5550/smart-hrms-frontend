@@ -11,6 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+const formatDelay = (mins: number) => {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h && m) return `${h}h ${m}m`;
+  return h ? `${h} hour${h > 1 ? "s" : ""}` : `${m} mins`;
+};
+
 export default function ShiftsPage() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -34,6 +41,7 @@ export default function ShiftsPage() {
   const [gracePeriodMinutes, setGracePeriodMinutes] = useState(30);
   const [requireLateReason, setRequireLateReason] = useState(false);
   const [lateReasonThresholdMins, setLateReasonThresholdMins] = useState(30);
+  const [extremeDelayMinutes, setExtremeDelayMinutes] = useState(60);
   const [isDefault, setIsDefault] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -70,6 +78,7 @@ export default function ShiftsPage() {
     setGracePeriodMinutes(30);
     setRequireLateReason(false);
     setLateReasonThresholdMins(30);
+    setExtremeDelayMinutes(60);
     setIsDefault(shifts.length === 0);
     setFormError(null);
     setIsModalOpen(true);
@@ -83,6 +92,7 @@ export default function ShiftsPage() {
     setGracePeriodMinutes(shift.gracePeriodMinutes);
     setRequireLateReason(Boolean(shift.requireLateReason));
     setLateReasonThresholdMins(shift.lateReasonThresholdMins ?? 30);
+    setExtremeDelayMinutes(shift.extremeDelayMinutes ?? 60);
     setIsDefault(shift.isDefault);
     setFormError(null);
     setIsModalOpen(true);
@@ -100,6 +110,7 @@ export default function ShiftsPage() {
       gracePeriodMinutes: Number(gracePeriodMinutes),
       requireLateReason: Boolean(requireLateReason),
       lateReasonThresholdMins: Number(lateReasonThresholdMins),
+      extremeDelayMinutes: Math.max(1, Number(extremeDelayMinutes) || 60),
       isDefault,
     };
 
@@ -272,6 +283,9 @@ export default function ShiftsPage() {
                   <p>
                     Late Grace Period: <span className="font-semibold text-slate-800">{shift.gracePeriodMinutes} mins</span>
                   </p>
+                  <p>
+                    Extreme Delay: <span className="font-semibold text-rose-700">{formatDelay(shift.extremeDelayMinutes ?? 60)}</span> after start
+                  </p>
                   {shift.requireLateReason && (
                     <p className="text-amber-700 font-medium flex items-center gap-1">
                       <span>Reason required after:</span>
@@ -357,6 +371,22 @@ export default function ShiftsPage() {
                 required
               />
               <p className="text-[10px] text-slate-500 mt-1">Arrivals within this grace period are not marked as late.</p>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-800">Extreme Delay (Minutes from shift start)</label>
+              <Input
+                type="number"
+                min={1}
+                max={720}
+                value={extremeDelayMinutes}
+                onChange={(e) => setExtremeDelayMinutes(Number(e.target.value))}
+                className="mt-1 h-10 rounded-lg"
+                required
+              />
+              <p className="text-[10px] text-slate-500 mt-1">
+                Check-in {formatDelay(Number(extremeDelayMinutes) || 60)} or more after the shift start (grace not added) is marked as extreme delay and highlighted red in reports.
+              </p>
             </div>
 
             {/* Late Reason Requirement Section */}

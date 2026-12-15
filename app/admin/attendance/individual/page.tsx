@@ -1052,7 +1052,11 @@ function IndividualReportContent() {
                       const isLeave = row.status === "Leave";
 
                       return (
-                        <tr key={row.date} className="hover:bg-slate-50/80 transition-colors">
+                        <tr
+                          key={row.date}
+                          className={`transition-colors ${row.extremeDelay ? "bg-rose-50 hover:bg-rose-100/70" : "hover:bg-slate-50/80"}`}
+                          title={row.extremeDelay ? "Extreme delay" : undefined}
+                        >
                           {/* Date */}
                           <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
                             <span className="font-bold">{row.dateFormatted}</span>
@@ -1111,6 +1115,11 @@ function IndividualReportContent() {
                             {isLate && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                 Late
+                              </span>
+                            )}
+                            {row.extremeDelay && (
+                              <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                                Extreme Delay
                               </span>
                             )}
                             {isAbsent && (
