@@ -1118,9 +1118,9 @@ function IndividualReportContent() {
                               </span>
                             )}
                             {row.extremeDelay && (
-                              <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                              <div className="mt-1 text-[11px] font-medium text-rose-600">
                                 Extreme Delay
-                              </span>
+                              </div>
                             )}
                             {isAbsent && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
