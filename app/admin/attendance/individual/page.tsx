@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useEmployees, useIndividualAttendanceReport, useOrganization } from "@/hooks";
+import { useEmployees, useIndividualAttendanceReport, useOrganization, useEmploymentStatuses } from "@/hooks";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AttendanceService } from "@/services/attendance.service";
 import { parseApiError } from "@/services/api";
@@ -159,12 +159,22 @@ function IndividualReportContent() {
     }
   }, [dropdownOpen]);
 
+  // Only employment statuses ticked "Count In Attendance" in Core HR appear in the dropdown
+  const { data: configuredStatuses = [] } = useEmploymentStatuses();
+  const attendanceEligibleCodes = useMemo(() => {
+    if (configuredStatuses.length > 0) {
+      const eligible = configuredStatuses.filter((s) => s.countInAttendance).map((s) => s.code);
+      if (eligible.length > 0) return eligible;
+    }
+    return ["ACTIVE", "ON_PROBATION"];
+  }, [configuredStatuses]);
+
   // Filtered employees for dropdown (Sorted Ascending by Employee ID: 1, 2, 3...)
   const filteredEmployees = useMemo(() => {
-    let list = employees;
+    let list = employees.filter((emp) => attendanceEligibleCodes.includes(emp.status || "ACTIVE"));
     if (dropdownSearch.trim()) {
       const term = dropdownSearch.toLowerCase().trim();
-      list = employees.filter((emp) => {
+      list = list.filter((emp) => {
         const name = (emp.fullName || "").toLowerCase();
         const code = (emp.employeeId || "").toLowerCase();
         const dept = (emp.department?.name || "").toLowerCase();
@@ -175,7 +185,7 @@ function IndividualReportContent() {
     return [...list].sort((a, b) => {
       return (a.employeeId || "").localeCompare(b.employeeId || "", undefined, { numeric: true, sensitivity: "base" });
     });
-  }, [employees, dropdownSearch]);
+  }, [employees, dropdownSearch, attendanceEligibleCodes]);
 
   // Selected employee object
   const currentEmployee = useMemo(() => {
