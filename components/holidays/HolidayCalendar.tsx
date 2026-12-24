@@ -75,7 +75,7 @@ export default function HolidayCalendar({ canEdit = false }: { canEdit?: boolean
 
   const weekendDays: string[] = useMemo(() => {
     const w = (org as { weekendDays?: string[] } | undefined)?.weekendDays;
-    return Array.isArray(w) && w.length ? w : ["Friday"];
+    return Array.isArray(w) ? w : ["Friday"];
   }, [org]);
 
   const yearMap = useMemo(() => holidaysForYear(holidays, year), [holidays, year]);
@@ -259,7 +259,7 @@ export default function HolidayCalendar({ canEdit = false }: { canEdit?: boolean
 
           <div className="flex flex-wrap gap-3 mt-3 text-[11px] text-slate-500">
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-sky-50 border border-sky-300" /> Holiday</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-amber-50 border border-amber-100" /> Weekly off ({weekendDays.join(", ")})</span>
+            {weekendDays.length > 0 && <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-amber-50 border border-amber-100" /> Weekly off ({weekendDays.join(", ")})</span>}
             {canEdit && <span>Click a date to add or edit a holiday.</span>}
           </div>
         </div>

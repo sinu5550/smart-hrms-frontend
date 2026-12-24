@@ -892,8 +892,10 @@ export default function DepartmentsPage() {
                     <p className="font-semibold text-slate-700">General Fixed Weekend Duty</p>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       This department uses company-wide standard weekends (
-                      {organization?.weekendDays && organization.weekendDays.length > 0
-                        ? organization.weekendDays.join(", ")
+                      {Array.isArray(organization?.weekendDays)
+                        ? organization.weekendDays.length > 0
+                          ? organization.weekendDays.join(", ")
+                          : "no weekly off-day"
                         : "Friday"}
                       ). To enable individual roster off-days for this department, activate Roster Duty for it in Organization Settings.
                     </p>

@@ -24,6 +24,7 @@ export function useUpdateOrganization() {
       hasRosterDuty?: boolean;
       rosterDepartmentIds?: string[];
       dayCutoffHour?: number;
+      remoteLocationRequired?: boolean;
     }) => OrganizationService.updateCurrent(payload),
     onSuccess: (updatedOrg) => {
       // Invalidate cache for real-time consistency across layout and pages

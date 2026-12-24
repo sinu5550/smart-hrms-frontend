@@ -90,6 +90,25 @@ export default function MobileAttendancePortal() {
   const activeRecord = statusData?.attendance;
   // Work-From-Home employees punch without office QR / Wi-Fi (set by HR in employee profile)
   const isRemoteWorker = Boolean(statusData?.isRemoteWorker);
+  // Company setting: remote employees must share their location to check in
+  const remoteLocationRequired = Boolean(isRemoteWorker && statusData?.remoteLocationRequired);
+  const [sharedLocation, setSharedLocation] = useState<{ latitude: number; longitude: number; accuracy: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
+
+  const shareLocation = async () => {
+    setIsLocating(true);
+    setLocationError("");
+    try {
+      const pos = await getCurrentGpsPosition();
+      setSharedLocation({ latitude: pos.latitude, longitude: pos.longitude, accuracy: pos.accuracy });
+    } catch (e) {
+      setSharedLocation(null);
+      setLocationError(e instanceof Error ? e.message : "Unable to get your location.");
+    } finally {
+      setIsLocating(false);
+    }
+  };
   const currentState = activeRecord?.currentState;
 
   const currentOpenBreak = useMemo(() => {
@@ -146,17 +165,26 @@ export default function MobileAttendancePortal() {
   };
 
   const executeCheckIn = async () => {
+    if (remoteLocationRequired && !sharedLocation) {
+      setActiveModal("NONE");
+      setLocationError("Please share your location before checking in.");
+      return;
+    }
     setIsSubmitting(true);
-    let gpsCoords = undefined;
-    try {
-      const posPromise = getCurrentGpsPosition();
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("GPS_TIMEOUT")), 1500)
-      );
-      const pos = await Promise.race([posPromise, timeoutPromise]);
-      gpsCoords = { latitude: pos.latitude, longitude: pos.longitude };
-    } catch (e) {
-      console.warn("GPS quick capture skipped or timed out:", e);
+    let gpsCoords: { latitude: number; longitude: number } | undefined = undefined;
+    if (isRemoteWorker && sharedLocation) {
+      gpsCoords = { latitude: sharedLocation.latitude, longitude: sharedLocation.longitude };
+    } else {
+      try {
+        const posPromise = getCurrentGpsPosition();
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("GPS_TIMEOUT")), 1500)
+        );
+        const pos = await Promise.race([posPromise, timeoutPromise]);
+        gpsCoords = { latitude: pos.latitude, longitude: pos.longitude };
+      } catch (e) {
+        console.warn("GPS quick capture skipped or timed out:", e);
+      }
     }
 
     handleApiAction(() =>
@@ -625,12 +653,48 @@ export default function MobileAttendancePortal() {
                   You are approved for remote work. No office QR or Wi-Fi needed.
                 </p>
               </div>
+              {remoteLocationRequired && (
+                <div className="rounded-md border border-slate-200 bg-white p-3 text-left space-y-2">
+                  <div className="flex items-start gap-2">
+                    <MapPin className={`w-4 h-4 mt-0.5 shrink-0 ${sharedLocation ? "text-emerald-600" : "text-amber-600"}`} />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-800">
+                        {sharedLocation ? "Location shared" : "Location sharing required"}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {sharedLocation
+                          ? `${sharedLocation.latitude.toFixed(5)}, ${sharedLocation.longitude.toFixed(5)} (±${Math.round(sharedLocation.accuracy)} m)`
+                          : "Your company requires remote employees to share their location to check in."}
+                      </p>
+                    </div>
+                  </div>
+                  {locationError && <p className="text-[11px] text-rose-600">{locationError}</p>}
+                  <button
+                    type="button"
+                    onClick={shareLocation}
+                    disabled={isLocating}
+                    className={`w-full py-2 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+                      sharedLocation
+                        ? "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        : "bg-navy-700 hover:bg-navy-800 text-white"
+                    } disabled:opacity-60`}
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    {isLocating ? "Getting location..." : sharedLocation ? "Update Location" : "Share Location"}
+                  </button>
+                </div>
+              )}
               <button
                 onClick={() => {
+                  if (remoteLocationRequired && !sharedLocation) {
+                    setLocationError("Please share your location before checking in.");
+                    return;
+                  }
                   setStagedQrSecret("");
                   setActiveModal("CONFIRM_CHECKIN");
                 }}
-                className="w-full py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+                disabled={remoteLocationRequired && !sharedLocation}
+                className="w-full py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Check In Now
               </button>

@@ -34,6 +34,7 @@ export default function OrganizationSettingsPage() {
   const [hasRosterDuty, setHasRosterDuty] = useState(false);
   const [rosterDepartmentIds, setRosterDepartmentIds] = useState<string[]>([]);
   const [dayCutoffHour, setDayCutoffHour] = useState<number>(6);
+  const [remoteLocationRequired, setRemoteLocationRequired] = useState(false);
 
   const [isUploading, setIsUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -55,19 +56,17 @@ export default function OrganizationSettingsPage() {
       setLogoUrl(org.logoUrl || "");
       setEmployeePrefix(org.employeePrefix || "");
       setAddress(org.address || "");
-      setWeekendDays(Array.isArray(org.weekendDays) && org.weekendDays.length > 0 ? org.weekendDays : ["Friday"]);
+      // A saved empty list means the company has no weekly off-day
+      setWeekendDays(Array.isArray(org.weekendDays) ? org.weekendDays : ["Friday"]);
       setHasRosterDuty(Boolean(org.hasRosterDuty));
       setRosterDepartmentIds(Array.isArray(org.rosterDepartmentIds) ? org.rosterDepartmentIds : []);
       setDayCutoffHour(org.dayCutoffHour !== undefined && org.dayCutoffHour !== null ? Number(org.dayCutoffHour) : 6);
+      setRemoteLocationRequired(Boolean(org.remoteLocationRequired));
     }
   }, [org]);
 
   const toggleWeekendDay = (day: string) => {
     if (weekendDays.includes(day)) {
-      if (weekendDays.length === 1) {
-        alert("At least 1 day should remain selected or manage via Roster.");
-        return;
-      }
       setWeekendDays(weekendDays.filter((d) => d !== day));
     } else {
       setWeekendDays([...weekendDays, day]);
@@ -99,6 +98,7 @@ export default function OrganizationSettingsPage() {
         hasRosterDuty,
         rosterDepartmentIds: hasRosterDuty ? rosterDepartmentIds : [],
         dayCutoffHour: Number(dayCutoffHour),
+        remoteLocationRequired,
       });
 
       setSuccessMessage("Workspace & Attendance settings updated successfully!");
@@ -262,7 +262,7 @@ export default function OrganizationSettingsPage() {
                 <Calendar className="w-3.5 h-3.5 text-emerald-700" /> Weekly Office Weekend / Off Days
               </label>
               <p className="text-[11px] text-slate-500 mb-2.5">
-                Select the days of the week that are official off-days for standard employees.
+                Select the days of the week that are official off-days for standard employees. Leave all unselected if the company has no weekly off-day.
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 {ALL_DAYS.map((d) => {
@@ -283,6 +283,11 @@ export default function OrganizationSettingsPage() {
                   );
                 })}
               </div>
+              {weekendDays.length === 0 && (
+                <p className="mt-2 text-[11px] font-medium text-amber-700">
+                  No weekly off-day: every day is a working day for standard employees (holidays, leave and roster off-days still apply).
+                </p>
+              )}
             </div>
 
             {/* Roster Duty Configuration */}
@@ -340,6 +345,29 @@ export default function OrganizationSettingsPage() {
                   </p>
                 </div>
               )}
+            </div>
+
+            {/* Remote (Work From Home) location requirement */}
+            <div className="pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-700" /> Mandatory Location for Remote Check-in
+                  </label>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    When on, remote (Work From Home) employees must share their live location to check in. Their location can be viewed from the Attendance Monitor. When off, they check in without location.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={remoteLocationRequired}
+                    onChange={(e) => setRemoteLocationRequired(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+              </div>
             </div>
 
             {/* Attendance Day Cutoff / Rollover Configuration */}

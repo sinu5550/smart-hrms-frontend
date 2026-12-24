@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
     }
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const todayDayName = dayNames[new Date().getDay()];
-    const orgWeekendDays = Array.isArray((organization as any)?.weekendDays) && (organization as any).weekendDays.length > 0
+    const orgWeekendDays = Array.isArray((organization as any)?.weekendDays)
       ? (organization as any).weekendDays
       : ["Friday"];
     const rosterDeptIds = Array.isArray((organization as any)?.rosterDepartmentIds)

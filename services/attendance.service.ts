@@ -47,6 +47,8 @@ export interface TodayStatusResponse {
   attendance: TodayAttendanceRecord | null;
   isExempt?: boolean;
   isRemoteWorker?: boolean;
+  /** Company requires remote employees to share location at check-in */
+  remoteLocationRequired?: boolean;
   rosterDetails?: RosterEmployeeDetails | null;
   activeOutwork?: {
     id: string;

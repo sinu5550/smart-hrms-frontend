@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { parseApiError } from "@/services/api";
-import { useAttendanceByDate, useAdminLateRequests, useShifts, QUERY_KEYS } from "@/hooks";
+import { useAttendanceByDate, useAdminLateRequests, useShifts, useOrganization, QUERY_KEYS } from "@/hooks";
+import LocationMapModal, { hasCoords, type PunchLocation } from "@/components/attendance/LocationMapModal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { deviceService } from "@/services/device.service";
@@ -25,6 +26,7 @@ import {
   Check,
   X,
   MessageSquare,
+  MapPin,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -51,11 +53,16 @@ interface AttendanceRecord {
   lateReasonStatus?: "PENDING" | "APPROVED" | "REJECTED" | null;
   lateReasonReviewNote?: string | null;
   manualAdjustedAt?: string | null;
+  punchInLatitude?: number | null;
+  punchInLongitude?: number | null;
+  punchOutLatitude?: number | null;
+  punchOutLongitude?: number | null;
   user: {
     id: string;
     employeeId: string;
     fullName: string;
     email: string;
+    workMode?: string | null;
     department?: { id?: string; name: string } | null;
     designation?: { id?: string; name?: string; title?: string } | null;
   };
@@ -71,6 +78,42 @@ interface AttendanceRecord {
 export default function AdminAttendancePage() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { data: orgInfo } = useOrganization();
+  const remoteLocationRequired = Boolean(orgInfo?.remoteLocationRequired);
+  const [mapRecord, setMapRecord] = useState<AttendanceRecord | null>(null);
+  const isRemoteRecord = (r: AttendanceRecord) => r.user.workMode === "REMOTE" || r.punchInDeviceType === "WFH_REMOTE";
+  const recordLocations = (r: AttendanceRecord): PunchLocation[] => {
+    const out: PunchLocation[] = [];
+    if (hasCoords(r.punchInLatitude, r.punchInLongitude)) {
+      out.push({ label: "Check-in", time: r.checkInTime, latitude: r.punchInLatitude as number, longitude: r.punchInLongitude as number });
+    }
+    if (hasCoords(r.punchOutLatitude, r.punchOutLongitude)) {
+      out.push({ label: "Check-out", time: r.checkOutTime, latitude: r.punchOutLatitude as number, longitude: r.punchOutLongitude as number });
+    }
+    return out;
+  };
+  // Remote rows show a location button when a location exists, or "No location" when the company requires it
+  const renderLocationCell = (r: AttendanceRecord, compact = false) => {
+    if (!isRemoteRecord(r)) return null;
+    const locs = recordLocations(r);
+    if (locs.length === 0) {
+      return remoteLocationRequired ? (
+        <span className={`${compact ? "" : "mt-1 "}inline-flex items-center gap-1 text-[10px] text-slate-400`}>
+          <MapPin className="w-3 h-3" /> No location
+        </span>
+      ) : null;
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => setMapRecord(r)}
+        className={`${compact ? "" : "mt-1 "}inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 print:hidden`}
+        title="View location on map"
+      >
+        <MapPin className="w-3 h-3" /> Location
+      </button>
+    );
+  };
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [isPulling, setIsPulling] = useState(false);
@@ -578,6 +621,7 @@ export default function AdminAttendancePage() {
                       <p className="text-[10px] text-slate-400 font-mono">
                         {item.user.employeeId} · {item.user.department?.name || "General"}
                       </p>
+                      {isRemoteRecord(item) && <div className="mt-1">{renderLocationCell(item, true)}</div>}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {item.currentState === "CHECKED_IN" && (
@@ -699,6 +743,7 @@ export default function AdminAttendancePage() {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
+                        {isRemoteRecord(item) && <div className="font-sans">{renderLocationCell(item)}</div>}
                       </td>
                       <td className="py-3.5 px-4 text-slate-800 font-mono">
                         {item.checkOutTime
@@ -773,6 +818,14 @@ export default function AdminAttendancePage() {
         )}
       </div>
       </>
+      )}
+      {mapRecord && (
+        <LocationMapModal
+          employeeName={mapRecord.user.fullName}
+          employeeCode={mapRecord.user.employeeId}
+          locations={recordLocations(mapRecord)}
+          onClose={() => setMapRecord(null)}
+        />
       )}
     </div>
   );
