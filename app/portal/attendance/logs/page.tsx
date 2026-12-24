@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -328,7 +329,7 @@ export default function EmployeeAttendanceLogsPage() {
       doc.save(fileName);
     } catch (err) {
       console.error("PDF generation failed:", err);
-      alert("Failed to generate PDF. Please try again.");
+      toast.error("Failed to generate PDF. Please try again.");
     } finally {
       setIsExportingPDF(false);
     }

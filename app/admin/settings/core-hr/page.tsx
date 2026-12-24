@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import HolidayCalendar from "@/components/holidays/HolidayCalendar";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -103,7 +104,12 @@ export default function CoreHrSettingsHubPage() {
     customFooterText: "Property of Ekhone IT Workspace. If found, please return to office administration.",
   });
 
-  const [notification, setNotification] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setNotification = (n: { type: "success" | "error"; text: string } | null) => {
+    if (!n) return;
+    if (n.type === "success") toast.success(n.text);
+    else toast.error(n.text);
+  };
 
   // Branch Handlers
   const handleCreateBranch = async (e: React.FormEvent) => {
@@ -115,7 +121,7 @@ export default function CoreHrSettingsHubPage() {
       setBranchModal(false);
       setNotification({ type: "success", text: "Branch created successfully!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -129,7 +135,7 @@ export default function CoreHrSettingsHubPage() {
       setHolidayModal(false);
       setNotification({ type: "success", text: "Holiday added to official calendar!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -141,7 +147,7 @@ export default function CoreHrSettingsHubPage() {
       setGradeModal(false);
       setNotification({ type: "success", text: "Job grade tier created!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -153,7 +159,7 @@ export default function CoreHrSettingsHubPage() {
       setGazetteModal(false);
       setNotification({ type: "success", text: "Gazette wage rule established!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -163,7 +169,7 @@ export default function CoreHrSettingsHubPage() {
       await saveIdTemplateMutation.mutateAsync(idStudioConfig);
       setNotification({ type: "success", text: "ID Card Studio template saved successfully!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -213,19 +219,6 @@ export default function CoreHrSettingsHubPage() {
           );
         })}
       </div>
-
-      {notification && (
-        <div
-          className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-            notification.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-rose-50 text-rose-800 border-rose-200"
-          }`}
-        >
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{notification.text}</span>
-        </div>
-      )}
 
       {/* ================= TAB 0: EMPLOYMENT STATUSES ================= */}
       {activeTab === "STATUSES" && (
@@ -322,7 +315,7 @@ export default function CoreHrSettingsHubPage() {
                                   text: `Updated attendance inclusion for ${st.name}!`,
                                 });
                               } catch (err: any) {
-                                alert(parseApiError(err));
+                                toast.error(parseApiError(err));
                               }
                             }}
                             className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4 cursor-pointer"
@@ -341,7 +334,7 @@ export default function CoreHrSettingsHubPage() {
                                 await deleteStatusMutation.mutateAsync(st.id);
                                 setNotification({ type: "success", text: `Deleted status ${st.name}` });
                               } catch (err: any) {
-                                alert(parseApiError(err));
+                                toast.error(parseApiError(err));
                               }
                             }}
                             className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition hover:bg-rose-50"
@@ -841,7 +834,7 @@ export default function CoreHrSettingsHubPage() {
                   setStatusModal(false);
                   setNotification({ type: "success", text: `Status "${statusForm.name}" created successfully!` });
                 } catch (err: any) {
-                  alert(parseApiError(err));
+                  toast.error(parseApiError(err));
                 }
               }}
               className="space-y-3"

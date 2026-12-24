@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import { normalizeGender } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -141,7 +142,7 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 3 * 1024 * 1024) {
-        alert("File size exceeds 3MB limit.");
+        toast.error("File size exceeds 3MB limit.");
         return;
       }
       setAvatarFile(file);
@@ -190,6 +191,7 @@ export const EmployeeEditModal: React.FC<Props> = ({ employee, isOpen, onClose, 
         payload,
       });
 
+      toast.success("Employee details saved.");
       onSuccess();
     } catch (err) {
       const errorMessage = parseApiError(err);

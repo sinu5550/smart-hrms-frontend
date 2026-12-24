@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CloudinaryService } from "@/services/cloudinary.service";
@@ -38,8 +39,13 @@ export default function OrganizationSettingsPage() {
   const [roundTheClock, setRoundTheClock] = useState(false);
 
   const [isUploading, setIsUploading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  // Save feedback is shown as a toast
+  const setSuccessMessage = (m: string) => {
+    if (m) toast.success(m);
+  };
+  const setErrorMessage = (m: string) => {
+    if (m) toast.error(m);
+  };
 
   const ALL_DAYS = [
     { label: "Fri", full: "Friday" },
@@ -116,14 +122,14 @@ export default function OrganizationSettingsPage() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Please upload an image smaller than 5MB.");
+      toast.error("Please upload an image smaller than 5MB.");
       return;
     }
 
     try {
       setIsUploading(true);
       setErrorMessage("");
-      setSuccessMessage("Uploading logo to Cloudinary...");
+      toast.info("Uploading logo...");
       const uploadedUrl = await CloudinaryService.uploadImage(file, "hrms/organization-logos");
       setLogoUrl(uploadedUrl);
       setSuccessMessage("Logo uploaded to Cloudinary! Click Save to apply changes.");
@@ -154,20 +160,6 @@ export default function OrganizationSettingsPage() {
           Customize your tenant organization details, workspace brand logo, and company profile.
         </p>
       </div>
-
-      {successMessage && (
-        <div className="p-3.5 bg-emerald-50/90 border border-emerald-300 rounded-lg flex items-center gap-2.5 text-xs text-emerald-950 font-semibold shadow-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
-          <span>{successMessage}</span>
-        </div>
-      )}
-
-      {errorMessage && (
-        <div className="p-3.5 bg-rose-50 border border-rose-300 rounded-lg flex items-center gap-2.5 text-xs text-rose-950 font-semibold shadow-sm">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-700" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left Column: Organization Logo Card */}

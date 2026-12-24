@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { Employee } from "@/services/employee.service";
 import { parseApiError } from "@/services/api";
@@ -32,7 +33,7 @@ export const DeleteEmployeeConfirmModal: React.FC<Props> = ({ employee, onClose,
       });
       onSuccess();
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 

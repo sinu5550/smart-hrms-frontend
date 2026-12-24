@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useShifts, useCreateShift, useUpdateShiftMutation, useDeleteShift } from "@/hooks";
@@ -44,7 +45,10 @@ export default function ShiftsPage() {
   const [extremeDelayMinutes, setExtremeDelayMinutes] = useState(60);
   const [isDefault, setIsDefault] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  // Feedback is shown as a toast
+  const setSuccessMsg = (m: string | null) => {
+    if (m) toast.success(m);
+  };
 
   const openOtModal = () => {
     // Read current threshold from default or first shift
@@ -130,7 +134,7 @@ export default function ShiftsPage() {
 
   const handleDelete = async (shift: Shift) => {
     if (shift.isDefault) {
-      alert("The default shift cannot be deleted. Designate another shift as default first.");
+      toast.error("The default shift cannot be deleted. Designate another shift as default first.");
       return;
     }
     if (!(await confirm({ title: `Delete shift "${shift.shiftName}"?`, message: "Employees in this shift will revert to the default shift.", tone: "danger", confirmText: "Delete" }))) {
@@ -140,7 +144,7 @@ export default function ShiftsPage() {
       await deleteShiftMutation.mutateAsync(shift.id);
       setSuccessMsg(`Shift "${shift.shiftName}" deleted.`);
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -211,13 +215,6 @@ export default function ShiftsPage() {
           Change Policy
         </Button>
       </div>
-
-      {successMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-lg flex items-center gap-2 text-xs text-emerald-900 font-semibold shadow-xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
 
       {/* Shifts Grid */}
       {isLoading ? (

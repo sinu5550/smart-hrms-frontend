@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { useConfirmWithNote } from "@/components/providers/ConfirmProvider";
 import { CalendarOff, CheckCircle2, RefreshCw, Search, XCircle, Ban } from "lucide-react";
@@ -61,7 +62,7 @@ export function DayOffRequestsReview({ onMessage }: { onMessage?: (msg: string) 
       const res = await actionMutation.mutateAsync({ id: r.id, action, actionNote: note });
       onMessage?.(res?.message || "Updated.");
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     } finally {
       setProcessingId(null);
     }

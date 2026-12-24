@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +53,12 @@ export default function PayrollAdjustmentsPage() {
   // ---------- single adjustment form ----------
   const [form, setForm] = useState({ userId: "", category: "FESTIVAL_BONUS", title: "", amount: "", note: "" });
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMsg = (m: { ok: boolean; text: string } | null) => {
+    if (!m) return;
+    if (m.ok) toast.success(m.text);
+    else toast.error(m.text);
+  };
   const cat = ADJUSTMENT_CATEGORIES.find((c) => c.value === form.category)!;
 
   const addOne = async () => {
@@ -225,7 +231,7 @@ export default function PayrollAdjustmentsPage() {
             <button disabled={saving} onClick={addOne} className={`h-8 px-4 rounded-md text-white text-xs font-bold disabled:opacity-50 ${cat.kind === "EARNING" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700"}`}>
               {saving ? "Adding..." : cat.kind === "EARNING" ? "Add earning" : "Add deduction"}
             </button>
-            {msg && <p className={`text-xs ${msg.ok ? "text-emerald-700" : "text-rose-600"}`}>{msg.text}</p>}
+            
           </div>
         </div>
       )}

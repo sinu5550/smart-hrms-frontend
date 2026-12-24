@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -58,12 +59,13 @@ export default function AdminLoansManagementPage() {
       const { data } = await apiClient.patch(`/loans/${id}/status`, { status });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "loans"] });
       setProcessingId(null);
+      toast.success(vars.status === "APPROVED" ? "Loan approved." : vars.status === "REJECTED" ? "Loan rejected." : "Loan marked as disbursed.");
     },
     onError: (err) => {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
       setProcessingId(null);
     },
   });

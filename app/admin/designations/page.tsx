@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useMemo } from "react";
 import {
   Award,
@@ -114,6 +115,7 @@ export default function DesignationsManagementPage() {
           payload: { name, code: code || undefined },
         });
       }
+      toast.success(modalMode === "create" ? "Designation created." : "Designation updated.");
       closeModal();
       refetch();
     } catch (err) {
@@ -125,10 +127,11 @@ export default function DesignationsManagementPage() {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
+      toast.success("Designation deleted.");
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 

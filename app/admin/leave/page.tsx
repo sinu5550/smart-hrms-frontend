@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -75,7 +76,10 @@ export default function AdminLeaveManagementPage() {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [viewModalItem, setViewModalItem] = useState<LeaveRequestItem | null>(null);
   const [cancelItem, setCancelItem] = useState<LeaveRequestItem | null>(null);
-  const [cancelMessage, setCancelMessage] = useState<string | null>(null);
+  // Feedback is shown as a toast
+  const setCancelMessage = (m: string | null) => {
+    if (m) toast.success(m);
+  };
   const [grantItem, setGrantItem] = useState<LeaveRequestItem | null>(null);
 
   const { data: leaves = [], isLoading, refetch } = useQuery<LeaveRequestItem[]>({
@@ -92,13 +96,14 @@ export default function AdminLeaveManagementPage() {
       const { data } = await apiClient.patch(`/leave/${id}/status`, { status });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "leaves"] });
       queryClient.invalidateQueries({ queryKey: ["portal", "leave"] });
       setProcessingId(null);
+      toast.success(vars.status === "APPROVED" ? "Leave approved." : "Leave rejected.");
     },
     onError: (err) => {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
       setProcessingId(null);
     },
   });
@@ -109,13 +114,14 @@ export default function AdminLeaveManagementPage() {
       const { data } = await apiClient.patch(`/leave/${id}/dept-head-status`, { deptHeadStatus });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "leaves"] });
       queryClient.invalidateQueries({ queryKey: ["portal", "leave"] });
       setProcessingId(null);
+      toast.success(vars.deptHeadStatus === "APPROVED" ? "Leave recommended." : "Leave declined.");
     },
     onError: (err) => {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
       setProcessingId(null);
     },
   });
@@ -168,7 +174,7 @@ export default function AdminLeaveManagementPage() {
       });
     } catch (err) {
       console.error("Failed to generate leave application PDF:", err);
-      alert("Failed to generate leave application PDF.");
+      toast.error("Failed to generate leave application PDF.");
     }
   };
 
@@ -828,11 +834,6 @@ export default function AdminLeaveManagementPage() {
         />
       )}
 
-      {cancelMessage && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 z-[70] px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xl">
-          {cancelMessage}
-        </div>
-      )}
     </div>
   );
 }

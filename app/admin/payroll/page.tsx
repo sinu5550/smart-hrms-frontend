@@ -1,5 +1,6 @@
 "use client";
 
+import { toast as appToast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import Link from "next/link";
@@ -52,7 +53,6 @@ export default function PayrollRunPage() {
   const [{ year, month }, setPeriod] = useState(previousMonth);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [missing, setMissing] = useState<Array<{ id: string; employeeId: string; fullName: string }>>([]);
   const [editing, setEditing] = useState<PayrollSlip | null>(null);
 
@@ -72,8 +72,8 @@ export default function PayrollRunPage() {
   const pg = usePagination(filtered, 25, search);
 
   const notify = (type: "ok" | "err", text: string) => {
-    setToast({ type, text });
-    setTimeout(() => setToast(null), 5000);
+    if (type === "ok") appToast.success(text);
+    else appToast.error(text);
   };
   type RunData = { run: PayrollRun | null; slips: PayrollSlip[] };
   // Optimistic action: the screen changes at once, the request runs once, then payroll data is refetched once.
@@ -241,15 +241,6 @@ export default function PayrollRunPage() {
           </Link>
         </div>
       </div>
-
-      {toast && (
-        <div className={`p-3 rounded-md border text-xs font-medium flex items-start justify-between gap-2 ${toast.type === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-700"}`}>
-          <span>{toast.text}</span>
-          <button onClick={() => setToast(null)}>
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
 
       {/* Status + actions */}
       <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { usePublicOrgForm } from "@/hooks";
@@ -66,7 +67,7 @@ export default function PublicEmployeeRegistrationPage() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        alert("File size exceeds 5MB. Please choose an image under 5MB.");
+        toast.error("File size exceeds 5MB. Please choose an image under 5MB.");
         return;
       }
       setAvatarFile(file);

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, Plus, Trash2, Pencil, Check, X, AlertCircle } from "lucide-react";
@@ -62,12 +63,13 @@ export function ShiftHistoryCard({ employeeId }: { employeeId: string }) {
     await queryClient.invalidateQueries({ queryKey: ["attendance"] });
   };
 
-  const run = async (fn: () => Promise<unknown>) => {
+  const run = async (fn: () => Promise<unknown>, successText?: string) => {
     setBusy(true);
     setError(null);
     try {
       await fn();
       await refresh();
+      if (successText) toast.success(successText);
       return true;
     } catch (err) {
       setError(parseApiError(err) || "Something went wrong.");
@@ -81,7 +83,8 @@ export function ShiftHistoryCard({ employeeId }: { employeeId: string }) {
     e.preventDefault();
     if (!newDate) return setError("Choose the date the shift started.");
     const ok = await run(() =>
-      apiClient.post(`/employees/${employeeId}/shift-history`, { shiftId: newShift || null, effectiveFrom: newDate, note: newNote.trim() || null })
+      apiClient.post(`/employees/${employeeId}/shift-history`, { shiftId: newShift || null, effectiveFrom: newDate, note: newNote.trim() || null }),
+      "Shift history entry added."
     );
     if (ok) {
       setAdding(false);
@@ -92,13 +95,13 @@ export function ShiftHistoryCard({ employeeId }: { employeeId: string }) {
   };
 
   const saveEdit = async (row: HistoryRow) => {
-    const ok = await run(() => apiClient.patch(`/employees/${employeeId}/shift-history/${row.id}`, { shiftId: editShift || null }));
+    const ok = await run(() => apiClient.patch(`/employees/${employeeId}/shift-history/${row.id}`, { shiftId: editShift || null }), "Shift history updated.");
     if (ok) setEditId(null);
   };
 
   const remove = async (row: HistoryRow) => {
     if (!(await confirm({ title: `Remove the ${fmtDate(row.effectiveFrom)} entry?`, message: "Reports for those dates will use the previous shift in the history.", tone: "danger", confirmText: "Remove" }))) return;
-    await run(() => apiClient.delete(`/employees/${employeeId}/shift-history/${row.id}`));
+    await run(() => apiClient.delete(`/employees/${employeeId}/shift-history/${row.id}`), "Shift history entry removed.");
   };
 
   // Only HR / Admin can see the history; hide the card for everyone else

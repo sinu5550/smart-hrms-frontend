@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/shared/Toaster";
 import type { Metadata } from "next";
 import "./theme.css";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({
               <ConfirmProvider>
                 {children}
                 <PwaRegister />
+                <Toaster />
                 <ThemeSync />
               </ConfirmProvider>
             </RealtimeProvider>

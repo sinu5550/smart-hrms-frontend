@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useEffect, useMemo } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import Image from "next/image";
@@ -105,9 +106,10 @@ export default function EmployeeRegistrationAdminPage() {
     if (!(await confirm({ title: "Decline this registration?", message: "The applicant will not be enlisted.", tone: "danger", confirmText: "Yes, decline" }))) return;
     try {
       await updateStatusMutation.mutateAsync({ id, status: "REJECTED" });
+      toast.success("Registration declined.");
       refetch();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to update registration status.");
+      toast.error(err?.response?.data?.message || "Failed to update registration status.");
     }
   };
 

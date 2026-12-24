@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { CalendarRange, ChevronLeft, ChevronRight, Plus, Edit2, Trash2, Repeat, X } from "lucide-react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -138,6 +139,7 @@ export default function HolidayCalendar({ canEdit = false }: { canEdit?: boolean
     try {
       if (form.id) await updateMutation.mutateAsync({ id: form.id, payload });
       else await createMutation.mutateAsync(payload);
+      toast.success(form.id ? "Holiday updated." : "Holiday added.");
       setForm(null);
     } catch (err) {
       setError(parseApiError(err));
@@ -154,8 +156,9 @@ export default function HolidayCalendar({ canEdit = false }: { canEdit?: boolean
     if (!ok) return;
     try {
       await deleteMutation.mutateAsync(h.id);
+      toast.success("Holiday deleted.");
     } catch (err) {
-      setError(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 

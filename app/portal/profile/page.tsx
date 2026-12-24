@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -32,7 +33,10 @@ export default function EmployeeProfilePage() {
   // Profile edit state
   const [fullName, setFullName] = useState(user?.fullName || "");
   const [phone, setPhone] = useState(user?.phone || "");
-  const [profileMessage, setProfileMessage] = useState("");
+  // Feedback is shown as a toast
+  const setProfileMessage = (m: string) => {
+    if (m) toast.success(m);
+  };
   const [profileError, setProfileError] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -165,9 +169,6 @@ export default function EmployeeProfilePage() {
 
         {profileError && (
           <p className="p-3 rounded-lg bg-rose-50 text-xs text-rose-700 border border-rose-200">{profileError}</p>
-        )}
-        {profileMessage && (
-          <p className="p-3 rounded-lg bg-emerald-50 text-xs text-emerald-700 border border-emerald-200">{profileMessage}</p>
         )}
 
         <form onSubmit={handleProfileUpdate} className="space-y-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import Link from "next/link";
@@ -220,6 +221,7 @@ function SalaryEditor({ row, split, onClose }: { row: SalaryRow; split: { basic:
         note: form.note,
       });
       await queryClient.invalidateQueries({ queryKey: ["payroll"] });
+      toast.success("Salary saved.");
       onClose();
     } catch (err) {
       setError(parseApiError(err));

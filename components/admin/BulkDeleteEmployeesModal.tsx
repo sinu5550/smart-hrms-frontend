@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { Employee } from "@/services/employee.service";
 import { parseApiError } from "@/services/api";
@@ -35,7 +36,7 @@ export const BulkDeleteEmployeesModal: React.FC<BulkDeleteModalProps> = ({
       await bulkDeleteMutation.mutateAsync(ids);
       onSuccess();
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 

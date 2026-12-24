@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { CalendarOff, X } from "lucide-react";
@@ -138,7 +139,7 @@ export function DayOffRequestPanel({ weeklyOffDays }: { weeklyOffDays: string[] 
                       try {
                         await actionMutation.mutateAsync({ id: r.id, action: "CANCELLED" });
                       } catch (err) {
-                        alert(parseApiError(err));
+                        toast.error(parseApiError(err));
                       }
                     }}
                     className="p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"

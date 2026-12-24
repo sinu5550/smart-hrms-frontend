@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, parseApiError } from "@/services/api";
@@ -43,7 +44,12 @@ export default function HrLoansPage() {
   const [tenureMonths, setTenureMonths] = useState<number>(12);
   const [loanType, setLoanType] = useState("EMERGENCY");
   const [reason, setReason] = useState("");
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   // EMI calculation (0% interest for internal HR employee welfare loans)
   const estimatedEmi = Math.round(principalAmount / Math.max(1, tenureMonths));
@@ -94,22 +100,6 @@ export default function HrLoansPage() {
         </p>
       </div>
 
-      {message && (
-        <div
-          className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-            message.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-rose-50 text-rose-800 border-rose-200"
-          }`}
-        >
-          {message.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          )}
-          <span>{message.text}</span>
-        </div>
-      )}
 
       {/* Simulator & Application Form */}
       <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">

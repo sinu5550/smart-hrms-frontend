@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEmployees, useIndividualAttendanceReport, useOrganization, useEmploymentStatuses } from "@/hooks";
@@ -465,7 +466,7 @@ function IndividualReportContent() {
       doc.save(`Attendance_Report_${safeId}_${dateRange.startDate}_to_${dateRange.endDate}.pdf`);
     } catch (err) {
       console.error("PDF export failed:", err);
-      alert("Failed to generate PDF. Please try again.");
+      toast.error("Failed to generate PDF. Please try again.");
     } finally {
       setIsExportingPDF(false);
     }
@@ -576,7 +577,7 @@ function IndividualReportContent() {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Excel export failed:", err);
-      alert("Failed to export Excel file.");
+      toast.error("Failed to export Excel file.");
     } finally {
       setIsExportingExcel(false);
     }
@@ -1364,6 +1365,7 @@ function IndividualReportContent() {
                       statusOverride: manualStatusOverride !== "AUTO" ? manualStatusOverride : undefined,
                       note: manualNote.trim() || undefined,
                     });
+                    toast.success("Attendance updated.");
                     await refetchReport();
                     setEditingRow(null);
                   } catch (err) {

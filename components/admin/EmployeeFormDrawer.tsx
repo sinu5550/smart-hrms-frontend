@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import { normalizeGender } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -268,7 +269,7 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 3 * 1024 * 1024) {
-        alert("File size exceeds 3MB limit.");
+        toast.error("File size exceeds 3MB limit.");
         return;
       }
       setAvatarFile(file);
@@ -346,6 +347,7 @@ export const EmployeeFormDrawer: React.FC<Props> = ({ isOpen, onClose, onSuccess
           console.warn("Could not mark registration as ENLISTED:", regErr);
         }
       }
+      toast.success("Employee created.");
       setCreatedCredentials({
         id: response.user.employeeId,
         email: response.user.email,

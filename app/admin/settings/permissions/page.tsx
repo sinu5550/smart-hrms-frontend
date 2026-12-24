@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
@@ -64,7 +65,12 @@ export default function PermissionsManagementPage() {
   const [roleModalOpen, setRoleModalOpen] = useState(false);
   const [roleForm, setRoleForm] = useState({ id: "", name: "", description: "" });
   const [rolePermissions, setRolePermissions] = useState<string[]>([]);
-  const [roleActionMessage, setRoleActionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setRoleActionMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   // User Tab State
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
@@ -73,7 +79,12 @@ export default function PermissionsManagementPage() {
   const [selectedUserRole, setSelectedUserRole] = useState<Employee["role"]>("EMPLOYEE");
   const [selectedUserCustomRoleId, setSelectedUserCustomRoleId] = useState<string>("");
   const [selectedUserAttendanceExempt, setSelectedUserAttendanceExempt] = useState<boolean>(false);
-  const [userActionMessage, setUserActionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setUserActionMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   const canManageExemption = isCurrentOwner || currentUserPerms.includes("attendance.exempt");
 
@@ -144,7 +155,7 @@ export default function PermissionsManagementPage() {
 
   const handleOpenCreateRole = () => {
     if (!canManageRoles) {
-      alert("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
+      toast.error("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
       return;
     }
     setRoleForm({ id: "", name: "", description: "" });
@@ -153,7 +164,7 @@ export default function PermissionsManagementPage() {
 
   const handleOpenEditRole = (role: CustomRole) => {
     if (!canManageRoles) {
-      alert("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
+      toast.error("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
       return;
     }
     setRoleForm({ id: role.id, name: role.name, description: role.description || "" });
@@ -164,7 +175,7 @@ export default function PermissionsManagementPage() {
     e.preventDefault();
     if (!roleForm.name.trim()) return;
     if (!canManageRoles) {
-      alert("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
+      toast.error("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
       return;
     }
     try {
@@ -187,17 +198,17 @@ export default function PermissionsManagementPage() {
         text: roleForm.id ? "Role updated successfully!" : "New role created successfully!",
       });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
   const handleDeleteRole = async (role: CustomRole) => {
     if (!canManageRoles) {
-      alert("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
+      toast.error("Permission Denied: You do not have 'Manage Roles & Assign Roles' (employees.roles) privilege.");
       return;
     }
     if (role._count && role._count.users > 0) {
-      alert(`Cannot delete role "${role.name}" because ${role._count.users} employee(s) are assigned to it.`);
+      toast.error(`Cannot delete role "${role.name}" because ${role._count.users} employee(s) are assigned to it.`);
       return;
     }
     if (!(await confirm({ title: `Delete role "${role.name}"?`, tone: "danger", confirmText: "Delete" }))) return;
@@ -205,7 +216,7 @@ export default function PermissionsManagementPage() {
       await deleteRoleMutation.mutateAsync(role.id);
       setRoleActionMessage({ type: "success", text: `Role "${role.name}" deleted.` });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -466,22 +477,6 @@ export default function PermissionsManagementPage() {
                   </div>
                 </div>
 
-                {roleActionMessage && (
-                  <div
-                    className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-                      roleActionMessage.type === "success"
-                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                        : "bg-rose-50 text-rose-800 border-rose-200"
-                    }`}
-                  >
-                    {roleActionMessage.type === "success" ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                    )}
-                    <span>{roleActionMessage.text}</span>
-                  </div>
-                )}
 
                 {/* Permissions Matrix */}
                 <div className="flex-1 overflow-y-auto pr-2 space-y-6">
@@ -744,22 +739,6 @@ export default function PermissionsManagementPage() {
                   </div>
                 </div>
 
-                {userActionMessage && (
-                  <div
-                    className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-                      userActionMessage.type === "success"
-                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                        : "bg-rose-50 text-rose-800 border-rose-200"
-                    }`}
-                  >
-                    {userActionMessage.type === "success" ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                    )}
-                    <span>{userActionMessage.text}</span>
-                  </div>
-                )}
 
                 {/* Permissions Matrix */}
                 <div className="flex-1 overflow-y-auto pr-2 space-y-6">

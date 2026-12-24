@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -61,7 +62,8 @@ export default function AdminOutworkApprovalsPage() {
       const { data } = await apiClient.patch(`/outwork/${id}/status`, { status, approvalNotes });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
+      toast.success(vars.status === "APPROVED" ? "Outwork approved." : "Outwork rejected.");
       queryClient.invalidateQueries({ queryKey: ["admin", "outwork"] });
       queryClient.invalidateQueries({ queryKey: ["attendance"] });
       queryClient.invalidateQueries({ queryKey: ["attendance", "today-status"] });
@@ -71,7 +73,7 @@ export default function AdminOutworkApprovalsPage() {
       setProcessingId(null);
     },
     onError: (err) => {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
       setProcessingId(null);
     },
   });

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useMemo } from "react";
 import { useAttendanceSummaryReport, useDepartments, useOrganization, useEmploymentStatuses } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
@@ -174,7 +175,7 @@ export default function AttendanceReportsPage() {
   // 1. Export Excel (.xlsx) with Sticky (Frozen) Header, Left Alignment & Software Colors (Red/Green/Amber/Blue)
   const exportToExcel = async () => {
     if (filteredRows.length === 0) {
-      alert("No attendance summary records to export for this selection.");
+      toast.info("No attendance summary records to export for this selection.");
       return;
     }
 
@@ -328,14 +329,14 @@ export default function AttendanceReportsPage() {
       downloadFile(buffer, filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     } catch (err) {
       console.error("Excel export error:", err);
-      alert("Failed to export Excel file. Please try again.");
+      toast.error("Failed to export Excel file. Please try again.");
     }
   };
 
   // 2. Export CSV (.csv) - Left-aligned with text qualifiers & UTF-8 BOM
   const exportToCSV = () => {
     if (filteredRows.length === 0) {
-      alert("No attendance records to export.");
+      toast.info("No attendance records to export.");
       return;
     }
 
@@ -399,7 +400,7 @@ export default function AttendanceReportsPage() {
   // 3. Export Word / DOCX (.doc)
   const exportToWord = () => {
     if (filteredRows.length === 0) {
-      alert("No attendance records to export.");
+      toast.info("No attendance records to export.");
       return;
     }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { parseApiError } from "@/services/api";
@@ -499,10 +500,11 @@ export default function AdminAttendancePage() {
                           try {
                             setActioningId(req.id);
                             await AttendanceService.actionAdminLateRequest(req.id, "REJECT", note);
+                            toast.success("Late reason rejected. Marked absent.");
                             await refetchLateRequests();
                             await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.attendance.list(queryArg) });
                           } catch (err) {
-                            alert(parseApiError(err));
+                            toast.error(parseApiError(err));
                           } finally {
                             setActioningId(null);
                           }
@@ -519,10 +521,11 @@ export default function AdminAttendancePage() {
                           try {
                             setActioningId(req.id);
                             await AttendanceService.actionAdminLateRequest(req.id, "APPROVE");
+                            toast.success("Late reason approved.");
                             await refetchLateRequests();
                             await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.attendance.list(queryArg) });
                           } catch (err) {
-                            alert(parseApiError(err));
+                            toast.error(parseApiError(err));
                           } finally {
                             setActioningId(null);
                           }

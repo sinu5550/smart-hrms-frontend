@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   BreakType,
@@ -157,7 +158,7 @@ export default function MobileAttendancePortal() {
         setApiErrorMessage(parsed);
         setActiveModal("IP_RESTRICTED");
       } else {
-        alert(parsed);
+        toast.error(parsed);
       }
     } finally {
       setIsSubmitting(false);
@@ -1061,7 +1062,7 @@ export default function MobileAttendancePortal() {
                       setShiftSuccessMsg(null);
                     }, 1500);
                   } catch (err) {
-                    alert(parseApiError(err));
+                    toast.error(parseApiError(err));
                   }
                 }}
                 className="flex-1 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-xs font-bold text-white shadow-xs active:scale-95 transition"

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { usePagination, Pagination } from "@/components/ui/kit";
 import Image from "next/image";
@@ -165,7 +166,7 @@ export default function EmployeesDirectoryPage() {
     try {
       await changeStatusMutation.mutateAsync({ id: emp.id, status: newStatus });
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useEffect, useState } from "react";
 import { deviceService, BiometricDevice, BiometricRawLog } from "@/services/device.service";
 import { parseApiError } from "@/services/api";
@@ -196,7 +197,7 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert("Failed to sync persons: " + parseApiError(err));
+          toast.error("Failed to sync persons: " + parseApiError(err));
         } finally {
           setIsSyncing(false);
         }
@@ -240,7 +241,7 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ["attendance"] });
       if (onSyncSuccess) onSyncSuccess();
     } catch (err: any) {
-      alert("Failed to update person on device: " + parseApiError(err));
+      toast.error("Failed to update person on device: " + parseApiError(err));
     } finally {
       setIsUpdatingPerson(false);
     }
@@ -266,7 +267,7 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert("Failed to delete person from device: " + parseApiError(err));
+          toast.error("Failed to delete person from device: " + parseApiError(err));
         }
       },
     });
@@ -276,13 +277,13 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
     try {
       setIsPushing(true);
       const res = await deviceService.pushEmployee(currentDevice.id, { employeeId });
-      alert(`Success: ${res.message}`);
+      toast.success(`Success: ${res.message}`);
       setIsPushingModalOpen(false);
       setSelectedPushEmployeeId("");
       fetchPortalData();
       if (onSyncSuccess) onSyncSuccess();
     } catch (err: any) {
-      alert("Failed to push employee to device: " + parseApiError(err));
+      toast.error("Failed to push employee to device: " + parseApiError(err));
     } finally {
       setIsPushing(false);
     }
@@ -298,7 +299,7 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
     });
 
     if (missing.length === 0) {
-      alert("All active HRMS employees are already registered on this device!");
+      toast.info("All active HRMS employees are already registered on this device!");
       return;
     }
 
@@ -321,13 +322,13 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
               console.warn(`Could not push ${m.employeeId}:`, e);
             }
           }
-          alert(`Successfully pushed ${pushedCount} of ${missing.length} employee(s) to ${currentDevice.deviceName}!`);
+          toast.success(`Successfully pushed ${pushedCount} of ${missing.length} employee(s) to ${currentDevice.deviceName}!`);
           fetchPortalData();
           if (onSyncSuccess) onSyncSuccess();
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert("Error during bulk push: " + parseApiError(err));
+          toast.error("Error during bulk push: " + parseApiError(err));
         }
       },
     });
@@ -358,7 +359,7 @@ export const DevicePortalModal: React.FC<DevicePortalModalProps> = ({
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert("Failed to sync punches: " + parseApiError(err));
+          toast.error("Failed to sync punches: " + parseApiError(err));
         } finally {
           setIsSyncingPunches(false);
         }

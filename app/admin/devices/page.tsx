@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import {
   useBiometricDevices,
@@ -148,7 +149,7 @@ export default function BiometricDevicesAdminPage() {
       const res = await deviceService.getQrCode();
       setQrData(res);
     } catch (err: any) {
-      alert("Failed to generate QR code: " + parseApiError(err));
+      toast.error("Failed to generate QR code: " + parseApiError(err));
     } finally {
       setIsLoadingQr(false);
     }
@@ -190,7 +191,12 @@ export default function BiometricDevicesAdminPage() {
     subnetMask: "255.255.255.0",
   });
 
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   const [downloadingAgentId, setDownloadingAgentId] = useState<string | null>(null);
 
@@ -242,7 +248,7 @@ export default function BiometricDevicesAdminPage() {
       setIsModalOpen(false);
       setMessage({ type: "success", text: "Biometric attendance terminal registered successfully!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -266,7 +272,7 @@ export default function BiometricDevicesAdminPage() {
       setIsWifiModalOpen(false);
       setMessage({ type: "success", text: "Office Wi-Fi IP location registered successfully!" });
     } catch (err: any) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -306,7 +312,7 @@ export default function BiometricDevicesAdminPage() {
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert(parseApiError(err));
+          toast.error(parseApiError(err));
         }
       },
     });
@@ -316,7 +322,7 @@ export default function BiometricDevicesAdminPage() {
 
   const handleSyncPersons = (dev: BiometricDevice) => {
     if (!dev.ipAddress) {
-      alert("Device IP is required to sync persons from Hikvision.");
+      toast.error("Device IP is required to sync persons from Hikvision.");
       return;
     }
     setConfirmModal({
@@ -341,7 +347,7 @@ export default function BiometricDevicesAdminPage() {
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert("Failed to sync persons: " + parseApiError(err));
+          toast.error("Failed to sync persons: " + parseApiError(err));
         } finally {
           setSyncingPersonsId(null);
         }
@@ -365,7 +371,7 @@ export default function BiometricDevicesAdminPage() {
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         } catch (err: any) {
           setConfirmModal((prev) => ({ ...prev, isLoading: false }));
-          alert(parseApiError(err));
+          toast.error(parseApiError(err));
         }
       },
     });
@@ -461,18 +467,6 @@ export default function BiometricDevicesAdminPage() {
         </div>
       </div>
 
-      {message && (
-        <div
-          className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-            message.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-rose-50 text-rose-800 border-rose-200"
-          }`}
-        >
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{message.text}</span>
-        </div>
-      )}
 
       {/* ================= TAB 1: REGISTERED DEVICES ================= */}
       {activeTab === "DEVICES" && (
@@ -1161,7 +1155,7 @@ export default function BiometricDevicesAdminPage() {
                         if (detectedIp) {
                           setWifiForm({ ...wifiForm, allowedPublicIp: detectedIp });
                         } else {
-                          alert("Could not auto-fetch IP. You can check whatismyip.com or use 127.0.0.1 for local testing.");
+                          toast.info("Could not auto-fetch IP. You can check whatismyip.com or use 127.0.0.1 for local testing.");
                         }
                       }}
                       className="text-[10px] text-emerald-700 hover:underline font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200"

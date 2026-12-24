@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import {
@@ -121,7 +122,7 @@ export default function DepartmentsPage() {
           : `Rejected roster shift change for ${employeeName || "employee"}.`
       );
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     } finally {
       setProcessingRequestId(null);
     }
@@ -148,7 +149,10 @@ export default function DepartmentsPage() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  // Feedback is shown as a toast
+  const setSuccessMsg = (m: string | null) => {
+    if (m) toast.success(m);
+  };
 
   // Department Details & Roster Modal
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null);
@@ -230,7 +234,7 @@ export default function DepartmentsPage() {
         setSelectedDeptId(null);
       }
     } catch (err) {
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -258,7 +262,7 @@ export default function DepartmentsPage() {
         ...prev,
         [selectedDeptId]: previousHeadId,
       }));
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -344,7 +348,7 @@ export default function DepartmentsPage() {
     } catch (err) {
       // Revert optimistic update on error
       setOptimisticShifts((prev) => ({ ...prev, [employeeUserId]: currentShiftId }));
-      alert(parseApiError(err));
+      toast.error(parseApiError(err));
     }
   };
 
@@ -440,20 +444,6 @@ export default function DepartmentsPage() {
         </button>
       </div>
 
-      {successMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-lg flex items-center justify-between gap-2 text-xs text-emerald-900 font-semibold shadow-xs">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{successMsg}</span>
-          </div>
-          <button
-            onClick={() => setSuccessMsg(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-xs underline font-normal"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Pending Banner inside Departments tab */}
       {activeMainTab === "DEPARTMENTS" && pendingShiftCount > 0 && (
@@ -968,7 +958,7 @@ export default function DepartmentsPage() {
                                     });
                                     setSuccessMsg(`Approved shift change for ${req.user?.fullName}. Shift updated.`);
                                   } catch (err) {
-                                    alert(parseApiError(err));
+                                    toast.error(parseApiError(err));
                                   }
                                 }}
                                 className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-md text-[11px] shadow-xs active:scale-95 transition"
@@ -987,7 +977,7 @@ export default function DepartmentsPage() {
                                     });
                                     setSuccessMsg(`Rejected shift request for ${req.user?.fullName}.`);
                                   } catch (err) {
-                                    alert(parseApiError(err));
+                                    toast.error(parseApiError(err));
                                   }
                                 }}
                                 className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-md text-[11px] active:scale-95 transition"

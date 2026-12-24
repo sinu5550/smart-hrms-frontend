@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { EmployeeService } from "@/services/employee.service";
 import { parseApiError } from "@/services/api";
@@ -74,12 +75,12 @@ export function BulkImportModal({ isOpen, onClose }: BulkImportModalProps) {
         // Verify JSON parsing
         const parsed = JSON.parse(text);
         if (!Array.isArray(parsed)) {
-          alert("File must contain a JSON array of employee records.");
+          toast.error("File must contain a JSON array of employee records.");
           return;
         }
         setJsonInput(JSON.stringify(parsed, null, 2));
       } catch (err) {
-        alert("Invalid JSON format in uploaded file.");
+        toast.error("Invalid JSON format in uploaded file.");
       }
     };
     reader.readAsText(file);

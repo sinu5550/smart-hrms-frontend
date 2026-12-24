@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useMemo, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -127,7 +128,10 @@ export default function MobileLeavePortalPage() {
   const confirm = useConfirm();
   const { user } = useAuth();
   const [cancelTarget, setCancelTarget] = useState<{ item: LeaveRequestItem; self: boolean } | null>(null);
-  const [cancelMsg, setCancelMsg] = useState<string | null>(null);
+  // Feedback is shown as a toast
+  const setCancelMsg = (m: string | null) => {
+    if (m) toast.success(m);
+  };
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"HISTORY" | "APPLY" | "DEPT_REQUESTS">("HISTORY");
 
@@ -146,7 +150,12 @@ export default function MobileLeavePortalPage() {
   const [contactDuringLeave, setContactDuringLeave] = useState("");
 
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   const { data: serverLeaves = [], isLoading } = useQuery<LeaveRequestItem[]>({
     queryKey: ["portal", "leave"],
@@ -366,20 +375,6 @@ export default function MobileLeavePortalPage() {
         ))}
       </div>
 
-      {message && (
-        <div
-          className={`p-3 rounded-md text-xs flex items-start gap-2 border ${
-            message.type === "success" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-rose-50 text-rose-800 border-rose-200"
-          }`}
-        >
-          {message.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          )}
-          <span>{message.text}</span>
-        </div>
-      )}
 
       {/* HISTORY */}
       {activeTab === "HISTORY" && (
@@ -845,11 +840,6 @@ export default function MobileLeavePortalPage() {
         />
       )}
 
-      {cancelMsg && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 z-[70] px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xl">
-          {cancelMsg}
-        </div>
-      )}
     </div>
   );
 }

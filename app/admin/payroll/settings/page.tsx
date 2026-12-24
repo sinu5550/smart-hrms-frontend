@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,7 +50,12 @@ export default function PayrollSettingsPage() {
   const { data } = useQuery({ queryKey: ["payroll", "settings"], queryFn: PayrollService.getSettings, enabled: access.canView });
   const [s, setS] = useState<PayrollSettings | null>(null);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMsg = (m: { ok: boolean; text: string } | null) => {
+    if (!m) return;
+    if (m.ok) toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   useEffect(() => {
     if (data) setS(data);
@@ -112,7 +118,7 @@ export default function PayrollSettingsPage() {
           </button>
         )}
       </div>
-      {msg && <p className={`text-xs ${msg.ok ? "text-emerald-700" : "text-rose-600"}`}>{msg.text}</p>}
+      
 
       <Section title="Late deduction" hint="A day counts as late for salary only if check-in is later than shift start + shift grace + the extra payroll grace below.">
         <div>

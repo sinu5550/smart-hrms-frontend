@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -77,11 +78,16 @@ export default function OutworkSubmissionPage() {
   const [visitDate, setVisitDate] = useState(new Date().toISOString().split("T")[0]);
   const [gpsLocation, setGpsLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isGettingGps, setIsGettingGps] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Feedback is shown as a toast
+  const setMessage = (m: { type: "success" | "error"; text: string } | null) => {
+    if (!m) return;
+    if (m.type === "success") toast.success(m.text);
+    else toast.error(m.text);
+  };
 
   const getGps = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser/device.");
+      toast.error("Geolocation is not supported by your browser/device.");
       return;
     }
     setIsGettingGps(true);
@@ -91,7 +97,7 @@ export default function OutworkSubmissionPage() {
         setIsGettingGps(false);
       },
       (err) => {
-        alert(`Could not fetch GPS coordinates: ${err.message}`);
+        toast.error(`Could not fetch GPS coordinates: ${err.message}`);
         setIsGettingGps(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -239,22 +245,6 @@ export default function OutworkSubmissionPage() {
         </div>
       )}
 
-      {message && (
-        <div
-          className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
-            message.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-rose-50 text-rose-800 border-rose-200"
-          }`}
-        >
-          {message.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-          )}
-          <span>{message.text}</span>
-        </div>
-      )}
 
       {/* TAB 1: APPLY & PERSONAL OUTWORK */}
       {activeTab === "APPLY" && (
