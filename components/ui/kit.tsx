@@ -356,19 +356,41 @@ export function BarList({
 }
 
 /* ---------- Avatar ---------- */
-export function Avatar({ name, src, size = 32 }: { name?: string | null; src?: string | null; size?: number }) {
+export function Avatar({
+  name,
+  src,
+  size = 32,
+  shape = "circle",
+  className,
+}: {
+  name?: string | null;
+  src?: string | null;
+  size?: number;
+  shape?: "circle" | "rounded";
+  /** Overrides the default colours / ring (e.g. "bg-emerald-600 text-white ring-0") */
+  className?: string;
+}) {
+  // Remember which image failed, so a broken link shows initials instead of a broken picture
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const initials = (name || "U")
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join("");
+  const showImg = Boolean(src) && failedSrc !== src;
   return (
     <span
-      className="inline-flex items-center justify-center rounded-full bg-slate-100 text-slate-600 font-semibold overflow-hidden shrink-0 ring-1 ring-slate-200"
+      className={`inline-flex items-center justify-center ${shape === "rounded" ? "rounded-lg" : "rounded-full"} font-semibold overflow-hidden shrink-0 ${
+        className ?? "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
+      }`}
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.36) }}
     >
-      {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : initials}
+      {showImg ? (
+        <img src={src as string} alt={name || ""} className="w-full h-full object-cover" onError={() => setFailedSrc(src as string)} />
+      ) : (
+        initials
+      )}
     </span>
   );
 }

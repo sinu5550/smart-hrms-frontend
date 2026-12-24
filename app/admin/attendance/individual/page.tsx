@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from "@/components/ui/kit";
 import { toast } from "@/lib/toast";
 import React, { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -707,9 +708,7 @@ function IndividualReportContent() {
               <div className="flex items-center gap-2.5 min-w-0">
                 {currentEmployee ? (
                   <>
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center font-bold text-[10px] shrink-0">
-                      {currentEmployee.fullName?.slice(0, 2).toUpperCase() || "EM"}
-                    </div>
+                    <Avatar name={currentEmployee.fullName} src={currentEmployee.avatarUrl} size={24} className="bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300" />
                     <div className="truncate">
                       <span className="text-xs font-bold text-slate-800">
                         {currentEmployee.fullName}
@@ -780,9 +779,7 @@ function IndividualReportContent() {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                            <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center font-bold text-[10px] shrink-0">
-                              {emp.fullName?.slice(0, 2).toUpperCase() || "EM"}
-                            </div>
+                            <Avatar name={emp.fullName} src={emp.avatarUrl} size={28} />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-slate-900 truncate">
                                 {emp.fullName}
@@ -891,9 +888,13 @@ function IndividualReportContent() {
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 {/* Left: Avatar & Personal Info */}
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm">
-                    {reportData.employee.fullName?.slice(0, 2).toUpperCase() || "EM"}
-                  </div>
+                  <Avatar
+                    name={reportData.employee.fullName}
+                    src={reportData.employee.avatarUrl || currentEmployee?.avatarUrl}
+                    size={48}
+                    shape="rounded"
+                    className="bg-emerald-600 text-white shadow-sm"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 truncate">

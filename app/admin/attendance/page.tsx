@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from "@/components/ui/kit";
 import { toast } from "@/lib/toast";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -63,6 +64,7 @@ interface AttendanceRecord {
     employeeId: string;
     fullName: string;
     email: string;
+    avatarUrl?: string | null;
     workMode?: string | null;
     department?: { id?: string; name: string } | null;
     designation?: { id?: string; name?: string; title?: string } | null;
@@ -619,12 +621,15 @@ export default function AdminAttendancePage() {
               {filteredRecords.map((item) => (
                 <div key={item.id} className={`p-3.5 space-y-2.5 ${item.manualAdjustedAt ? "bg-rose-50" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                    <Avatar name={item.user.fullName} src={item.user.avatarUrl} size={32} />
                     <div className="min-w-0">
                       <p className="font-bold text-xs text-slate-900 truncate">{item.user.fullName}</p>
                       <p className="text-[10px] text-slate-400 font-mono">
                         {item.user.employeeId} · {item.user.department?.name || "General"}
                       </p>
                       {isRemoteRecord(item) && <div className="mt-1">{renderLocationCell(item, true)}</div>}
+                    </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {item.currentState === "CHECKED_IN" && (
@@ -710,6 +715,9 @@ export default function AdminAttendancePage() {
                       className={`transition border-b border-slate-200 ${item.manualAdjustedAt ? "bg-rose-50 hover:bg-rose-100/70" : "hover:bg-slate-50"}`}
                     >
                       <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5">
+                        <Avatar name={item.user.fullName} src={item.user.avatarUrl} size={32} />
+                        <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <Link
                             href={`/admin/attendance/individual?userId=${item.user.id}`}
@@ -728,6 +736,8 @@ export default function AdminAttendancePage() {
                         </div>
                         <div className="text-[11px] text-slate-500 font-mono">
                           {item.user.employeeId}
+                        </div>
+                        </div>
                         </div>
                       </td>
                       {dateRange.startDate !== dateRange.endDate && (

@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from "@/components/ui/kit";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -95,28 +96,31 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   const isRemote = (user as any)?.workMode === "REMOTE";
   const currentItem = allItems.find((i) => isActive(i.href));
 
-  const avatar = (size = "w-8 h-8", text = "text-xs") => (
-    <div className={`${size} rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold ${text} overflow-hidden shrink-0`}>
-      {user?.avatarUrl ? (
-        <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
-      ) : (
-        <span>{user?.fullName?.charAt(0) || "U"}</span>
-      )}
-    </div>
-  );
+  const avatar = (size = 32) => <Avatar name={user?.fullName} src={user?.avatarUrl} size={size} className="bg-emerald-600 text-white" />;
+
+  // Company logo (falls back to the first letter of the company name)
+  const orgLogoUrl = user?.organization?.logoUrl || "";
+  const [logoFailed, setLogoFailed] = useState(false);
+  const companyLogo = () =>
+    orgLogoUrl && !logoFailed ? (
+      <img
+        src={orgLogoUrl}
+        alt={user?.organization?.name || ""}
+        onError={() => setLogoFailed(true)}
+        className="w-8 h-8 rounded-md bg-white border border-slate-100 p-0.5 object-contain shrink-0"
+      />
+    ) : (
+      <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+        {(user?.organization?.name || "H").charAt(0)}
+      </div>
+    );
 
   return (
     <div className="min-h-screen bg-page md:flex">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:flex-col w-64 shrink-0 h-screen sticky top-0 bg-white border-r border-slate-200">
         <div className="h-14 flex items-center gap-2.5 px-4 border-b border-slate-200">
-          {user?.organization?.logoUrl ? (
-            <img src={user.organization.logoUrl} alt="" className="w-8 h-8 rounded-md bg-white border border-slate-100 p-0.5 object-contain" />
-          ) : (
-            <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-              {(user?.organization?.name || "H").charAt(0)}
-            </div>
-          )}
+          {companyLogo()}
           <div className="min-w-0 leading-tight">
             <p className="text-[13px] font-semibold text-slate-900 truncate">{user?.organization?.name || "HRMS Portal"}</p>
             <p className="text-[11px] text-slate-500">Employee Portal</p>
@@ -182,7 +186,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         {/* Top Header */}
         <header className="h-14 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 border-b border-slate-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="md:hidden">{avatar()}</div>
+            <div className="md:hidden">{companyLogo()}</div>
             <div className="min-w-0">
               <p className="md:hidden text-xs font-semibold text-slate-900 leading-tight truncate">
                 {user?.organization?.name || "HRMS Portal"}
@@ -263,7 +267,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           <div className="relative bg-white rounded-t-xl z-10 w-full max-h-[85vh] flex flex-col overflow-hidden pb-safe">
             <div className="px-4 py-3 flex items-center justify-between border-b border-slate-100">
               <div className="flex items-center gap-3 min-w-0">
-                {avatar("w-10 h-10", "text-sm")}
+                {avatar(40)}
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-900 truncate">{user?.fullName}</p>
                   <p className="text-[11px] text-slate-500 truncate">

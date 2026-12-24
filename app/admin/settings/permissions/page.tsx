@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from "@/components/ui/kit";
 import { toast } from "@/lib/toast";
 import React, { useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -608,9 +609,7 @@ export default function PermissionsManagementPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-700 shrink-0">
-                          {emp.fullName.charAt(0)}
-                        </div>
+                        <Avatar name={emp.fullName} src={emp.avatarUrl} size={28} />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-800 truncate">{emp.fullName}</p>
                           <p className="text-[10px] text-slate-400 font-mono truncate">{emp.employeeId}</p>
@@ -655,13 +654,19 @@ export default function PermissionsManagementPage() {
                 {/* Employee Overview & Role Selector */}
                 <div className="p-4 bg-slate-50 rounded-lg border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-lg text-white flex items-center justify-center font-bold text-sm shrink-0 ${
-                        isOwner ? "bg-amber-600 shadow-sm" : "bg-emerald-700"
-                      }`}
-                    >
-                      {isOwner ? <Crown className="w-5 h-5 text-white" /> : activeEmployee.fullName.charAt(0)}
-                    </div>
+                    {isOwner && !activeEmployee.avatarUrl ? (
+                      <div className="w-10 h-10 rounded-lg text-white flex items-center justify-center font-bold text-sm shrink-0 bg-amber-600 shadow-sm">
+                        <Crown className="w-5 h-5 text-white" />
+                      </div>
+                    ) : (
+                      <Avatar
+                        name={activeEmployee.fullName}
+                        src={activeEmployee.avatarUrl}
+                        size={40}
+                        shape="rounded"
+                        className={isOwner ? "bg-amber-600 text-white shadow-sm" : "bg-emerald-700 text-white"}
+                      />
+                    )}
                     <div>
                       <div className="flex items-center gap-2">
                         <h2 className="text-sm font-bold text-slate-900">{activeEmployee.fullName}</h2>

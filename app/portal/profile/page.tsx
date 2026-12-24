@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/ui/kit";
 import { toast } from "@/lib/toast";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -107,9 +108,13 @@ export default function EmployeeProfilePage() {
       <div className="hero-panel text-white rounded-xl p-5 shadow-lg relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-lg shadow-md border border-emerald-500/30">
-              {user.fullName.charAt(0)}
-            </div>
+            <Avatar
+              name={user.fullName}
+              src={user.avatarUrl}
+              size={48}
+              shape="rounded"
+              className="bg-emerald-700 text-white shadow-md ring-1 ring-emerald-500/30"
+            />
             <div>
               <h2 className="text-base font-bold text-white">{user.fullName}</h2>
               <p className="text-xs text-emerald-300 font-mono">{user.employeeId}</p>
