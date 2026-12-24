@@ -14,6 +14,7 @@ export interface OrganizationDetails {
   rosterDepartmentIds?: string[];
   dayCutoffHour?: number;
   remoteLocationRequired?: boolean;
+  roundTheClock?: boolean;
   status: string;
   createdAt: string;
   subscriptions?: Array<{
@@ -49,6 +50,7 @@ export const OrganizationService = {
     rosterDepartmentIds?: string[];
     dayCutoffHour?: number;
     remoteLocationRequired?: boolean;
+    roundTheClock?: boolean;
   }): Promise<OrganizationDetails> {
     const { data } = await apiClient.patch<{ organization: OrganizationDetails }>("/organizations/current", payload);
     return data.organization;

@@ -35,6 +35,7 @@ export default function OrganizationSettingsPage() {
   const [rosterDepartmentIds, setRosterDepartmentIds] = useState<string[]>([]);
   const [dayCutoffHour, setDayCutoffHour] = useState<number>(6);
   const [remoteLocationRequired, setRemoteLocationRequired] = useState(false);
+  const [roundTheClock, setRoundTheClock] = useState(false);
 
   const [isUploading, setIsUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -62,6 +63,7 @@ export default function OrganizationSettingsPage() {
       setRosterDepartmentIds(Array.isArray(org.rosterDepartmentIds) ? org.rosterDepartmentIds : []);
       setDayCutoffHour(org.dayCutoffHour !== undefined && org.dayCutoffHour !== null ? Number(org.dayCutoffHour) : 6);
       setRemoteLocationRequired(Boolean(org.remoteLocationRequired));
+      setRoundTheClock(Boolean(org.roundTheClock));
     }
   }, [org]);
 
@@ -97,8 +99,9 @@ export default function OrganizationSettingsPage() {
         weekendDays,
         hasRosterDuty,
         rosterDepartmentIds: hasRosterDuty ? rosterDepartmentIds : [],
-        dayCutoffHour: Number(dayCutoffHour),
+        dayCutoffHour: roundTheClock ? 0 : Number(dayCutoffHour),
         remoteLocationRequired,
+        roundTheClock,
       });
 
       setSuccessMessage("Workspace & Attendance settings updated successfully!");
@@ -370,7 +373,34 @@ export default function OrganizationSettingsPage() {
               </div>
             </div>
 
+            {/* 24/7 duty company: no day cutoff */}
+            <div className="pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-emerald-700" /> 24/7 Round-the-clock Duty
+                  </label>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Turn on if the company runs 24 hours (e.g. security, factory). There is no day cutoff: each attendance day starts at 12:00 AM (calendar day).
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={roundTheClock}
+                    onChange={(e) => {
+                      setRoundTheClock(e.target.checked);
+                      setDayCutoffHour(e.target.checked ? 0 : 6);
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+              </div>
+            </div>
+
             {/* Attendance Day Cutoff / Rollover Configuration */}
+            {!roundTheClock && (
             <div className="pt-2 border-t border-slate-100 space-y-2">
               <label className="block text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-emerald-700" /> New Attendance Day Start Time (Overnight Punch Buffer)
@@ -396,6 +426,7 @@ export default function OrganizationSettingsPage() {
                 </span>
               </div>
             </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
