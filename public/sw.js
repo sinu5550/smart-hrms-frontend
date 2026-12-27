@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hrms-core-pwa-v3';
+const CACHE_NAME = 'hrms-core-pwa-v4';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/favicon.ico',
@@ -31,31 +31,20 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Only the app icons/manifest are served from cache. Everything else (pages, page data,
+// JS chunks, API calls) goes straight to the network untouched, so a flaky connection
+// never turns into a failed request inside the service worker.
+const STATIC_PATHS = new Set(ASSETS_TO_CACHE);
+
 self.addEventListener('fetch', (event) => {
-  // Do not interfere with API, HMR, or non-GET requests
-  if (event.request.method !== 'GET' || event.request.url.includes('/api/') || event.request.url.includes('/_next/')) {
-    return;
-  }
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin || !STATIC_PATHS.has(url.pathname) || url.search) return;
 
-  // Network-first strategy for navigation / pages so updates reflect instantly
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          return response;
-        })
-        .catch(() => {
-          return caches.match('/portal/attendance').then((fallback) => fallback || caches.match('/'));
-        })
-    );
-    return;
-  }
-
-  // Cache-first only for static static images/icons
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request);
-    })
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });
 
