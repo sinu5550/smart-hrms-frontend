@@ -36,8 +36,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" translate="no" className="notranslate" suppressHydrationWarning>
       <head>
+        {/* Browser auto-translate rewrites page text and crashes React ("page couldn't load"), so it is turned off */}
+        <meta name="google" content="notranslate" />
         {/* Light is the default; apply a saved dark preference before first paint */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("hrms-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
         {/* Catch the install prompt even if it fires before React mounts */}
