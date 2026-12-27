@@ -7,6 +7,7 @@ import { parseApiError } from "@/services/api";
 import { Lock, User, ArrowRight, AlertCircle, Download } from "lucide-react";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Input } from "@/components/ui/input";
+import InstallAppButton from "@/components/shared/InstallAppButton";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "OWNER", "ADMIN", "HR"];
 
@@ -119,7 +120,7 @@ export default function LoginPage() {
         <p className="text-[11px] text-slate-500">© {new Date().getFullYear()} HRMS Pro</p>
       </section>
 
-      <section className="flex items-center justify-center p-4 sm:p-8">
+      <section className="flex flex-col items-center justify-center gap-4 p-4 sm:p-8">
       <div className="w-full max-w-sm bg-white/90 backdrop-blur border border-slate-200/70 rounded-2xl shadow-lg p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5">
           <div className="md:hidden w-10 h-10 brand-mark rounded-xl flex items-center justify-center text-white font-bold mb-4">
@@ -207,6 +208,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+      <InstallAppButton />
       </section>
     </main>
   );
