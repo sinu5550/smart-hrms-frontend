@@ -29,6 +29,7 @@ import {
   CalendarDays,
   Layers,
   CalendarCheck,
+  AlertTriangle,
 } from "lucide-react";
 
 const formatSecondsToHMS = (totalSeconds: number) => {
@@ -81,6 +82,8 @@ export default function MobileAttendancePortal() {
     return tomorrow.toISOString().split("T")[0];
   });
   const [shiftRequestReason, setShiftRequestReason] = useState("");
+  // null = choosing the type (first step of the popup)
+  const [shiftRequestType, setShiftRequestType] = useState<"REGULAR" | "EMERGENCY" | null>(null);
   const [shiftSuccessMsg, setShiftSuccessMsg] = useState<string | null>(null);
 
   // Late reason submission state
@@ -407,6 +410,7 @@ export default function MobileAttendancePortal() {
               onClick={() => {
                 setTargetShiftId("");
                 setShiftSuccessMsg(null);
+                setShiftRequestType(null);
                 setIsShiftModalOpen(true);
               }}
               className="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold shadow-xs active:scale-95 transition flex items-center gap-1 cursor-pointer"
@@ -430,6 +434,7 @@ export default function MobileAttendancePortal() {
                     </span>{" "}
                     <span className="text-purple-700 font-medium">{req.targetShift?.shiftName}</span>{" "}
                     <span className="text-slate-500 font-mono">({req.targetShift?.startTime} - {req.targetShift?.endTime})</span>
+                    {req.requestType === "EMERGENCY" && <span className="ml-1 text-rose-600 font-semibold">· Emergency</span>}
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
@@ -440,7 +445,7 @@ export default function MobileAttendancePortal() {
                         : "bg-amber-100 text-amber-800 animate-pulse"
                     }`}
                   >
-                    {req.status === "APPROVED" ? "Approved & Applied" : req.status === "REJECTED" ? "Rejected" : "Pending Dept Head"}
+                    {req.status === "APPROVED" ? (req.requestType === "EMERGENCY" ? "Approved (that day)" : "Approved & Applied") : req.status === "REJECTED" ? "Rejected" : "Pending Dept Head"}
                   </span>
                 </div>
               ))}
@@ -976,8 +981,16 @@ export default function MobileAttendancePortal() {
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Roster Shift Change Request</h3>
-                  <p className="text-[11px] text-slate-500">Apply to change duty timing for tomorrow / upcoming day</p>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {shiftRequestType === "EMERGENCY" ? "Emergency Shift Change" : shiftRequestType === "REGULAR" ? "Regular Shift Change" : "Shift Change Request"}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {shiftRequestType === "EMERGENCY"
+                      ? "Only the selected date uses the new shift"
+                      : shiftRequestType === "REGULAR"
+                      ? "The new shift stays from the selected date onward"
+                      : "Choose the type of shift change"}
+                  </p>
                 </div>
               </div>
               <button
@@ -994,9 +1007,42 @@ export default function MobileAttendancePortal() {
               </div>
             )}
 
+            {!shiftRequestType && (
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShiftRequestType("REGULAR")}
+                  className="w-full text-left p-3.5 rounded-lg border border-purple-200 bg-purple-50/60 hover:bg-purple-50 hover:border-purple-400 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-purple-700" />
+                    <span className="text-sm font-bold text-slate-900">Regular Shift Change</span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-1 leading-snug">
+                    Permanent change. From the selected date you stay on the new shift until it is changed again.
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShiftRequestType("EMERGENCY")}
+                  className="w-full text-left p-3.5 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-50 hover:border-rose-400 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-600" />
+                    <span className="text-sm font-bold text-slate-900">Emergency Shift Change</span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-1 leading-snug">
+                    One day only. Just the selected date uses the new shift; all other days stay on your usual shift.
+                  </p>
+                </button>
+              </div>
+            )}
+
+            {shiftRequestType && (
+            <>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Effective Date</label>
+                <label className="block text-slate-700 font-semibold mb-1">{shiftRequestType === "EMERGENCY" ? "Date (this day only)" : "Effective Date"}</label>
                 <input
                   type="date"
                   value={shiftRequestDate}
@@ -1004,7 +1050,11 @@ export default function MobileAttendancePortal() {
                   onChange={(e) => setShiftRequestDate(e.target.value)}
                   className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-purple-600"
                 />
-                <p className="text-[10px] text-slate-400 mt-0.5">Select when you want this new shift to take effect.</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">
+                  {shiftRequestType === "EMERGENCY"
+                    ? "Only this date uses the new shift. Your regular shift continues from the next day."
+                    : "Select when you want this new shift to take effect."}
+                </p>
               </div>
 
               <div>
@@ -1033,17 +1083,19 @@ export default function MobileAttendancePortal() {
               </div>
 
               <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 leading-tight">
-                Notice: This application will be submitted directly to your Department Head. Once approved by the Department Head, your shift will be updated automatically.
+                {shiftRequestType === "EMERGENCY"
+                  ? "Notice: This application goes to your Department Head. Once approved, only the selected date uses the new shift; your regular shift does not change."
+                  : "Notice: This application will be submitted directly to your Department Head. Once approved by the Department Head, your shift will be updated automatically."}
               </div>
             </div>
 
             <div className="flex gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setIsShiftModalOpen(false)}
+                onClick={() => setShiftRequestType(null)}
                 className="flex-1 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Cancel
+                Back
               </button>
               <button
                 type="button"
@@ -1055,6 +1107,7 @@ export default function MobileAttendancePortal() {
                       targetShiftId,
                       effectiveDate: shiftRequestDate,
                       reason: shiftRequestReason,
+                      requestType: shiftRequestType,
                     });
                     setShiftSuccessMsg("Application submitted to Department Head successfully.");
                     setTimeout(() => {
@@ -1070,6 +1123,8 @@ export default function MobileAttendancePortal() {
                 {createShiftRequestMutation.isPending ? "Submitting..." : "Submit Application"}
               </button>
             </div>
+            </>
+            )}
           </div>
         </div>
       )}

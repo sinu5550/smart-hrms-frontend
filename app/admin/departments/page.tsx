@@ -108,17 +108,23 @@ export default function DepartmentsPage() {
   const handleActionShiftRequest = async (id: string, action: "APPROVED" | "REJECTED", employeeName?: string) => {
     const ok = await confirm({
       title: action === "APPROVED" ? "Approve shift change?" : "Reject shift change?",
-      message: `Roster shift change request of ${employeeName || "employee"}.`,
+      message:
+        rosterShiftRequests.find((r) => r.id === id)?.requestType === "EMERGENCY"
+          ? `Emergency shift change of ${employeeName || "employee"}. Only that date will use the new shift; the regular shift stays the same.`
+          : `Roster shift change request of ${employeeName || "employee"}. The new shift will stay from that date onward.`,
       tone: action === "APPROVED" ? "success" : "danger",
       confirmText: action === "APPROVED" ? "Yes, approve" : "Yes, reject",
     });
     if (!ok) return;
+    const isEmergency = rosterShiftRequests.find((r) => r.id === id)?.requestType === "EMERGENCY";
     try {
       setProcessingRequestId(id);
       await actionShiftRequestMutation.mutateAsync({ id, action });
       setSuccessMsg(
         action === "APPROVED"
-          ? `Approved roster shift change for ${employeeName || "employee"}. Shift schedule updated successfully.`
+          ? isEmergency
+            ? `Approved emergency shift change for ${employeeName || "employee"} (that date only).`
+            : `Approved roster shift change for ${employeeName || "employee"}. Shift schedule updated successfully.`
           : `Rejected roster shift change for ${employeeName || "employee"}.`
       );
     } catch (err) {
@@ -672,6 +678,11 @@ export default function DepartmentsPage() {
                           >
                             {req.status}
                           </span>
+                          {req.requestType === "EMERGENCY" ? (
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">Emergency · This date only</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">Regular · From this date</span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2 text-xs text-slate-600 flex-wrap">
@@ -935,6 +946,11 @@ export default function DepartmentsPage() {
                               >
                                 {req.status}
                               </span>
+                              {req.requestType === "EMERGENCY" ? (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">Emergency · This date only</span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">Regular · From this date</span>
+                              )}
                             </div>
                             <p className="text-[11px] text-slate-600">
                               Target Shift: <span className="font-semibold text-purple-800">{req.targetShift?.shiftName}</span>{" "}
@@ -956,7 +972,11 @@ export default function DepartmentsPage() {
                                       id: req.id,
                                       action: "APPROVED",
                                     });
-                                    setSuccessMsg(`Approved shift change for ${req.user?.fullName}. Shift updated.`);
+                                    setSuccessMsg(
+                                      req.requestType === "EMERGENCY"
+                                        ? `Approved emergency shift change for ${req.user?.fullName} (that date only).`
+                                        : `Approved shift change for ${req.user?.fullName}. Shift updated.`
+                                    );
                                   } catch (err) {
                                     toast.error(parseApiError(err));
                                   }

@@ -50,6 +50,7 @@ export interface RosterShiftRequestItem {
   userId: string;
   targetShiftId: string;
   effectiveDate: string;
+  requestType?: "REGULAR" | "EMERGENCY";
   reason?: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
   actionedById?: string | null;
@@ -79,6 +80,7 @@ export interface CreateRosterShiftRequestPayload {
   targetShiftId: string;
   effectiveDate?: string;
   reason?: string;
+  requestType?: "REGULAR" | "EMERGENCY";
 }
 
 export interface DayOffRequestItem {

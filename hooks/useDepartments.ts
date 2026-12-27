@@ -147,7 +147,7 @@ export function useCreateRosterShiftRequest() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: { targetShiftId: string; effectiveDate?: string; reason?: string }) =>
+    mutationFn: (payload: { targetShiftId: string; effectiveDate?: string; reason?: string; requestType?: "REGULAR" | "EMERGENCY" }) =>
       DepartmentService.createRosterShiftRequest(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roster-shift-requests"] });
