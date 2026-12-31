@@ -8,6 +8,7 @@ import { NotificationService, type NotificationSettings } from "@/services/notif
 import { parseApiError } from "@/services/api";
 import { enablePush, pushSupported } from "@/lib/push";
 import { toast } from "@/lib/toast";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 
 function Switch({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -55,6 +56,35 @@ export default function NotificationSettingsPage() {
     },
     onError: (err) => toast.error(parseApiError(err)),
   });
+
+  const confirm = useConfirm();
+  const [sendResult, setSendResult] = useState<Awaited<ReturnType<typeof NotificationService.sendLateNow>> | null>(null);
+  const sendNow = useMutation({
+    mutationFn: () => NotificationService.sendLateNow(),
+    onSuccess: (r) => {
+      setSendResult(r);
+      const reached = r.results.filter((x) => x.devices > 0).length;
+      toast.success(
+        r.results.length
+          ? `Warning sent to ${r.results.length} employee${r.results.length === 1 ? "" : "s"} (${reached} received it on their phone).`
+          : "No employee is over the limit this month."
+      );
+    },
+    onError: (err) => toast.error(parseApiError(err)),
+  });
+  const onSendNow = async () => {
+    if (data && JSON.stringify(data) !== JSON.stringify(form)) {
+      toast.warning("Save the settings first, then send.");
+      return;
+    }
+    const ok = await confirm({
+      title: "Send late warning now?",
+      message: `Every employee who is already late ${form?.lateWarning.threshold} or more days this month gets the warning now (in their notification list, and on their phone if notifications are on).`,
+      tone: "warning",
+      confirmText: "Yes, send now",
+    });
+    if (ok) sendNow.mutate();
+  };
 
   const test = useMutation({
     mutationFn: () => NotificationService.test(form?.language),
@@ -202,6 +232,50 @@ export default function NotificationSettingsPage() {
             <Switch checked={lw.notifyAdmins} onChange={(v) => setLw({ notifyAdmins: v })} />
           </div>
         </div>
+        {!off && lw.enabled && (
+          <div className="px-5 py-4 border-t border-slate-100 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-[13px] font-semibold text-slate-800">Already late this month?</p>
+                <p className="text-[12px] text-slate-500">Send the warning now to everyone who is already over the limit.</p>
+              </div>
+              <button
+                type="button"
+                onClick={onSendNow}
+                disabled={sendNow.isPending}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-sm font-semibold"
+              >
+                <Send className="w-4 h-4" /> {sendNow.isPending ? "Sending..." : "Send now"}
+              </button>
+            </div>
+            {sendResult && sendResult.results.length > 0 && (
+              <ul className="rounded-lg border border-slate-200 divide-y divide-slate-100">
+                {sendResult.results.map((r) => (
+                  <li key={r.name + r.employeeId} className="flex items-center justify-between gap-2 px-3 py-2 text-[12px]">
+                    <span className="text-slate-800 truncate">
+                      {r.name} {r.employeeId && <span className="text-slate-400">({r.employeeId})</span>}
+                    </span>
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="text-slate-500">{r.late} late days</span>
+                      {r.devices > 0 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">On phone</span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-slate-50 text-slate-500 border border-slate-200 text-[10px] font-semibold" title="Saved in their notification list. They get it on the phone once they turn notifications on.">
+                          In app only
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {sendResult && sendResult.results.some((r) => r.devices === 0) && (
+              <p className="text-[11px] text-slate-500 leading-snug">
+                &quot;In app only&quot;: the warning is in their notification bell. It reaches their phone automatically as soon as they turn on notifications in the installed app.
+              </p>
+            )}
+          </div>
+        )}
       </Card>
 
       <Card>

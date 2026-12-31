@@ -46,6 +46,10 @@ export const NotificationService = {
     const { data } = await apiClient.post("/notifications/test", { language });
     return data;
   },
+  sendLateNow: async (): Promise<{ results: { name: string; employeeId?: string; late: number; devices: number }[]; threshold: number; basis: string }> => {
+    const { data } = await apiClient.post("/notifications/late-warnings/send-now");
+    return data;
+  },
   getSettings: async (): Promise<NotificationSettings> => {
     const { data } = await apiClient.get<NotificationSettings>("/notifications/settings");
     return data;
