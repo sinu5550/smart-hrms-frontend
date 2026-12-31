@@ -144,7 +144,7 @@ export default function NotificationSettingsPage() {
       <Card className={off ? "opacity-60" : ""}>
         <CardHeader
           title="Late attendance warning"
-          subtitle="Warn an employee when they are late too many days in a month"
+          subtitle="Warn an employee each time they pile up more late days in a month"
           icon={Clock}
           action={<Switch checked={lw.enabled} disabled={off} onChange={(v) => setLw({ enabled: v })} />}
         />
@@ -152,7 +152,9 @@ export default function NotificationSettingsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <p className="text-[13px] font-semibold text-slate-800">Send the warning after</p>
-              <p className="text-[12px] text-slate-500">Number of late days in the current month (sent once per month)</p>
+              <p className="text-[12px] text-slate-500">
+                Sent again every {lw.threshold} late days in the same month ({[1, 2, 3].map((k) => k * lw.threshold).join(", ")}...). Count restarts each month.
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <input
