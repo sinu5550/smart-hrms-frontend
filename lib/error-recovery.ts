@@ -37,3 +37,44 @@ export function autoReload(): void {
   }
   window.location.reload();
 }
+
+// Sends the crash details to the server log so we can see what broke on a user's phone.
+const reported = new Set<string>();
+export function reportClientError(error: unknown, where: string): void {
+  try {
+    const e = error as { name?: string; message?: string; stack?: string; digest?: string } | null;
+    const key = `${where}|${e?.message ?? ""}`;
+    if (reported.has(key)) return;
+    reported.add(key);
+    let user = "";
+    try {
+      const u = JSON.parse(localStorage.getItem("user_profile") || "null");
+      if (u) user = [u.employeeId, u.fullName, u.email].filter(Boolean).join(" / ");
+    } catch {}
+    const payload = JSON.stringify({
+      where,
+      name: e?.name,
+      message: e?.message ?? String(error),
+      stack: e?.stack,
+      digest: e?.digest,
+      url: window.location.href,
+      user,
+    });
+    const base = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+    if (!base) return;
+    const endpoint = `${base}/client-errors`;
+    const blob = new Blob([payload], { type: "text/plain" });
+    if (!(navigator.sendBeacon && navigator.sendBeacon(endpoint, blob))) {
+      fetch(endpoint, { method: "POST", body: payload, headers: { "Content-Type": "text/plain" }, keepalive: true }).catch(() => {});
+    }
+  } catch {
+    // never let reporting break the error page
+  }
+}
+
+/** Short text shown on the error page so a screenshot tells us what failed. */
+export function errorSummary(error: unknown): string {
+  const e = error as { name?: string; message?: string; digest?: string } | null;
+  const msg = `${e?.name && e.name !== "Error" ? e.name + ": " : ""}${e?.message || "Unknown error"}`;
+  return (e?.digest ? `${msg} (ref ${e.digest})` : msg).slice(0, 300);
+}

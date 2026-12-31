@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw, WifiOff } from "lucide-react";
-import { autoReload, canAutoReload, isLoadFailure } from "@/lib/error-recovery";
+import { autoReload, canAutoReload, errorSummary, isLoadFailure, reportClientError } from "@/lib/error-recovery";
 
 export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const [reloading, setReloading] = useState(() => typeof window !== "undefined" && isLoadFailure(error) && canAutoReload());
 
   useEffect(() => {
     console.error(error);
+    reportClientError(error, "page");
     if (reloading) autoReload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
@@ -30,8 +31,11 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
         <p className="text-sm text-slate-500 mt-1">
           {reloading
             ? "Please wait a moment."
-            : "Your connection may have dropped. Please try again. Your data is safe."}
+            : "Something went wrong while loading this page. Please try again. Your data is safe."}
         </p>
+        {!reloading && (
+          <p className="mt-3 text-[10px] leading-snug text-slate-400 break-words font-mono">{errorSummary(error)}</p>
+        )}
         {!reloading && (
           <div className="mt-5 flex gap-2 justify-center">
             <button

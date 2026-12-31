@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { autoReload, canAutoReload, isLoadFailure } from "@/lib/error-recovery";
+import { autoReload, canAutoReload, errorSummary, isLoadFailure, reportClientError } from "@/lib/error-recovery";
 
 // Shown only if the root layout itself fails, so it uses inline styles (no app CSS).
 export default function GlobalError({ error }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -9,6 +9,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   useEffect(() => {
     console.error(error);
+    reportClientError(error, "root");
     if (reloading) autoReload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
@@ -20,8 +21,11 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           <div style={{ maxWidth: 360, width: "100%", textAlign: "center", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 24 }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{reloading ? "Reloading..." : "Page couldn't load"}</h2>
             <p style={{ fontSize: 14, color: "#64748b", margin: "6px 0 0" }}>
-              {reloading ? "Please wait a moment." : "Your connection may have dropped. Please try again. Your data is safe."}
+              {reloading ? "Please wait a moment." : "Something went wrong while loading this page. Please try again. Your data is safe."}
             </p>
+            {!reloading && (
+              <p style={{ margin: "12px 0 0", fontSize: 10, lineHeight: 1.4, color: "#94a3b8", wordBreak: "break-word", fontFamily: "ui-monospace, monospace" }}>{errorSummary(error)}</p>
+            )}
             {!reloading && (
               <button
                 onClick={() => { setReloading(true); window.location.reload(); }}
