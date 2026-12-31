@@ -1,0 +1,244 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Bell, BellRing, Clock, Languages, Send, Smartphone, Users } from "lucide-react";
+import { PageHeader, Card, CardHeader } from "@/components/ui/kit";
+import { NotificationService, type NotificationSettings } from "@/services/notification.service";
+import { parseApiError } from "@/services/api";
+import { enablePush, pushSupported } from "@/lib/push";
+import { toast } from "@/lib/toast";
+
+function Switch({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
+        checked ? "bg-emerald-600" : "bg-slate-300"
+      }`}
+    >
+      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
+    </button>
+  );
+}
+
+const COMING_SOON = [
+  "Leave request approved / rejected",
+  "Shift change & day-off request status",
+  "Missed check-out reminder",
+  "Payslip published",
+  "Holiday reminder (day before)",
+  "Company announcements",
+];
+
+export default function NotificationSettingsPage() {
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery({ queryKey: ["notification-settings"], queryFn: NotificationService.getSettings });
+  const { data: status, refetch: refetchStatus } = useQuery({ queryKey: ["notification-status"], queryFn: NotificationService.status });
+  const [form, setForm] = useState<NotificationSettings | null>(null);
+  const [busyDevice, setBusyDevice] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (data) setForm(data);
+  }, [data]);
+
+  const save = useMutation({
+    mutationFn: (s: NotificationSettings) => NotificationService.updateSettings(s),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(["notification-settings"], saved);
+      toast.success("Notification settings saved.");
+    },
+    onError: (err) => toast.error(parseApiError(err)),
+  });
+
+  const test = useMutation({
+    mutationFn: () => NotificationService.test(form?.language),
+    onSuccess: (r) => toast.success(`Test notification sent to ${r.devices} device${r.devices === 1 ? "" : "s"}.`),
+    onError: (err) => toast.error(parseApiError(err)),
+  });
+
+  const enableHere = async () => {
+    if (!pushSupported()) {
+      toast.warning("This browser does not support push notifications. On iPhone, install the app to the Home Screen first.");
+      return;
+    }
+    setBusyDevice(true);
+    try {
+      const r = await enablePush();
+      if (r === "granted") {
+        toast.success("Notifications turned on for this device.");
+        refetchStatus();
+      } else {
+        toast.warning("Notifications are blocked for this site. Allow them from the browser settings.");
+      }
+    } catch {
+      toast.error("Could not turn on notifications on this device.");
+    } finally {
+      setBusyDevice(false);
+    }
+  };
+
+  if (isLoading || !form) {
+    return <div className="p-6 text-sm text-slate-500">Loading notification settings...</div>;
+  }
+
+  const lw = form.lateWarning;
+  const setLw = (patch: Partial<NotificationSettings["lateWarning"]>) => setForm({ ...form, lateWarning: { ...lw, ...patch } });
+  const off = !form.enabled;
+
+  return (
+    <div className="space-y-5 max-w-3xl">
+      <PageHeader
+        title="Notification Settings"
+        description="Choose which push notifications employees get on their phone (installed app)."
+        actions={
+          <button
+            type="button"
+            onClick={() => save.mutate(form)}
+            disabled={save.isPending}
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold"
+          >
+            {save.isPending ? "Saving..." : "Save settings"}
+          </button>
+        }
+      />
+
+      <Card>
+        <CardHeader
+          title="Push notifications"
+          subtitle="Master switch for this company"
+          icon={Bell}
+          action={<Switch checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} />}
+        />
+        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Languages className="w-4 h-4 text-slate-500" />
+            <div>
+              <p className="text-[13px] font-semibold text-slate-800">Notification language</p>
+              <p className="text-[12px] text-slate-500">Text of the notifications employees receive</p>
+            </div>
+          </div>
+          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+            {(["en", "bn"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                disabled={off}
+                onClick={() => setForm({ ...form, language: l })}
+                className={`px-4 py-1.5 rounded-md text-xs font-semibold transition disabled:opacity-50 ${
+                  form.language === l ? "bg-white text-emerald-700 shadow-sm border border-slate-200" : "text-slate-500"
+                }`}
+              >
+                {l === "en" ? "English" : "বাংলা"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      <Card className={off ? "opacity-60" : ""}>
+        <CardHeader
+          title="Late attendance warning"
+          subtitle="Warn an employee when they are late too many days in a month"
+          icon={Clock}
+          action={<Switch checked={lw.enabled} disabled={off} onChange={(v) => setLw({ enabled: v })} />}
+        />
+        <div className={`px-5 py-4 space-y-4 ${!lw.enabled || off ? "pointer-events-none opacity-60" : ""}`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p className="text-[13px] font-semibold text-slate-800">Send the warning after</p>
+              <p className="text-[12px] text-slate-500">Number of late days in the current month (sent once per month)</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={31}
+                value={lw.threshold}
+                onChange={(e) => setLw({ threshold: Math.max(1, Math.min(31, Number(e.target.value) || 1)) })}
+                className="w-20 h-9 px-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              />
+              <span className="text-sm text-slate-600">days</span>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[13px] font-semibold text-slate-800 mb-2">Count as late when</p>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {[
+                { v: "LATE" as const, t: "Late after grace period", d: "Check-in after shift start + grace time" },
+                { v: "EXTREME" as const, t: "Extreme delay only", d: "Check-in past the shift's extreme delay limit" },
+              ].map((o) => (
+                <button
+                  key={o.v}
+                  type="button"
+                  onClick={() => setLw({ basis: o.v })}
+                  className={`text-left p-3 rounded-lg border transition ${
+                    lw.basis === o.v ? "border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500" : "border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <p className="text-[13px] font-semibold text-slate-800">{o.t}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{o.d}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Users className="w-4 h-4 text-slate-500" />
+              <div>
+                <p className="text-[13px] font-semibold text-slate-800">Also notify Owner / Admin / HR</p>
+                <p className="text-[12px] text-slate-500">They get a notice for each employee who reaches the limit</p>
+              </div>
+            </div>
+            <Switch checked={lw.notifyAdmins} onChange={(v) => setLw({ notifyAdmins: v })} />
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="This device" subtitle={`Notifications on for ${status?.devices ?? 0} of your device(s)`} icon={Smartphone} />
+        <div className="px-5 py-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={enableHere}
+            disabled={busyDevice}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            <BellRing className="w-4 h-4" /> {busyDevice ? "Turning on..." : "Turn on for this device"}
+          </button>
+          <button
+            type="button"
+            onClick={() => test.mutate()}
+            disabled={test.isPending}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            <Send className="w-4 h-4" /> {test.isPending ? "Sending..." : "Send test notification"}
+          </button>
+        </div>
+        <p className="px-5 pb-4 text-[12px] text-slate-500 leading-snug">
+          Employees turn notifications on from the installed app (a card asks them). Notifications use the phone&apos;s normal
+          notification sound and vibration. On iPhone, notifications work only when the app is added to the Home Screen.
+        </p>
+      </Card>
+
+      <Card>
+        <CardHeader title="More notifications" subtitle="Coming next" icon={Bell} />
+        <ul className="px-5 py-4 grid sm:grid-cols-2 gap-2">
+          {COMING_SOON.map((t) => (
+            <li key={t} className="flex items-center justify-between gap-2 text-[13px] text-slate-600 border border-dashed border-slate-200 rounded-lg px-3 py-2">
+              <span>{t}</span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase">Soon</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
+  );
+}

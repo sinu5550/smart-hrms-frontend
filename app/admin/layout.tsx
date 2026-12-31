@@ -42,6 +42,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   type LucideIcon,
+  BellRing,
 } from "lucide-react";
 
 type NavItem = {
@@ -239,6 +240,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Core HR & Branches", href: "/admin/settings/core-hr", icon: Layers, perm: "organization.settings" },
         { label: "Permission & Access", href: "/admin/settings/permissions", icon: ShieldCheck, perm: "employees.permissions" },
         { label: "Organization & Branding", href: "/admin/settings/organization", icon: Building2, perm: "organization.settings" },
+        { label: "Notifications", href: "/admin/settings/notifications", icon: BellRing, perm: "organization.settings" },
       ],
     },
   ];

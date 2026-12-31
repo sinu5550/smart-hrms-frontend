@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hrms-core-pwa-v4';
+const CACHE_NAME = 'hrms-core-pwa-v5';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/favicon.ico',
@@ -48,27 +48,42 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Push notification listener
+// Push notification listener (plays the phone's notification sound + vibration)
 self.addEventListener('push', (event) => {
-  if (event.data) {
-    const data = event.data.json();
-    self.registration.showNotification(data.title || 'HRMS Notification', {
-      body: data.body || 'You have a new update.',
-      icon: '/icons/icon-192x192.png',
-      badge: '/icons/icon-192x192.png',
-      data: data.url || '/portal/attendance',
-    });
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { body: event.data ? event.data.text() : '' };
   }
+  const title = data.title || 'HRMS Notification';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || 'You have a new update.',
+      icon: data.icon || '/icons/icon-192x192.png',
+      badge: data.badge || '/icons/icon-192x192.png',
+      tag: data.tag || undefined,
+      renotify: Boolean(data.tag),
+      silent: false,
+      vibrate: data.vibrate || [200, 100, 200],
+      requireInteraction: Boolean(data.requireInteraction),
+      data: { url: data.url || '/portal/attendance' },
+    })
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || '/portal/attendance';
   event.waitUntil(
-    clients.matchAll({ type: 'window' }).then((clientList) => {
-      if (clientList.length > 0) {
-        return clientList[0].focus();
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const c of clientList) {
+        if ('focus' in c) {
+          if ('navigate' in c) c.navigate(target).catch(() => {});
+          return c.focus();
+        }
       }
-      return clients.openWindow(event.notification.data || '/portal/attendance');
+      return clients.openWindow(target);
     })
   );
 });

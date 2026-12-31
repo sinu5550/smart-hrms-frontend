@@ -30,19 +30,6 @@ export function PwaRegister() {
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true;
 
-    if (isStandalone) {
-      localStorage.setItem(PWA_INSTALLED_KEY, '1');
-      return;
-    }
-
-    // Detect iOS / Apple device
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isAppleDevice = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isMobile = isAppleDevice || /android|mobile/.test(ua);
-    if (isAppleDevice) {
-      setIsIos(true);
-    }
-
     // Register Service Worker for both Android and iOS
     if ('serviceWorker' in navigator) {
       const registerSW = () => {
@@ -61,6 +48,19 @@ export function PwaRegister() {
       } else {
         window.addEventListener('load', registerSW);
       }
+    }
+
+    if (isStandalone) {
+      localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      return;
+    }
+
+    // Detect iOS / Apple device
+    const ua = window.navigator.userAgent.toLowerCase();
+    const isAppleDevice = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobile = isAppleDevice || /android|mobile/.test(ua);
+    if (isAppleDevice) {
+      setIsIos(true);
     }
 
     const onInstalled = () => {

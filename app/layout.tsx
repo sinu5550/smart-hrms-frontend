@@ -7,6 +7,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { RealtimeProvider } from "@/components/providers/RealtimeProvider";
 import { PwaRegister } from "@/components/shared/PwaRegister";
+import { PushPrompt } from "@/components/shared/PushPrompt";
 import { ThemeSync } from "@/components/shared/ThemeToggle";
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default function RootLayout({
               <ConfirmProvider>
                 {children}
                 <PwaRegister />
+                <PushPrompt />
                 <Toaster />
                 <ThemeSync />
               </ConfirmProvider>
