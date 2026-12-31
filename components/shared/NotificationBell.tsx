@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellRing, CheckCheck, Clock, X } from "lucide-react";
 import { NotificationService, type InboxItem } from "@/services/notification.service";
 import { useLivePoll } from "@/lib/liveStatus";
+import { devicePushState, enablePush, type DevicePushState } from "@/lib/push";
+import { toast } from "@/lib/toast";
 
 function timeAgo(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -27,6 +29,22 @@ function KindIcon({ kind }: { kind: string }) {
 export function NotificationBell({ className = "" }: { className?: string }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [device, setDevice] = useState<DevicePushState | null>(null);
+  const [enabling, setEnabling] = useState(false);
+
+  const turnOn = async () => {
+    setEnabling(true);
+    try {
+      const r = await enablePush();
+      if (r === "granted") toast.success("Notifications turned on for this device.");
+      else if (r === "denied") toast.warning("Notifications are blocked. Allow them in the phone / browser settings for this app.");
+    } catch (err) {
+      toast.error(`Could not turn on notifications: ${(err as Error)?.message || "unknown error"}`);
+    } finally {
+      setEnabling(false);
+      setDevice(await devicePushState());
+    }
+  };
   const boxRef = useRef<HTMLDivElement>(null);
   const { data } = useQuery({
     queryKey: ["notifications", "inbox"],
@@ -45,6 +63,7 @@ export function NotificationBell({ className = "" }: { className?: string }) {
   // Close when tapping outside
   useEffect(() => {
     if (!open) return;
+    devicePushState().then(setDevice);
     const onDown = (e: MouseEvent | TouchEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
     };
@@ -125,6 +144,37 @@ export function NotificationBell({ className = "" }: { className?: string }) {
               </ul>
             )}
           </div>
+
+          {device && device !== "on" && (
+            <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/60">
+              {device === "off" && (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[11px] text-slate-600 leading-snug">Phone notifications are off on this device.</p>
+                  <button
+                    type="button"
+                    onClick={turnOn}
+                    disabled={enabling}
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-semibold"
+                  >
+                    {enabling ? "Turning on..." : "Turn on"}
+                  </button>
+                </div>
+              )}
+              {device === "denied" && (
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  Notifications are blocked for this app. Allow them in the phone settings (App info → Notifications), then reopen the app.
+                </p>
+              )}
+              {device === "unsupported" && (
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  This browser can&apos;t receive push notifications. Install the app (Add to Home Screen) and open it from there.
+                </p>
+              )}
+            </div>
+          )}
+          {device === "on" && (
+            <p className="border-t border-slate-100 px-4 py-2 text-[10px] text-emerald-700 bg-emerald-50/50">Phone notifications are on for this device.</p>
+          )}
         </div>
       )}
     </div>

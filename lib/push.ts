@@ -29,8 +29,8 @@ function keyToBytes(base64: string): Uint8Array<ArrayBuffer> {
 
 async function getRegistration(): Promise<ServiceWorkerRegistration> {
   const existing = await navigator.serviceWorker.getRegistration();
-  if (existing) return existing;
-  await navigator.serviceWorker.register("/sw.js");
+  if (!existing) await navigator.serviceWorker.register("/sw.js");
+  // Subscribing needs an active service worker: wait until it is running
   return navigator.serviceWorker.ready;
 }
 
@@ -65,4 +65,20 @@ export async function enablePush(): Promise<NotificationPermission> {
   const permission = await Notification.requestPermission();
   if (permission === "granted") await syncPushSubscription();
   return permission;
+}
+
+export type DevicePushState = "unsupported" | "denied" | "off" | "on";
+
+/** Push state of this device: on = permission granted AND subscribed. */
+export async function devicePushState(): Promise<DevicePushState> {
+  if (!pushSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  if (Notification.permission !== "granted") return "off";
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    return sub ? "on" : "off";
+  } catch {
+    return "off";
+  }
 }
