@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { apiClient } from "@/services/api";
 import { usePendingRegistrationsCount, useRosterShiftRequests, useAdminLateRequests, useDayOffRequests } from "@/hooks";
 import {
@@ -641,6 +642,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             )}
 
+            <NotificationBell />
             <ThemeToggle />
 
             <Link

@@ -11,7 +11,23 @@ export interface NotificationSettings {
   };
 }
 
+export interface InboxItem {
+  id: string;
+  kind: string;
+  title: string | null;
+  body: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
 export const NotificationService = {
+  inbox: async (limit = 30): Promise<{ items: InboxItem[]; unread: number }> => {
+    const { data } = await apiClient.get("/notifications/inbox", { params: { limit } });
+    return data;
+  },
+  markRead: async (id?: string): Promise<void> => {
+    await apiClient.post("/notifications/inbox/read", id ? { id } : {});
+  },
   getPublicKey: async (): Promise<string> => {
     const { data } = await apiClient.get<{ publicKey: string }>("/notifications/vapid-public-key");
     return data.publicKey;

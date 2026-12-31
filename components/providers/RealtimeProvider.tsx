@@ -20,6 +20,7 @@ const TOPIC_KEYS: Record<string, string[][]> = {
   outwork: [["admin", "outwork"], ["portal", "outwork"], ["attendance"]],
   employees: [["employees"], ["registrations"]],
   registrations: [["registrations"]],
+  notifications: [["notifications", "inbox"]],
 };
 
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
@@ -64,6 +65,8 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
           const data = JSON.parse((e as MessageEvent).data || "{}") as { topic?: string; origin?: string; users?: string[] };
           if (!data.topic || (data.origin && data.origin === tabClientId)) return;
           if (data.topic === "attendance" && !seesOthersRef.current && Array.isArray(data.users) && !data.users.includes(userId)) return;
+          // Personal notifications: only the receiver refreshes its bell
+          if (data.topic === "notifications" && Array.isArray(data.users) && !data.users.includes(userId)) return;
           refresh(data.topic);
         } catch {
           /* ignore malformed event */

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 
 type PortalNavItem = {
   label: string;
@@ -199,6 +200,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <ThemeToggle />
             {isRemote && (
               <span className="px-2 py-0.5 rounded bg-navy-50 border border-navy-200 text-navy-700 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap">
