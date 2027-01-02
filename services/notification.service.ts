@@ -9,6 +9,9 @@ export interface NotificationSettings {
     basis: "LATE" | "EXTREME";
     notifyAdmins: boolean;
   };
+  sameDayLeave?: {
+    enabled: boolean;
+  };
 }
 
 export interface InboxItem {

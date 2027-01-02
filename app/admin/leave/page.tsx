@@ -590,6 +590,8 @@ export default function AdminLeaveManagementPage() {
                   <h3 className="font-bold text-sm text-slate-900">Leave Application Details</h3>
                   <p className="text-[11px] text-slate-500">
                     Submitted on {formatDate(viewModalItem.createdAt)}
+                    {viewModalItem.createdAt &&
+                      `, ${new Date(viewModalItem.createdAt).toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: true })}`}
                   </p>
                 </div>
               </div>

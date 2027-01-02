@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, BellRing, Clock, Languages, Send, Smartphone, Users } from "lucide-react";
+import { Bell, BellRing, CalendarX, Clock, Languages, Send, Smartphone, Users } from "lucide-react";
 import { PageHeader, Card, CardHeader } from "@/components/ui/kit";
 import { NotificationService, type NotificationSettings } from "@/services/notification.service";
 import { parseApiError } from "@/services/api";
@@ -120,6 +120,7 @@ export default function NotificationSettingsPage() {
   const lw = form.lateWarning;
   const setLw = (patch: Partial<NotificationSettings["lateWarning"]>) => setForm({ ...form, lateWarning: { ...lw, ...patch } });
   const off = !form.enabled;
+  const sameDayOn = form.sameDayLeave?.enabled ?? true;
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -276,6 +277,19 @@ export default function NotificationSettingsPage() {
             )}
           </div>
         )}
+      </Card>
+
+      <Card className={off ? "opacity-60" : ""}>
+        <CardHeader
+          title="Same-day leave warning"
+          subtitle="Warn an employee who applies for leave on the leave day itself (not at least one day before)"
+          icon={CalendarX}
+          action={<Switch checked={sameDayOn} disabled={off} onChange={(v) => setForm({ ...form, sameDayLeave: { enabled: v } })} />}
+        />
+        <p className="px-5 py-4 text-[12px] text-slate-500 leading-snug">
+          Sent automatically as soon as such an application is submitted, once per application, in the language chosen above.
+          It only warns the employee: the application stays pending and you approve or reject it yourself.
+        </p>
       </Card>
 
       <Card>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, BellRing, CheckCheck, Clock, X } from "lucide-react";
+import { Bell, BellRing, CalendarX, CheckCheck, Clock, X } from "lucide-react";
 import { NotificationService, type InboxItem } from "@/services/notification.service";
 import { useLivePoll } from "@/lib/liveStatus";
 import { devicePushState, enablePush, type DevicePushState } from "@/lib/push";
@@ -22,6 +22,7 @@ function timeAgo(iso: string): string {
 
 function KindIcon({ kind }: { kind: string }) {
   if (kind.startsWith("LATE_WARNING")) return <Clock className="w-4 h-4 text-amber-600" />;
+  if (kind === "LEAVE_SAME_DAY") return <CalendarX className="w-4 h-4 text-rose-600" />;
   return <BellRing className="w-4 h-4 text-emerald-600" />;
 }
 
