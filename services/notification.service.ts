@@ -53,6 +53,10 @@ export const NotificationService = {
     const { data } = await apiClient.post("/notifications/late-warnings/send-now");
     return data;
   },
+  sendSameDayLeaveNow: async (): Promise<{ results: { name: string; employeeId?: string; date: string; devices: number }[] }> => {
+    const { data } = await apiClient.post("/notifications/same-day-leave/send-now");
+    return data;
+  },
   getSettings: async (): Promise<NotificationSettings> => {
     const { data } = await apiClient.get<NotificationSettings>("/notifications/settings");
     return data;

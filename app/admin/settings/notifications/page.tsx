@@ -8,6 +8,7 @@ import { NotificationService, type NotificationSettings } from "@/services/notif
 import { parseApiError } from "@/services/api";
 import { enablePush, pushSupported } from "@/lib/push";
 import { toast } from "@/lib/toast";
+import { formatDate } from "@/lib/utils";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 
 function Switch({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
@@ -84,6 +85,35 @@ export default function NotificationSettingsPage() {
       confirmText: "Yes, send now",
     });
     if (ok) sendNow.mutate();
+  };
+
+  const [leaveResult, setLeaveResult] = useState<Awaited<ReturnType<typeof NotificationService.sendSameDayLeaveNow>> | null>(null);
+  const sendLeaveNow = useMutation({
+    mutationFn: () => NotificationService.sendSameDayLeaveNow(),
+    onSuccess: (r) => {
+      setLeaveResult(r);
+      const reached = r.results.filter((x) => x.devices > 0).length;
+      toast.success(
+        r.results.length
+          ? `Warning sent to ${r.results.length} employee${r.results.length === 1 ? "" : "s"} (${reached} received it on their phone).`
+          : "No pending same-day leave application in the last 30 days."
+      );
+    },
+    onError: (err) => toast.error(parseApiError(err)),
+  });
+  const onSendLeaveNow = async () => {
+    if (data && JSON.stringify(data) !== JSON.stringify(form)) {
+      toast.warning("Save the settings first, then send.");
+      return;
+    }
+    const ok = await confirm({
+      title: "Send same-day leave warning now?",
+      message:
+        "Every employee with a pending leave application (last 30 days) that was submitted on the leave day itself gets the warning now. Those already warned get it again on their phone.",
+      tone: "warning",
+      confirmText: "Yes, send now",
+    });
+    if (ok) sendLeaveNow.mutate();
   };
 
   const test = useMutation({
@@ -290,6 +320,43 @@ export default function NotificationSettingsPage() {
           Sent automatically as soon as such an application is submitted, once per application, in the language chosen above.
           It only warns the employee: the application stays pending and you approve or reject it yourself.
         </p>
+        {!off && sameDayOn && (
+          <div className="px-5 py-4 border-t border-slate-100 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-[13px] font-semibold text-slate-800">Send manually</p>
+                <p className="text-[12px] text-slate-500">Send the warning now for pending same-day applications (last 30 days).</p>
+              </div>
+              <button
+                type="button"
+                onClick={onSendLeaveNow}
+                disabled={sendLeaveNow.isPending}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-sm font-semibold"
+              >
+                <Send className="w-4 h-4" /> {sendLeaveNow.isPending ? "Sending..." : "Send now"}
+              </button>
+            </div>
+            {leaveResult && leaveResult.results.length > 0 && (
+              <ul className="rounded-lg border border-slate-200 divide-y divide-slate-100">
+                {leaveResult.results.map((r, i) => (
+                  <li key={r.name + r.date + i} className="flex items-center justify-between gap-2 px-3 py-2 text-[12px]">
+                    <span className="text-slate-800 truncate">
+                      {r.name} {r.employeeId && <span className="text-slate-400">({r.employeeId})</span>}
+                    </span>
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="text-slate-500">Leave {formatDate(r.date)}</span>
+                      {r.devices > 0 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">On phone</span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-slate-50 text-slate-500 border border-slate-200 text-[10px] font-semibold">In app only</span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </Card>
 
       <Card>
